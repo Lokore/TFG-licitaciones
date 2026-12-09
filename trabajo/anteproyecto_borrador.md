@@ -143,7 +143,7 @@ Desarrollar un prototipo web de soporte a la decisión basado en métodos de an�
 
 ## 3.2 Objetivos específicos
 
-1. Identificar y seleccionar los casos de estudio de licitaciones públicas que cuenten con información documental suficiente para su reconstrucción.
+1. Identificar las licitaciones a ser abarcadas para el estudio.
 2. Identificar los requisitos obligatorios, criterios de evaluación, escalas, reglas de puntuación o ponderaciones, a partir de los documentos de los casos seleccionados.
 3. Comparar métodos de decisión multicriterio mediante su aplicación a los casos seleccionados, para justificar la elección de los más adecuados según los criterios de comparación establecidos.
 4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión.
@@ -749,7 +749,7 @@ Tabla 2: Operacionalización de variables.
 
 | Objetivo específico | Tarea | Variable | Indicador / estimador / definición operacional |
 |---|---|---|---|
-| 1. Identificar y seleccionar los casos de estudio de licitaciones públicas que cuenten con información documental suficiente para su reconstrucción. | Recopilación y caracterización de los casos de estudio (Fase 1, tareas 1.1 a 1.5). | Completitud documental de las licitaciones. | Cantidad y porcentaje de casos revisados con información suficiente: pliego, datos de las ofertas, informe de evaluación y adjudicación. |
+| 1. Identificar las licitaciones a ser abarcadas para el estudio. | Recopilación y caracterización de los casos de estudio (Fase 1, tareas 1.1 a 1.5). | Completitud documental de las licitaciones. | Cantidad y porcentaje de casos revisados con información suficiente: pliego, datos de las ofertas, informe de evaluación y adjudicación. |
 | 2. Identificar los requisitos obligatorios, criterios de evaluación, escalas, reglas de puntuación o ponderaciones, a partir de los documentos de los casos seleccionados. | Extracción y verificación de los datos y las reglas (Fase 2, tareas 2.1 a 2.4). | Parámetros y reglas de evaluación. | Tipo y cantidad de requisitos y criterios. Escalas y reglas de puntuación documentadas. Ponderaciones registradas, cuando correspondan. Fuente documental de cada elemento. |
 | 3. Comparar métodos de decisión multicriterio mediante su aplicación a los casos seleccionados, para justificar la elección de los más adecuados según los criterios de comparación establecidos. | Definición de la comparación metodológica; comparación y selección de los métodos (Fases 3 y 4, tareas 3.1 a 4.3); especificación de los procedimientos, propiedades y análisis de sensibilidad (Fase 5, tareas 5.1 a 5.3). | Compatibilidad y comportamiento de los métodos multicriterio. | Compatibilidad con los datos disponibles: compatible, incompatible o no determinable. Propiedades examinadas: demostradas bajo supuestos, refutadas o pendientes. Métodos seleccionados y justificación. Análisis de sensibilidad: variación de las clasificaciones ante cambios en las ponderaciones y los parámetros. |
 | 4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión. | Requerimientos, arquitectura, base de datos e interfaz del prototipo web (Fase 5, tareas 5.4 a 5.7); definición de las herramientas del prototipo web (Fase 6, tareas 6.1 a 6.3). | Cobertura técnica de las herramientas. | Herramientas seleccionadas y documentadas con su justificación. Porcentaje de requisitos técnicos cubiertos por las herramientas seleccionadas. |

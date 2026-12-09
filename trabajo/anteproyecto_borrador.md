@@ -80,16 +80,14 @@ indzrs2015@gmail.com
 8. Método
    - 8.1. Especificaciones de diseño
      - 8.1.1. Diseño de la investigación
-     - 8.1.2. Fase 1: Recopilación y caracterización de los casos de estudio
+     - 8.1.2. Fase 1: Recopilación y preselección de los casos de estudio
      - 8.1.3. Fase 2: Extracción y verificación de los datos y las reglas
-     - 8.1.4. Fase 3: Definición de la comparación metodológica
-     - 8.1.5. Fase 4: Comparación y selección de los métodos
-     - 8.1.6. Fase 5: Especificación del procedimiento y del prototipo web
-     - 8.1.7. Fase 6: Definición de las herramientas del prototipo web
-     - 8.1.8. Fase 7: Desarrollo y verificación del prototipo web
-     - 8.1.9. Fase 8: Preparación de la evaluación comparativa
-     - 8.1.10. Fase 9: Ejecución de las pruebas
-     - 8.1.11. Fase 10: Análisis y documentación de los resultados
+     - 8.1.4. Fase 3: Comparación y selección de los métodos multicriterio
+     - 8.1.5. Fase 4: Especificación y diseño del prototipo web
+     - 8.1.6. Fase 5: Desarrollo y verificación del prototipo web
+     - 8.1.7. Fase 6: Preparación de la evaluación comparativa
+     - 8.1.8. Fase 7: Ejecución de las pruebas
+     - 8.1.9. Fase 8: Análisis y documentación de los resultados
    - 8.2. Cronograma de tareas
    - 8.3. Operacionalización de variables
 
@@ -214,8 +212,8 @@ Asimismo, debe distinguirse entre el resultado matemático y la decisión admini
 
 La distinción entre selección, ordenamiento y clasificación en categorías es relevante para interpretar los resultados. Escoger una alternativa, ordenar varias ofertas y asignarlas a categorías son problemas diferentes. Las taxonomías y orientaciones disponibles para la selección de métodos muestran que la adecuación de un método depende, entre otros elementos, de esta correspondencia entre problema y resultado [10], [13]. Por ello, la comparación de métodos para adjudicaciones debe concentrarse en su capacidad para sustentar la evaluación y el ordenamiento de ofertas.
 
-<!-- Referencia cruzada actualizada por la reestructuración de 8.1 (antes: "apartado 8.1.4"). -->
-Los métodos que se presentan en los apartados siguientes no constituyen la totalidad de los métodos multicriterio existentes: un solo sistema de recomendación permite elegir entre más de 200 métodos [11]. Se trata de una introducción a algunos de los métodos que podrían ser estudiados, elegidos por su difusión en la literatura y por representar enfoques distintos de agregación. Esta selección no restringe la comparación prevista en los apartados 8.1.4 y 8.1.5, que podrá incorporar otros métodos si las características de los casos lo justifican.
+<!-- Referencia cruzada actualizada por la reestructuración de 8.1 en 8 fases (antes: "apartados 8.1.4 y 8.1.5"; la comparación y la selección quedaron en 8.1.4, Fase 3). -->
+Los métodos que se presentan en los apartados siguientes no constituyen la totalidad de los métodos multicriterio existentes: un solo sistema de recomendación permite elegir entre más de 200 métodos [11]. Se trata de una introducción a algunos de los métodos que podrían ser estudiados, elegidos por su difusión en la literatura y por representar enfoques distintos de agregación. Esta selección no restringe la comparación prevista en el apartado 8.1.4, que podrá incorporar otros métodos si las características de los casos lo justifican.
 
 En este marco se desarrollan MAVT, AHP, TOPSIS, VIKOR, ELECTRE, PROMETHEE y MOORA. Su inclusión permite contrastar funciones de valor, prioridades jerárquicas, proximidad a referencias ideales, relaciones de sobreclasificación y análisis de razones. UTA y UTA-splines se estudian posteriormente como procedimientos para inferir funciones aditivas. Esta separación evita presentar una familia de modelos y un procedimiento de estimación de sus parámetros como si necesariamente fueran competidores independientes.
 
@@ -327,8 +325,8 @@ UTA-splines amplía la representación de las funciones marginales mediante tram
 
 La inferencia conjunta de varias adjudicaciones presupone, además, que tenga sentido compartir una estructura de preferencias. El hecho de que las contrataciones pertenezcan a un mismo sector o a los años 2023 a 2026 no demuestra esa homogeneidad. La interpretación de los parámetros debe conservar su relación con el objeto contractual, los criterios y las reglas documentadas. Esta condición es conceptual y no implica establecer aquí una nueva delimitación material del trabajo.
 
-<!-- Referencia cruzada actualizada por la reestructuración de 8.1 (antes: "apartado 8.1.4"; el contenido correspondiente pasó a 8.1.5, Fase 4). -->
-Por estas razones, en el presente trabajo las ponderaciones no se estimarán a partir del adjudicatario, sino que se tomarán de las reglas documentadas en los pliegos, conforme se establece en el apartado 8.1.5.
+<!-- Referencia cruzada actualizada por la reestructuración de 8.1 en 8 fases (antes: "apartado 8.1.5"; el contenido correspondiente pasó a 8.1.4, Fase 3). -->
+Por estas razones, en el presente trabajo las ponderaciones no se estimarán a partir del adjudicatario, sino que se tomarán de las reglas documentadas en los pliegos, conforme se establece en el apartado 8.1.4.
 
 #### 7.1.2.6. Robustez y capacidad de representar preferencias
 
@@ -356,8 +354,8 @@ La selección de un método puede orientarse relacionando las características d
 
 La disponibilidad documental constituye una condición previa. Un método que exige juicios no registrados, umbrales sin fundamento o características ausentes de las ofertas no adquiere viabilidad porque su cálculo sea sencillo. Esta dificultad afecta de formas distintas a todos los enfoques: AHP necesita justificar comparaciones; ELECTRE y PROMETHEE, umbrales o funciones de preferencia; VIKOR, su compromiso; TOPSIS, la ponderación y la geometría; MOORA, la normalización y el tratamiento de los pesos; y MAVT, las funciones de valor y las compensaciones. Ninguno elimina la necesidad de información preferencial.
 
-<!-- Referencia cruzada actualizada por la reestructuración de 8.1 (antes: "apartado 8.1.4"). -->
-Desde la finalidad de interpretar compensaciones y formular propiedades demostrables, MAVT aditivo se perfila como el candidato con la correspondencia teórica más directa entre los modelos examinados; esta apreciación constituye una hipótesis de trabajo que deberá contrastarse en la comparación prevista en los apartados 8.1.4 y 8.1.5. Los desarrollos sobre UTA [15] y sobre regresión ordinal robusta [20] fortalecen esa correspondencia. Esta valoración es condicional: pierde fuerza si la evidencia exige interacciones que la suma no representa, si la compensación resulta improcedente o si los registros no contienen alternativas y atributos suficientes. No equivale a demostrar superioridad empírica ni a fijar todavía los métodos que se implementarán.
+<!-- Referencia cruzada actualizada por la reestructuración de 8.1 en 8 fases (antes: "apartados 8.1.4 y 8.1.5"). -->
+Desde la finalidad de interpretar compensaciones y formular propiedades demostrables, MAVT aditivo se perfila como el candidato con la correspondencia teórica más directa entre los modelos examinados; esta apreciación constituye una hipótesis de trabajo que deberá contrastarse en la comparación prevista en el apartado 8.1.4. Los desarrollos sobre UTA [15] y sobre regresión ordinal robusta [20] fortalecen esa correspondencia. Esta valoración es condicional: pierde fuerza si la evidencia exige interacciones que la suma no representa, si la compensación resulta improcedente o si los registros no contienen alternativas y atributos suficientes. No equivale a demostrar superioridad empírica ni a fijar todavía los métodos que se implementarán.
 
 TOPSIS y VIKOR aportan un contraste relevante sobre el significado de aproximarse a una solución ideal; MOORA, sobre el efecto de normalizar los desempeños respecto del conjunto de ofertas. ELECTRE y PROMETHEE permiten examinar si las diferencias entre ofertas requieren relaciones de preferencia y límites a la compensación. AHP resulta especialmente pertinente para estudiar la estructuración y obtención explícita de juicios. Así, el valor de la comparación reside en identificar qué supuestos explican las diferencias de resultado y cuáles pueden sostenerse documentalmente, antes de considerar la coincidencia con el adjudicatario como criterio de adecuación.
 
@@ -452,7 +450,7 @@ Se adoptará un enfoque cuantitativo, dado que la comparación de los métodos y
 
 ## 8.1. Especificaciones de diseño
 
-<!-- GB16 aplicado: se fusionaron la antigua 8.1 (Especificaciones de diseño) y la antigua 8.2 (Lista de tareas). Cada fase se presenta en un único apartado con su descripción seguida de sus tareas (GB18: 41 tareas; 43 tras incorporar las tareas 8.4 y 9.5 de validación de expertos). -->
+<!-- GB16 aplicado: se fusionaron la antigua 8.1 (Especificaciones de diseño) y la antigua 8.2 (Lista de tareas). Cada fase se presenta en un único apartado con su descripción seguida de sus tareas (GB18). Reestructuración aprobada: de 10 a 8 fases y 45 tareas (F1: 5, F2: 5, F3: 8, F4: 6, F5: 8, F6: 5, F7: 5, F8: 3); fusión de las antiguas Fases 3 y 4 con las tareas de propiedades y sensibilidad; las antiguas Fases 5 y 6 pasan a la Fase 4; tarea nueva 5.2 (escenarios controlados). Cada indicador se define una sola vez en 8.3. -->
 
 ### 8.1.1. Diseño de la investigación
 
@@ -462,19 +460,17 @@ En el componente de evaluación se establecerá una comparación controlada de m
 
 La consulta de registros correspondientes a varios años no implicará un seguimiento longitudinal de instituciones u oferentes. El periodo delimitará la procedencia de los casos, y las pruebas del prototipo web se realizarán durante una etapa específica del proyecto. Se registrará la fecha de cierre de la recopilación para precisar la cobertura efectiva de 2026.
 
-El trabajo se organizará en diez fases secuenciales, definidas a partir de los objetivos específicos y representadas en la Figura 1. Las Fases 1 y 2 corresponden al componente documental: selección de los casos y extracción de sus datos y reglas de evaluación. Las Fases 3 y 4 comprenden la comparación de los métodos multicriterio y la selección de los procedimientos que se implementarán. Las Fases 5, 6 y 7 abarcan la especificación del procedimiento y del prototipo web, la definición de sus herramientas y su desarrollo y verificación. Las Fases 8, 9 y 10 corresponden a la evaluación comparativa entre la modalidad manual y la automatizada y al análisis de sus resultados. Las correcciones detectadas durante la ejecución de las pruebas podrán requerir el retorno a la Fase 7 y la repetición de las pruebas afectadas. Cada fase se describe, junto con sus tareas, en los apartados 8.1.2 a 8.1.11, y su relación con los objetivos específicos se presenta en la Tabla 2.
+El trabajo se organizará en ocho fases secuenciales, definidas a partir de los objetivos específicos y representadas en la Figura 1. Las Fases 1 y 2 corresponden al componente documental: preselección de los casos, y extracción y verificación de sus datos y reglas de evaluación. La Fase 3 comprende la comparación de los métodos multicriterio candidatos y la selección de los que se implementarán. Las Fases 4 y 5 abarcan la especificación y el diseño del prototipo web, y su desarrollo y verificación. Las Fases 6, 7 y 8 corresponden a la preparación y la ejecución de la evaluación del prototipo web y al análisis de sus resultados. La convocatoria de los evaluadores expertos (tarea 6.1) se iniciará durante la Fase 5 para asegurar su disponibilidad. Las correcciones detectadas durante la ejecución de las pruebas podrán requerir el retorno a la Fase 5, una nueva fijación de la versión del prototipo web y la repetición de las pruebas afectadas. Cada fase se describe, junto con sus tareas, en los apartados 8.1.2 a 8.1.9, y su relación con los objetivos específicos se presenta en la Tabla 2.
 
-<!-- FIGURA 1: ARCHIVO CORRECTO = trabajo/img/figura2.png (NO figura_fases.png, que muestra 5 fases, tareas 1-7 y H1-H3 de una versión anterior). Diagrama de flujo de las fases del trabajo. Reutilizar el diagrama que en el original figuraba como "Figura 2: Diagrama de flujo de las tareas del trabajo" (p. 36 del PDF): Inicio -> 1. Recopilación y caracterización de los casos de estudio -> 2. Extracción y verificación de los datos y las reglas -> 3. Definición de la comparación metodológica -> 4. Comparación y selección de los métodos -> 5. Especificación del procedimiento y del prototipo web -> 6. Definición de las herramientas del prototipo web -> 7. Desarrollo y verificación del prototipo web -> 8. Preparación de la evaluación comparativa -> 9. Ejecución de las pruebas -> 10. Análisis y documentación de los resultados -> Fin; con un lazo de retorno desde 9 hacia 7 rotulado "correcciones: repetición de las pruebas afectadas". GB17 aplicado. -->
-
-<!-- PENDIENTE (imagen): el rótulo de la caja 4 en trabajo/img/figura2.png dice "Comparación y selección del método" (singular). Debe actualizarse en la imagen a "Comparación y selección de los métodos" para coincidir con el título de la Fase 4, el índice y la Tabla 1. No se puede editar desde este archivo de texto. -->
+<!-- FIGURA 1: ARCHIVO = trabajo/img/figura2.png (NO figura_fases.png, de una versión anterior). PENDIENTE (imagen): rehacer el diagrama con 8 cajas: Inicio -> 1. Recopilación y preselección de los casos de estudio -> 2. Extracción y verificación de los datos y las reglas -> 3. Comparación y selección de los métodos multicriterio -> 4. Especificación y diseño del prototipo web -> 5. Desarrollo y verificación del prototipo web -> 6. Preparación de la evaluación comparativa -> 7. Ejecución de las pruebas -> 8. Análisis y documentación de los resultados -> Fin; con un lazo de retorno desde 7 hacia 5 rotulado "correcciones: nueva fijación y repetición de las pruebas afectadas". La imagen actual (10 cajas, lazo 9 -> 7) queda obsoleta. GB17 aplicado. -->
 
 Figura 1: Diagrama de flujo de las fases del trabajo.
 
-### 8.1.2. Fase 1: Recopilación y caracterización de los casos de estudio
+### 8.1.2. Fase 1: Recopilación y preselección de los casos de estudio
 
-Los casos se seleccionarán mediante un muestreo no probabilístico intencional, a partir de la documentación pública disponible en el portal de la Dirección Nacional de Contrataciones Públicas y de la documentación de acceso público disponible en la página web de licitaciones del PTI [42]. Se considerarán procedimientos de distintos sectores y objetos de contratación, conforme a la delimitación del trabajo.
+Los casos se seleccionarán mediante un muestreo no probabilístico intencional, a partir de la documentación pública disponible en el portal de la Dirección Nacional de Contrataciones Públicas y de la documentación de acceso público disponible en la página web de licitaciones del PTI [42]. En el caso del PTI, se incorporará también su reglamento de contrataciones, si estuviera disponible. Se considerarán procedimientos de distintos sectores y objetos de contratación, conforme a la delimitación del trabajo.
 
-La unidad de análisis será el procedimiento de evaluación de un conjunto de ofertas que compitan por una misma unidad de adjudicación: ítem, lote o totalidad del llamado, según lo establecido en el pliego. Para las pruebas comparativas, cada observación corresponderá a la evaluación de un caso por un investigador en una modalidad determinada.
+La unidad de análisis será el procedimiento de evaluación de un conjunto de ofertas que compitan por una misma unidad de adjudicación: ítem, lote o totalidad del llamado, según lo establecido en el pliego.
 
 La selección considerará los siguientes requisitos:
 
@@ -488,15 +484,15 @@ La existencia de varios requisitos técnicos obligatorios no se interpretará, p
 
 Se utilizarán pliegos de bases y condiciones, adendas, actas de apertura, información pública de las ofertas, informes de evaluación y resoluciones de adjudicación. Los documentos se organizarán por procedimiento y se conservará su identificación, procedencia y fecha de consulta. La recopilación se realizará mediante una ficha documental, que registrará la institución, el identificador del llamado, el objeto de contratación, las fechas y los documentos disponibles.
 
-Se elaborará un registro de los casos examinados, incluidos y excluidos, con sus respectivos motivos. La cantidad definitiva de casos se establecerá después de la revisión documental y antes de las pruebas, considerando la disponibilidad de información y los recursos del proyecto. Si no se obtuvieran casos suficientes, se informará esta limitación; los escenarios controlados no se presentarán como evidencia de contrataciones reales.
+En esta fase se realizará una preselección documental: se comprobará que cada procedimiento disponga de los documentos necesarios para satisfacer los requisitos anteriores y se identificarán la unidad de adjudicación y las ofertas que compiten por ella. Se elaborará un registro de los casos examinados, preseleccionados y descartados, con sus respectivos motivos y la fecha de cierre de la recopilación. La suficiencia de la información se confirmará después de la extracción y la verificación de los datos, en la Fase 2.
 
 **Tareas:**
 
-- **1.1.** Definición de los parámetros de búsqueda en el portal de la DNCP: objeto de contratación (distintos sectores y objetos, conforme a la delimitación), adjudicaciones de 2023 a 2026 y distintas instituciones públicas.
-- **1.2.** Descarga y organización por procedimiento de los documentos publicados en el portal de la DNCP y en la página web de licitaciones del PTI, incluido el reglamento de contrataciones del PTI si estuviera disponible, registrando su procedencia y fecha de consulta.
+- **1.1.** Definición de los parámetros de búsqueda: sectores, objetos, instituciones y adjudicaciones de 2023 a 2026.
+- **1.2.** Descarga y organización por procedimiento de la documentación de la DNCP y del PTI.
 - **1.3.** Elaboración de la ficha documental de cada procedimiento.
-- **1.4.** Verificación en cada procedimiento de los requisitos de selección e identificación de la unidad de adjudicación (ítem, lote o totalidad del llamado) y de las ofertas que compiten por ella.
-- **1.5.** Elaboración del registro de casos examinados, incluidos y excluidos, con el motivo de cada decisión, y anotación de la fecha de cierre de la recopilación.
+- **1.4.** Revisión documental de los requisitos de selección e identificación de la unidad de adjudicación.
+- **1.5.** Registro de los casos examinados, preseleccionados y descartados, con sus motivos y fecha de cierre.
 
 ### 8.1.3. Fase 2: Extracción y verificación de los datos y las reglas
 
@@ -506,14 +502,17 @@ Cada dato deberá vincularse con el documento y la ubicación que permitan compr
 
 La preparación comprenderá la revisión de valores faltantes, unidades de medida, formatos numéricos y duplicados. Las conversiones necesarias se documentarán y conservarán los valores originales. No se completará información ausente mediante suposiciones ni se utilizarán los requisitos mínimos solicitados como si fueran las características efectivamente ofertadas.
 
+La fase concluirá con la inclusión definitiva de los casos que cuenten con información suficiente y datos verificados, y con el cierre del registro de casos. Si no se obtuvieran casos suficientes, se informará esta limitación.
+
 **Tareas:**
 
 - **2.1.** Diseño de la matriz de extracción.
-- **2.2.** Extracción de los datos de las ofertas y de las reglas de evaluación, distinguiendo en cada pliego los requisitos obligatorios de admisibilidad de los atributos que intervienen en la puntuación y el ordenamiento, y vinculando cada dato con el documento y la ubicación donde puede comprobarse.
-- **2.3.** Verificación cruzada de los datos extraídos con las fuentes originales y resolución de las diferencias antes de utilizar cada caso.
-- **2.4.** Depuración de los datos (valores faltantes, unidades de medida, formatos numéricos y duplicados) y consolidación de los casos con información suficiente y datos verificados como conjunto disponible para las fases siguientes.
+- **2.2.** Extracción de los datos y las reglas, distinguiendo admisibilidad de puntuación y registrando la fuente.
+- **2.3.** Verificación cruzada con las fuentes originales y resolución de las diferencias.
+- **2.4.** Depuración de los datos: valores faltantes, unidades, formatos y duplicados.
+- **2.5.** Inclusión definitiva de los casos con información suficiente y cierre del registro de casos.
 
-### 8.1.4. Fase 3: Definición de la comparación metodológica
+### 8.1.4. Fase 3: Comparación y selección de los métodos multicriterio
 
 Se elegirán los métodos candidatos entre los desarrollados en el marco teórico u otros que resulten pertinentes para los casos. Su inclusión se justificará a partir de las características de los casos y de las diferencias entre sus procedimientos, especificando la variante concreta de cada método.
 
@@ -527,33 +526,26 @@ Antes de efectuar la comparación, se establecerá una matriz que examine:
 - Posibilidad de explicar y reproducir los resultados.
 - Viabilidad de implementación en el prototipo web.
 
-Cada valoración se respaldará mediante documentación de los casos, bibliografía metodológica o análisis matemático. La compatibilidad con las reglas y la disponibilidad de los datos necesarios constituirán condiciones de admisibilidad metodológica; una mayor facilidad de programación no compensará su incumplimiento.
+Cada valoración se respaldará mediante documentación de los casos, bibliografía metodológica o análisis matemático. La compatibilidad con las reglas y la disponibilidad de los datos necesarios constituirán condiciones de admisibilidad metodológica; una mayor facilidad de programación no compensará su incumplimiento. Por ello, los análisis siguientes se aplicarán únicamente a los candidatos que no resulten clasificados como incompatibles.
+
+Cuando exista información suficiente, se realizarán aplicaciones numéricas para examinar el comportamiento de los candidatos. Estas aplicaciones permitirán comprobar situaciones particulares, pero no bastarán para establecer propiedades generales. Las propiedades del ordenamiento descritas en el apartado 7.1.2.7 (monotonía ante mejoras en los criterios, tratamiento de ofertas dominadas, invariancia frente al orden de ingreso y comportamiento al incorporar o retirar alternativas no ganadoras) se formularán con sus supuestos, se sustentarán mediante demostraciones o se refutarán mediante contraejemplos. Cada propiedad se registrará como demostrada bajo condiciones explícitas, refutada o pendiente de justificación, y este registro constituirá la valoración del criterio "Propiedades del ordenamiento" de la matriz. Asimismo, se analizará la sensibilidad de las clasificaciones ante variaciones de las ponderaciones y de los parámetros. Los valores que no puedan justificarse con la documentación se identificarán como supuestos de escenarios controlados y no como reglas de la contratación estudiada.
+
+La selección de los métodos constituirá la última tarea de la fase y se fundamentará en la matriz completa, es decir, en la adecuación al problema y en las propiedades verificadas. La coincidencia con un adjudicatario histórico se utilizará como información de contraste, sin considerarla una demostración suficiente de superioridad. Tampoco se estimarán ponderaciones a partir del ganador para sustituir las reglas documentadas del pliego.
 
 **Tareas:**
 
-- **3.1.** Revisión de los métodos desarrollados en el marco teórico frente a las características de los casos y a la información disponible.
-- **3.2.** Elección de los métodos candidatos, con la justificación de su inclusión y la especificación de la variante concreta de cada uno.
-- **3.3.** Elaboración de la matriz de comparación con los criterios establecidos.
+- **3.1.** Revisión de los métodos frente a los casos y elección de los candidatos, con su variante.
+- **3.2.** Elaboración de la matriz de comparación con los criterios establecidos.
+- **3.3.** Clasificación de la compatibilidad de cada candidato con las reglas y los datos.
+- **3.4.** Aplicaciones numéricas de los candidatos compatibles con los casos de información suficiente.
+- **3.5.** Formulación y demostración o refutación de las propiedades del ordenamiento de cada candidato.
+- **3.6.** Análisis de sensibilidad de las clasificaciones ante variaciones de ponderaciones y parámetros.
+- **3.7.** Completado de la matriz con la fuente de cada valoración.
+- **3.8.** Selección de los métodos y justificación de cada uno según la matriz.
 
-### 8.1.5. Fase 4: Comparación y selección de los métodos
+### 8.1.5. Fase 4: Especificación y diseño del prototipo web
 
-Cuando exista información suficiente, se realizarán aplicaciones numéricas para examinar el comportamiento de los métodos. Los parámetros que no puedan justificarse con la documentación se identificarán como supuestos de escenarios controlados y no como reglas de la contratación estudiada.
-
-La selección se fundamentará en la adecuación al problema y en las propiedades verificadas. La coincidencia con un adjudicatario histórico se utilizará como información de contraste, sin considerarla una demostración suficiente de superioridad. Tampoco se estimarán ponderaciones a partir del ganador para sustituir las reglas documentadas del pliego.
-
-**Tareas:**
-
-- **4.1.** Llenado de la matriz de comparación para los métodos candidatos, respaldando cada valoración con su fuente, y clasificación de la compatibilidad de cada método con los datos disponibles como compatible, incompatible o no determinable.
-- **4.2.** Realización de aplicaciones numéricas con los casos de información suficiente para examinar el comportamiento de los métodos.
-- **4.3.** Selección de los métodos y justificación de cada uno a partir de la adecuación al problema y de las propiedades verificadas.
-
-### 8.1.6. Fase 5: Especificación del procedimiento y del prototipo web
-
-Se definirán las entradas, las transformaciones, las funciones de puntuación, la agregación de resultados y las condiciones de desempate de cada procedimiento seleccionado. También se establecerán la precisión numérica y las reglas de redondeo.
-
-Se examinarán la monotonía ante mejoras en los criterios, el tratamiento de ofertas dominadas, la invariancia frente al orden de ingreso y el comportamiento del ordenamiento al incorporar o retirar alternativas no ganadoras. Para cada propiedad se explicitarán los supuestos bajo los cuales se espera su cumplimiento. Asimismo, se realizará un análisis de sensibilidad de las clasificaciones ante variaciones de las ponderaciones y de los parámetros, distinguiendo los valores documentados en los pliegos de los supuestos de escenarios controlados.
-
-Las afirmaciones generales se sustentarán mediante demostraciones o se refutarán mediante contraejemplos. Las pruebas numéricas servirán para comprobar situaciones particulares y detectar errores de implementación. Los resultados se registrarán como propiedades demostradas bajo condiciones explícitas, refutadas o pendientes de justificación.
+Para cada método seleccionado se definirán las entradas, las transformaciones, las funciones de puntuación, la agregación de resultados y las condiciones de desempate, así como la precisión numérica y las reglas de redondeo. La especificación respetará los supuestos bajo los cuales se establecieron las propiedades en la tarea 3.5; si una decisión de especificación los afectara, como una regla de desempate o una normalización, se revisará el estado de la propiedad correspondiente.
 
 El prototipo web permitirá registrar los casos y las ofertas, distinguir requisitos obligatorios de criterios puntuables, configurar las reglas documentadas, ejecutar los métodos seleccionados y consultar la clasificación resultante. También permitirá examinar los valores intermedios y las evidencias asociadas a cada resultado.
 
@@ -569,91 +561,75 @@ La navegación seguirá la secuencia de registro del caso, configuración de reg
 
 La pantalla de resultados mostrará las puntuaciones parciales, el resultado global y el ordenamiento. Desde cada puntuación se podrá consultar el dato de entrada, la regla aplicada y la evidencia correspondiente. Los empates o las situaciones no resueltas por las reglas registradas se mostrarán expresamente.
 
-**Tareas:**
-
-- **5.1.** Definición del procedimiento de cada método seleccionado: entradas, transformaciones, funciones de puntuación, agregación, condiciones de desempate, precisión numérica y reglas de redondeo.
-- **5.2.** Formulación de las propiedades a verificar y de sus supuestos, demostración o refutación de cada una mediante contraejemplos y registro de su estado (demostrada bajo condiciones explícitas, refutada o pendiente de justificación).
-- **5.3.** Análisis de sensibilidad de las clasificaciones ante variaciones de las ponderaciones y de los parámetros de cada método seleccionado.
-- **5.4.** Definición de los requerimientos del prototipo web.
-- **5.5.** Diseño de la arquitectura cliente-servidor, con separación entre presentación, lógica de evaluación y almacenamiento.
-- **5.6.** Diseño de la base de datos y del registro de cada ejecución con sus datos, parámetros, fecha y versión del prototipo web.
-- **5.7.** Diseño de la interfaz: secuencia de navegación, formularios y pantalla de resultados.
-
-### 8.1.7. Fase 6: Definición de las herramientas del prototipo web
-
 Las herramientas de desarrollo (lenguajes de programación, frameworks, gestor de base de datos y herramientas de prueba) se definirán después de establecer los requerimientos y la arquitectura. Su selección considerará la compatibilidad con la arquitectura cliente-servidor y con los requerimientos del prototipo web, la posibilidad de probar el motor de cálculo de forma independiente de la interfaz, el soporte para conservar el registro de las ejecuciones y la disponibilidad de documentación y de licencias de uso. Cada elección se justificará frente a las alternativas revisadas.
 
 **Tareas:**
 
-- **6.1.** Revisión de alternativas de lenguajes de programación, frameworks, gestores de bases de datos y herramientas de prueba compatibles con la arquitectura cliente-servidor.
-- **6.2.** Selección de las herramientas y justificación de cada elección según los requisitos técnicos derivados de los requerimientos y de la arquitectura definidos.
-- **6.3.** Configuración del entorno de desarrollo y del control de versiones.
+- **4.1.** Especificación del procedimiento de cada método: entradas, puntuación, agregación, desempate, precisión y redondeo.
+- **4.2.** Definición de los requerimientos del prototipo web.
+- **4.3.** Diseño de la arquitectura cliente-servidor en tres capas.
+- **4.4.** Diseño de la base de datos y del registro de ejecuciones.
+- **4.5.** Diseño de la interfaz: navegación, formularios y pantalla de resultados.
+- **4.6.** Revisión de alternativas tecnológicas y selección justificada de las herramientas.
 
-### 8.1.8. Fase 7: Desarrollo y verificación del prototipo web
+### 8.1.6. Fase 5: Desarrollo y verificación del prototipo web
 
-El desarrollo será incremental. Primero se implementará el registro de datos; luego, el motor de evaluación; y finalmente, la consulta de resultados y su trazabilidad. Cada incremento se verificará antes de integrarse con los restantes componentes.
+Antes de iniciar la programación se elaborarán y revisarán los cálculos de referencia de los casos, de forma independiente del código del prototipo web, y se diseñarán los escenarios controlados junto con sus resultados de referencia. Los escenarios controlados son situaciones construidas e identificadas como tales para examinar condiciones que los casos reconstruidos no presenten, como empates, valores límite, datos faltantes, incumplimientos de requisitos obligatorios, la incorporación y el retiro de ofertas no ganadoras y distintas cantidades de ofertas y criterios. Estos escenarios no se presentarán como evidencia de contrataciones reales. Los escenarios y sus referencias quedarán fijados en la tarea 6.5; las correcciones posteriores obligarán a repetir las pruebas afectadas.
 
-Se realizarán pruebas unitarias del motor de cálculo, pruebas de integración entre los componentes y pruebas funcionales de los requerimientos previstos. Se examinarán escenarios con empates, valores límite, datos faltantes, incumplimientos obligatorios y distintas cantidades de ofertas y criterios.
+El desarrollo será incremental. Primero se implementará el registro de casos, ofertas, criterios, reglas y evidencias; luego, el motor de evaluación (exclusión por requisitos obligatorios, puntuación, agregación, ordenamiento y desempate); y finalmente, la consulta de resultados y su trazabilidad. Cada incremento incluirá sus pruebas unitarias y se verificará antes de integrarse con los restantes componentes. Una vez integrados, se realizarán pruebas de integración entre los componentes y pruebas funcionales de los requerimientos previstos. Los resultados se contrastarán con los cálculos de referencia, y las discrepancias se analizarán considerando las reglas de puntuación y la precisión establecida.
 
-Los resultados se contrastarán con cálculos de referencia elaborados de forma independiente del código del prototipo web y revisados antes de las mediciones. Las discrepancias se analizarán considerando las reglas de puntuación y la precisión establecida.
+La comprobación de las propiedades mediante los escenarios controlados no repetirá su demostración en la tarea 3.5: la demostración establece su validez bajo supuestos explícitos, mientras que los escenarios comprueban que la implementación las respeta en situaciones particulares.
 
 La interacción se revisará mediante tareas de registro, corrección y consulta, documentando errores de navegación y dificultades observadas. Si esta revisión se realiza únicamente con los investigadores, sus resultados se limitarán a una comprobación interna de uso.
 
 **Tareas:**
 
-- **7.1.** Desarrollo del registro de datos (casos, ofertas, criterios, reglas y evidencias).
-- **7.2.** Desarrollo del motor de evaluación, separado de la interfaz: exclusión por requisitos obligatorios, puntuación, agregación, ordenamiento y desempate.
-- **7.3.** Desarrollo de la consulta de resultados y su trazabilidad.
-- **7.4.** Elaboración y revisión de los cálculos de referencia independientes del código del prototipo web.
-- **7.5.** Realización de pruebas unitarias, de integración y funcionales, y análisis de las discrepancias con los cálculos de referencia.
-- **7.6.** Revisión de la interacción mediante tareas de registro, corrección y consulta.
+- **5.1.** Elaboración y revisión de los cálculos de referencia de los casos, independientes del código.
+- **5.2.** Diseño de los escenarios controlados y cálculo de sus resultados de referencia.
+- **5.3.** Configuración del entorno de desarrollo y del control de versiones.
+- **5.4.** Desarrollo del registro de datos, con sus pruebas unitarias.
+- **5.5.** Desarrollo del motor de evaluación, separado de la interfaz, con sus pruebas unitarias.
+- **5.6.** Desarrollo de la consulta de resultados y la trazabilidad, con sus pruebas unitarias.
+- **5.7.** Pruebas de integración y funcionales, y análisis de discrepancias con la referencia.
+- **5.8.** Revisión de la interacción mediante tareas de registro, corrección y consulta.
 
-### 8.1.9. Fase 8: Preparación de la evaluación comparativa
+### 8.1.7. Fase 6: Preparación de la evaluación comparativa
 
-El conjunto de prueba comprenderá los casos reconstruidos en las Fases 1 y 2 y escenarios controlados, identificados como tales, diseñados para examinar situaciones que los casos no presenten, como empates, valores límite o la incorporación y el retiro de ofertas no ganadoras. La comparación entre la modalidad manual y la automatizada, en tiempo de evaluación y errores de cálculo, se realizará con los casos reconstruidos; la correcta aplicación de los métodos implementados y la reproducibilidad de los cálculos se verificarán con ambos tipos de prueba.
+El conjunto de prueba comprenderá los casos incluidos en la Fase 2 y los escenarios controlados de la tarea 5.2. La comparación entre la modalidad manual y la automatizada, en tiempo de evaluación y errores de cálculo, se realizará con los casos reconstruidos; la correcta aplicación de los métodos implementados y la reproducibilidad de los cálculos se verificarán con ambos tipos de prueba. En las pruebas comparativas, cada observación corresponderá a la evaluación de un caso por un investigador en una modalidad determinada.
 
-Se propone que los dos investigadores ejecuten ambas modalidades. La modalidad manual utilizará una ficha de evaluación y una calculadora básica; la automatizada empleará el prototipo web. Ambas exigirán los mismos resultados y el mismo nivel de documentación. En la comparación manual–automatizada, cada caso se evaluará con un único método, el que, según la comparación de la Fase 4, mejor represente las reglas de su pliego, y ambas modalidades aplicarán ese mismo método con las mismas reglas; esta asignación se registrará antes de las pruebas. Las comprobaciones de correcta aplicación y de reproducibilidad, en cambio, se realizarán con cada uno de los métodos seleccionados.
+Se propone que los dos investigadores ejecuten ambas modalidades. La modalidad manual utilizará una ficha de evaluación y una calculadora básica; la automatizada empleará el prototipo web. Ambas exigirán los mismos resultados y el mismo nivel de documentación. En la comparación manual–automatizada, cada caso se evaluará con un único método, el que, según la comparación de la Fase 3, mejor represente las reglas de su pliego, y ambas modalidades aplicarán ese mismo método con las mismas reglas; esta asignación se registrará antes de las pruebas. Las comprobaciones de correcta aplicación y de reproducibilidad, en cambio, se realizarán con cada uno de los métodos seleccionados.
 
-Se realizará una práctica previa con un caso ajeno al conjunto de medición. El orden de las modalidades se alternará entre investigadores y casos, procurando equilibrar las secuencias manual–automatizada y automatizada–manual. Durante la segunda ejecución no se consultarán las respuestas de la primera.
+Antes de iniciar las pruebas se establecerán el número de casos y escenarios controlados, las sesiones, las repeticiones y su distribución, considerando la disponibilidad de información y los recursos del proyecto. Las repeticiones se identificarán como observaciones de un mismo caso e investigador, evitando tratarlas como casos independientes. El orden de las modalidades se alternará entre investigadores y casos, procurando equilibrar las secuencias manual–automatizada y automatizada–manual. Durante la segunda ejecución no se consultarán las respuestas de la primera. La planificación incluirá también las reejecuciones necesarias para la reproducibilidad, conforme a la variable 7 del apartado 8.3, y la medición del tiempo se ajustará a la variable 9, que excluye la búsqueda documental y la preparación previa de los casos.
 
-El tiempo se medirá desde la entrega del conjunto de datos verificados hasta la obtención de la clasificación y el registro de sus fundamentos. Se incluirán la carga o transcripción de datos y las correcciones realizadas durante la tarea. La búsqueda documental y la preparación previa de los casos quedarán fuera de ambas mediciones.
+La convocatoria de evaluadores con experiencia en licitaciones públicas, externos al equipo de desarrollo, se iniciará durante la Fase 5. El cuestionario de validación se elaborará junto con los demás instrumentos de medición, conforme a la variable 11 del apartado 8.3, y las respuestas se registrarán sin datos que permitan identificar a los evaluadores.
 
-Antes de iniciar las pruebas se establecerán el número de casos y escenarios controlados, las sesiones, las repeticiones y su distribución. Las repeticiones se identificarán como observaciones de un mismo caso e investigador, evitando tratarlas como casos independientes.
-
-Para la reproducibilidad, en cada caso o escenario y con cada método seleccionado se obtendrán dos pares de ejecuciones: cada investigador realizará una ejecución original en el prototipo web y el otro investigador la reejecutará una vez, en una sesión posterior, a partir del registro guardado de esa ejecución (datos, parámetros y versión del prototipo web), sin volver a ingresar los datos.
-
-La valoración por evaluadores expertos complementará las mediciones anteriores. Se convocará a evaluadores con experiencia en licitaciones públicas, externos al equipo de desarrollo, y se elaborará un cuestionario con escala Likert de 1 a 5 organizado en tres dimensiones: fidelidad de las reglas implementadas respecto de los pliegos, comprensión de la trazabilidad de los resultados y utilidad percibida del prototipo web. Las respuestas se registrarán sin datos que permitan identificar a los evaluadores.
-
-Antes de la comparación manual–automatizada se fijarán la versión del prototipo web, los casos, los resultados de referencia y los instrumentos de medición. Las correcciones posteriores se documentarán y requerirán repetir las pruebas afectadas.
+Se realizará una práctica previa con un caso ajeno al conjunto de medición. Como última tarea de la preparación, se fijarán la versión del prototipo web, los casos, los escenarios controlados, los resultados de referencia y los instrumentos de medición. Las correcciones posteriores se documentarán y requerirán repetir las pruebas afectadas.
 
 **Tareas:**
 
-- **8.1.** Establecimiento del número de casos reconstruidos y escenarios controlados, las sesiones, las repeticiones y su distribución; asignación a cada caso del método con el que se realizará la comparación manual–automatizada; y fijación de las reejecuciones para la reproducibilidad: una reejecución de cada ejecución original, a cargo del otro investigador, lo que da dos pares de ejecuciones por caso o escenario y por método seleccionado.
-- **8.2.** Elaboración de los instrumentos: ficha de evaluación manual, registro de tiempos, registro de errores y lista de comprobación de trazabilidad.
-- **8.3.** Realización de una práctica previa con un caso ajeno al conjunto de medición y fijación de la versión del prototipo web, los casos, los resultados de referencia y los instrumentos.
-- **8.4.** Selección de evaluadores con experiencia en licitaciones públicas, externos al equipo, y diseño de un cuestionario con escala Likert de 1 a 5 sobre la fidelidad de las reglas implementadas, la comprensión de la trazabilidad y la utilidad percibida.
+- **6.1.** Convocatoria y selección de evaluadores expertos externos al equipo.
+- **6.2.** Planificación de las pruebas: casos y escenarios, sesiones, repeticiones, orden, método por caso y reejecuciones.
+- **6.3.** Elaboración de los instrumentos: ficha manual, registros, lista de trazabilidad y cuestionario.
+- **6.4.** Práctica previa con un caso ajeno al conjunto de medición.
+- **6.5.** Fijación de la versión del prototipo, los casos, los escenarios, las referencias y los instrumentos.
 
-### 8.1.10. Fase 9: Ejecución de las pruebas
+### 8.1.8. Fase 7: Ejecución de las pruebas
 
-El tiempo de evaluación se registrará en minutos por caso y modalidad. Se registrará también el tiempo de procesamiento del prototipo web para los casos de prueba, diferenciándolo del tiempo total que necesita una persona para completar la evaluación. Los errores de cálculo se determinarán mediante el contraste de un conjunto previamente definido de resultados numéricos con los valores de referencia. Se registrarán su cantidad y su proporción respecto del total revisado, diferenciando errores aritméticos, de transcripción y de configuración.
+Las pruebas se ejecutarán conforme a la planificación de la tarea 6.2 y con la versión fijada en la tarea 6.5. Cada caso reconstruido se evaluará en ambas modalidades con el método asignado, registrando el tiempo de evaluación y la trazabilidad de cada ejecución. Se registrará también el tiempo de procesamiento del prototipo web, diferenciándolo del tiempo total que necesita una persona para completar la evaluación. Los resultados numéricos se contrastarán con los valores de referencia para determinar los errores de cálculo, y la trazabilidad se examinará con la lista de comprobación común a ambas modalidades.
 
-La trazabilidad se examinará mediante una lista de comprobación común a ambas modalidades. Un resultado tendrá trazabilidad completa cuando permita identificar la oferta, el dato de entrada, la fuente, la regla y los parámetros utilizados, así como las operaciones necesarias para reconstruirlo. Se calculará la proporción de resultados que cumplan todos estos elementos.
-
-La correcta aplicación de los métodos implementados se expresará, para cada método, mediante la proporción de pruebas concordantes con los cálculos de referencia, con los casos reconstruidos y los escenarios controlados. La reproducibilidad se comprobará reejecutando cada ejecución original desde su registro guardado, en otra sesión y a cargo del otro investigador, conforme a lo establecido en la tarea 8.1. Dos ejecuciones se considerarán equivalentes cuando produzcan el mismo ordenamiento y las mismas puntuaciones parciales y globales, con la precisión numérica y las reglas de redondeo definidas en la tarea 5.1. Se calculará el porcentaje de pares equivalentes por método.
-
-Finalmente, se realizará una sesión de uso del prototipo web con uno o dos casos reconstruidos junto a los evaluadores expertos, quienes responderán el cuestionario elaborado en la tarea 8.4. Se registrarán sus valoraciones y observaciones sin datos que permitan identificarlos.
+Para comprobar la correcta aplicación de los métodos, cada investigador ejecutará los casos reconstruidos y los escenarios controlados con cada método seleccionado; estas ejecuciones constituirán las ejecuciones originales. La reproducibilidad se comprobará mediante la reejecución de esas mismas ejecuciones originales a cargo del otro investigador. Finalmente, se realizará una sesión de uso del prototipo web con uno o dos casos reconstruidos junto a los evaluadores expertos, quienes responderán el cuestionario. Los indicadores se calcularán según las definiciones del apartado 8.3.
 
 **Tareas:**
 
-- **9.1.** Ejecución de cada caso reconstruido en ambas modalidades, con el método asignado en la tarea 8.1, y registro del tiempo de evaluación, del tiempo de procesamiento del prototipo web y de la trazabilidad de cada ejecución.
-- **9.2.** Contraste de los resultados numéricos con los valores de referencia y recuento de los errores de cálculo.
-- **9.3.** Comprobación de la correcta aplicación de cada método implementado mediante el contraste con los cálculos de referencia, con los casos reconstruidos y los escenarios controlados.
-- **9.4.** Comprobación de la reproducibilidad: reejecución de cada ejecución original desde su registro guardado, en otra sesión y a cargo del otro investigador, y verificación de la equivalencia de cada par (mismo ordenamiento y mismas puntuaciones parciales y globales, con la precisión y el redondeo de la tarea 5.1), por método.
-- **9.5.** Sesión de uso del prototipo web con uno o dos casos reconstruidos junto a los evaluadores expertos, aplicación del cuestionario y registro de sus observaciones.
+- **7.1.** Evaluación de cada caso en ambas modalidades, con registro de tiempos y trazabilidad.
+- **7.2.** Contraste con los valores de referencia y recuento de los errores de cálculo por tipo.
+- **7.3.** Correcta aplicación: cada investigador ejecuta casos y escenarios con cada método.
+- **7.4.** Reproducibilidad: reejecución de las ejecuciones de la tarea 7.3 por el otro investigador.
+- **7.5.** Sesión de uso con los evaluadores expertos y aplicación del cuestionario.
 
-### 8.1.11. Fase 10: Análisis y documentación de los resultados
+### 8.1.9. Fase 8: Análisis y documentación de los resultados
 
-El análisis será descriptivo y comparativo. Se presentarán conteos, porcentajes, medianas, rangos y diferencias por pares correspondientes al mismo caso e investigador. Las reducciones relativas se calcularán únicamente cuando el valor de la modalidad manual sea mayor que cero. Las diferencias de trazabilidad se expresarán en puntos porcentuales. La correcta aplicación y la reproducibilidad se informarán por método. La valoración de los evaluadores expertos se resumirá mediante la mediana por dimensión y el porcentaje de ítems con valoración igual o superior a 4, acompañados de sus observaciones cualitativas, sin datos que permitan identificar a los evaluadores.
+El análisis será descriptivo y comparativo. Se presentarán conteos, porcentajes, medianas, rangos y diferencias por pares correspondientes al mismo caso e investigador. Las reducciones relativas se calcularán únicamente cuando el valor de la modalidad manual sea mayor que cero. Las diferencias de trazabilidad se expresarán en puntos porcentuales. La correcta aplicación y la reproducibilidad se informarán por método, y la valoración de los evaluadores expertos se resumirá conforme a la variable 11 del apartado 8.3, junto con sus observaciones cualitativas.
 
 Los componentes de la hipótesis se examinarán por separado. Una disminución del tiempo no se interpretará como evidencia de reducción de errores, y la ausencia de errores en ambas modalidades indicará igualdad en esa medición. Los casos reconstruidos y los escenarios controlados se analizarán separadamente. Asimismo, los casos procedentes de la DNCP y del PTI se presentarán por separado, debido a que responden a regímenes normativos distintos.
 
@@ -661,86 +637,86 @@ Las conclusiones considerarán el número de casos, su selección intencional, e
 
 **Tareas:**
 
-- **10.1.** Cálculo de las medidas descriptivas, de las diferencias por pares entre modalidades, de los indicadores de correcta aplicación y reproducibilidad por método y del resumen de la valoración de los evaluadores expertos.
-- **10.2.** Contraste de cada componente de la hipótesis con los resultados obtenidos.
-- **10.3.** Descripción de las limitaciones y redacción de los resultados, los alcances y las conclusiones.
+- **8.1.** Cálculo de las medidas descriptivas, las diferencias por pares y los indicadores por método.
+- **8.2.** Contraste de cada componente de la hipótesis con los resultados.
+- **8.3.** Descripción de las limitaciones y redacción de los resultados, los alcances y las conclusiones.
 
 ## 8.2. Cronograma de tareas
 
-<!-- GB18 aplicado: el cronograma contiene las mismas 43 tareas (41 originales más 8.4 y 9.5) de los apartados 8.1.2 a 8.1.11, agrupadas por fase, con columnas por mes. La asignación mensual de cada tarea se derivó de las quincenas asignadas a cada fase en el cronograma original; debe ser confirmada por los autores. -->
+<!-- GB18 aplicado: el cronograma contiene las 45 tareas de los apartados 8.1.2 a 8.1.9, agrupadas por fase, con columnas por mes (no por quincenas). Carga por mes: Ene 7, Feb 6, Mar 4, Abr 7, May 7, Jun 7, Jul 6, Ago 4. La convocatoria de expertos (6.1) comienza en mayo y la sesión con expertos (7.5) se realiza en agosto. La asignación debe ser confirmada por los autores. -->
 
-Las tareas descritas en los apartados 8.1.2 a 8.1.11, cuya secuencia por fases se representa en la Figura 1, se distribuyen en el cronograma de la Tabla 1.
+Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se representa en la Figura 1, se distribuyen en el cronograma de la Tabla 1.
 
 Tabla 1: Cronograma de tareas.
 
 | Fase / tarea (Inicio: 01/01/2027 – Cierre: 31/08/2027) | Ene | Feb | Mar | Abr | May | Jun | Jul | Ago |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **1. Recopilación y caracterización de los casos de estudio** | **X** | | | | | | | |
-| 1.1. Parámetros de búsqueda en el portal de la DNCP | X | | | | | | | |
-| 1.2. Descarga y organización de la documentación (DNCP y PTI) | X | | | | | | | |
-| 1.3. Ficha documental de cada procedimiento | X | | | | | | | |
-| 1.4. Verificación de requisitos de selección y unidad de adjudicación | X | | | | | | | |
-| 1.5. Registro de casos incluidos y excluidos | X | | | | | | | |
+| **1. Recopilación y preselección de los casos de estudio** | **X** | | | | | | | |
+| 1.1. Parámetros de búsqueda | X | | | | | | | |
+| 1.2. Descarga y organización (DNCP y PTI) | X | | | | | | | |
+| 1.3. Ficha documental | X | | | | | | | |
+| 1.4. Revisión de requisitos y unidad de adjudicación | X | | | | | | | |
+| 1.5. Registro de casos preseleccionados y descartados | X | | | | | | | |
 | **2. Extracción y verificación de los datos y las reglas** | **X** | **X** | | | | | | |
-| 2.1. Diseño de la matriz de extracción | X | | | | | | | |
-| 2.2. Extracción de datos y reglas de evaluación | X | X | | | | | | |
-| 2.3. Verificación cruzada con las fuentes | | X | | | | | | |
-| 2.4. Depuración y consolidación de los casos | | X | | | | | | |
-| **3. Definición de la comparación metodológica** | | **X** | **X** | | | | | |
-| 3.1. Revisión de los métodos frente a los casos | | X | | | | | | |
-| 3.2. Elección de los métodos candidatos y sus variantes | | X | | | | | | |
-| 3.3. Elaboración de la matriz de comparación | | | X | | | | | |
-| **4. Comparación y selección de los métodos** | | | **X** | **X** | | | | |
-| 4.1. Llenado de la matriz y clasificación de compatibilidad | | | X | | | | | |
-| 4.2. Aplicaciones numéricas | | | X | X | | | | |
-| 4.3. Selección de los métodos y justificación de cada uno | | | | X | | | | |
-| **5. Especificación del procedimiento y del prototipo web** | | | | **X** | | | | |
-| 5.1. Definición del procedimiento de cada método seleccionado | | | | X | | | | |
-| 5.2. Propiedades: formulación, demostración o refutación | | | | X | | | | |
-| 5.3. Análisis de sensibilidad | | | | X | | | | |
-| 5.4. Requerimientos del prototipo web | | | | X | | | | |
-| 5.5. Diseño de la arquitectura | | | | X | | | | |
-| 5.6. Diseño de la base de datos | | | | X | | | | |
-| 5.7. Diseño de la interfaz | | | | X | | | | |
-| **6. Definición de las herramientas del prototipo web** | | | | **X** | **X** | | | |
-| 6.1. Revisión de alternativas tecnológicas | | | | X | | | | |
-| 6.2. Selección y justificación de las herramientas | | | | | X | | | |
-| 6.3. Configuración del entorno y control de versiones | | | | | X | | | |
-| **7. Desarrollo y verificación del prototipo web** | | | | | **X** | **X** | | |
-| 7.1. Desarrollo del registro de datos | | | | | X | | | |
-| 7.2. Desarrollo del motor de evaluación | | | | | X | X | | |
-| 7.3. Desarrollo de la consulta de resultados y trazabilidad | | | | | | X | | |
-| 7.4. Cálculos de referencia independientes | | | | | X | | | |
-| 7.5. Pruebas unitarias, de integración y funcionales | | | | | X | X | | |
-| 7.6. Revisión de la interacción | | | | | | X | | |
-| **8. Preparación de la evaluación comparativa** | | | | | | **X** | **X** | |
-| 8.1. Casos y escenarios, sesiones, repeticiones, método por caso y reejecuciones | | | | | | X | | |
-| 8.2. Elaboración de los instrumentos | | | | | | X | | |
-| 8.3. Práctica previa y fijación de versión, casos e instrumentos | | | | | | | X | |
-| 8.4. Selección de expertos y diseño del cuestionario Likert | | | | | | | X | |
-| **9. Ejecución de las pruebas** | | | | | | | **X** | |
-| 9.1. Ejecución de los casos en ambas modalidades | | | | | | | X | |
-| 9.2. Contraste con la referencia y recuento de errores | | | | | | | X | |
-| 9.3. Comprobación de la correcta aplicación de los métodos | | | | | | | X | |
-| 9.4. Comprobación de la reproducibilidad por método | | | | | | | X | |
-| 9.5. Sesión de uso del prototipo web con los expertos | | | | | | | X | |
-| **10. Análisis y documentación de los resultados** | | | | | | | **X** | **X** |
-| 10.1. Medidas descriptivas y diferencias por pares | | | | | | | X | X |
-| 10.2. Contraste de los componentes de la hipótesis | | | | | | | | X |
-| 10.3. Limitaciones, resultados y conclusiones | | | | | | | | X |
+| 2.1. Matriz de extracción | X | | | | | | | |
+| 2.2. Extracción de datos y reglas | X | X | | | | | | |
+| 2.3. Verificación cruzada | | X | | | | | | |
+| 2.4. Depuración de los datos | | X | | | | | | |
+| 2.5. Inclusión definitiva de los casos | | X | | | | | | |
+| **3. Comparación y selección de los métodos multicriterio** | | **X** | **X** | **X** | | | | |
+| 3.1. Métodos candidatos y variantes | | X | | | | | | |
+| 3.2. Matriz de comparación | | X | | | | | | |
+| 3.3. Compatibilidad con reglas y datos | | | X | | | | | |
+| 3.4. Aplicaciones numéricas | | | X | | | | | |
+| 3.5. Propiedades del ordenamiento | | | X | | | | | |
+| 3.6. Análisis de sensibilidad | | | X | | | | | |
+| 3.7. Completado de la matriz | | | | X | | | | |
+| 3.8. Selección y justificación de los métodos | | | | X | | | | |
+| **4. Especificación y diseño del prototipo web** | | | | **X** | **X** | | | |
+| 4.1. Especificación del procedimiento | | | | X | | | | |
+| 4.2. Requerimientos | | | | X | | | | |
+| 4.3. Arquitectura | | | | X | | | | |
+| 4.4. Base de datos y registro de ejecuciones | | | | X | | | | |
+| 4.5. Interfaz | | | | X | | | | |
+| 4.6. Herramientas | | | | | X | | | |
+| **5. Desarrollo y verificación del prototipo web** | | | | | **X** | **X** | | |
+| 5.1. Cálculos de referencia de los casos | | | | | X | | | |
+| 5.2. Escenarios controlados y sus referencias | | | | | X | | | |
+| 5.3. Entorno y control de versiones | | | | | X | | | |
+| 5.4. Registro de datos (con pruebas unitarias) | | | | | X | | | |
+| 5.5. Motor de evaluación (con pruebas unitarias) | | | | | X | X | | |
+| 5.6. Consulta y trazabilidad (con pruebas unitarias) | | | | | | X | | |
+| 5.7. Pruebas de integración y funcionales | | | | | | X | | |
+| 5.8. Revisión de la interacción | | | | | | X | | |
+| **6. Preparación de la evaluación comparativa** | | | | | **X** | **X** | **X** | |
+| 6.1. Convocatoria de evaluadores expertos | | | | | X | X | | |
+| 6.2. Planificación de las pruebas | | | | | | X | | |
+| 6.3. Instrumentos y cuestionario | | | | | | X | | |
+| 6.4. Práctica previa | | | | | | | X | |
+| 6.5. Fijación de versión, casos, referencias e instrumentos | | | | | | | X | |
+| **7. Ejecución de las pruebas** | | | | | | | **X** | **X** |
+| 7.1. Evaluación en ambas modalidades | | | | | | | X | |
+| 7.2. Recuento de errores | | | | | | | X | |
+| 7.3. Correcta aplicación por método | | | | | | | X | |
+| 7.4. Reproducibilidad por método | | | | | | | X | |
+| 7.5. Sesión con los expertos | | | | | | | | X |
+| **8. Análisis y documentación de los resultados** | | | | | | | | **X** |
+| 8.1. Medidas descriptivas e indicadores | | | | | | | | X |
+| 8.2. Contraste de la hipótesis | | | | | | | | X |
+| 8.3. Limitaciones, resultados y conclusiones | | | | | | | | X |
 
 ## 8.3. Operacionalización de variables
 
 1. **Completitud documental de las licitaciones:** Grado en que los documentos de cada caso permiten reconstruir su evaluación. Indicador: cantidad y porcentaje de casos revisados con información suficiente (pliego, datos de las ofertas, informe de evaluación y adjudicación).
 2. **Parámetros y reglas de evaluación:** Requisitos obligatorios, criterios, escalas, reglas de puntuación y ponderaciones documentados en cada caso. Indicador: tipo y cantidad de requisitos y criterios, escalas y reglas registradas, con la fuente documental de cada elemento.
-3. **Compatibilidad y comportamiento de los métodos multicriterio:** Correspondencia de cada método con las reglas de los pliegos, los datos disponibles y las propiedades exigidas. Indicador: compatibilidad con los datos (compatible, incompatible o no determinable) y estado de cada propiedad (demostrada bajo supuestos, refutada o pendiente).
+3. **Compatibilidad y comportamiento de los métodos multicriterio:** Correspondencia de cada método con las reglas de los pliegos, los datos disponibles y las propiedades exigidas. Indicador: compatibilidad con los datos (compatible, incompatible o no determinable), estado de cada propiedad (demostrada bajo supuestos, refutada o pendiente) y variación de las clasificaciones ante cambios en las ponderaciones y los parámetros (análisis de sensibilidad).
 4. **Cobertura técnica de las herramientas:** Conjunto de lenguajes de programación, frameworks, gestor de base de datos y herramientas de prueba definidos para el desarrollo del prototipo web. Indicador: herramientas seleccionadas y documentadas con su justificación, y porcentaje de requisitos técnicos cubiertos por ellas.
 5. **Operatividad funcional del prototipo:** Grado en que el prototipo web realiza las funciones previstas de registro, cálculo y consulta. Indicador: porcentaje de funciones verificadas satisfactoriamente respecto de las previstas.
 6. **Correcta aplicación de los métodos:** Concordancia de los resultados del prototipo web, para cada método implementado, con cálculos de referencia elaborados de forma independiente, en casos reconstruidos y escenarios controlados. Indicador: porcentaje de pruebas concordantes con la referencia, por método.
-7. **Reproducibilidad de los resultados:** Obtención de resultados equivalentes al reejecutar cada ejecución original desde su registro guardado, en otra sesión y a cargo del otro investigador. Se consideran equivalentes dos ejecuciones con el mismo ordenamiento y las mismas puntuaciones parciales y globales, con la precisión numérica y las reglas de redondeo de la tarea 5.1. Indicador: porcentaje de pares equivalentes, por método.
+7. **Reproducibilidad de los resultados:** Obtención de resultados equivalentes al reejecutar cada ejecución original desde su registro guardado (datos, parámetros y versión del prototipo web), en otra sesión y a cargo del otro investigador, sin volver a ingresar los datos. Cada investigador realiza una ejecución original de cada caso o escenario con cada método seleccionado, y el otro la reejecuta una vez; se obtienen así dos pares por caso o escenario y por método. Se consideran equivalentes dos ejecuciones con el mismo ordenamiento y las mismas puntuaciones parciales y globales, con la precisión numérica y las reglas de redondeo de la tarea 4.1. Indicador: porcentaje de pares equivalentes, por método.
 8. **Nivel de trazabilidad:** Posibilidad de identificar, para cada resultado, la oferta, el dato de entrada, la fuente, la regla, los parámetros y las operaciones utilizadas. Indicador: porcentaje de resultados con trazabilidad completa según la lista de comprobación común a ambas modalidades.
-9. **Duración de la evaluación:** Duración desde la entrega del conjunto de datos verificados hasta la obtención de la clasificación y el registro de sus fundamentos. Indicador: minutos por caso y modalidad.
-10. **Frecuencia de errores:** Discrepancias entre los resultados numéricos obtenidos y los valores de referencia. Indicador: cantidad y proporción de errores respecto del total revisado, por tipo (aritméticos, de transcripción y de configuración).
+9. **Duración de la evaluación:** Duración desde la entrega del conjunto de datos verificados hasta la obtención de la clasificación y el registro de sus fundamentos. Incluye la carga o transcripción de datos y las correcciones realizadas durante la tarea; la búsqueda documental y la preparación previa de los casos quedan fuera de ambas mediciones. Indicador: minutos por caso y modalidad.
+10. **Frecuencia de errores:** Discrepancias entre un conjunto previamente definido de resultados numéricos y los valores de referencia. Indicador: cantidad y proporción de errores respecto del total revisado, por tipo (aritméticos, de transcripción y de configuración).
 11. **Validación de expertos:** Valoración del prototipo web por evaluadores con experiencia en licitaciones públicas, externos al equipo de desarrollo, mediante un cuestionario con escala Likert de 1 a 5 sobre la fidelidad de las reglas implementadas, la comprensión de la trazabilidad y la utilidad percibida. Indicador: mediana de valoración por dimensión (escala 1-5) y porcentaje de ítems con valoración ≥4, más observaciones cualitativas registradas.
 
 La Tabla 2 relaciona cada objetivo específico con sus tareas, variables e indicadores.
@@ -749,12 +725,12 @@ Tabla 2: Operacionalización de variables.
 
 | Objetivo específico | Tarea | Variable | Indicador / estimador / definición operacional |
 |---|---|---|---|
-| 1. Identificar las licitaciones a ser abarcadas para el estudio. | Recopilación y caracterización de los casos de estudio (Fase 1, tareas 1.1 a 1.5). | Completitud documental de las licitaciones. | Cantidad y porcentaje de casos revisados con información suficiente: pliego, datos de las ofertas, informe de evaluación y adjudicación. |
-| 2. Identificar los requisitos obligatorios, criterios de evaluación, escalas, reglas de puntuación o ponderaciones, a partir de los documentos de los casos seleccionados. | Extracción y verificación de los datos y las reglas (Fase 2, tareas 2.1 a 2.4). | Parámetros y reglas de evaluación. | Tipo y cantidad de requisitos y criterios. Escalas y reglas de puntuación documentadas. Ponderaciones registradas, cuando correspondan. Fuente documental de cada elemento. |
-| 3. Comparar métodos de decisión multicriterio mediante su aplicación a los casos seleccionados, para justificar la elección de los más adecuados según los criterios de comparación establecidos. | Definición de la comparación metodológica; comparación y selección de los métodos (Fases 3 y 4, tareas 3.1 a 4.3); especificación de los procedimientos, propiedades y análisis de sensibilidad (Fase 5, tareas 5.1 a 5.3). | Compatibilidad y comportamiento de los métodos multicriterio. | Compatibilidad con los datos disponibles: compatible, incompatible o no determinable. Propiedades examinadas: demostradas bajo supuestos, refutadas o pendientes. Métodos seleccionados y justificación. Análisis de sensibilidad: variación de las clasificaciones ante cambios en las ponderaciones y los parámetros. |
-| 4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión. | Requerimientos, arquitectura, base de datos e interfaz del prototipo web (Fase 5, tareas 5.4 a 5.7); definición de las herramientas del prototipo web (Fase 6, tareas 6.1 a 6.3). | Cobertura técnica de las herramientas. | Herramientas seleccionadas y documentadas con su justificación. Porcentaje de requisitos técnicos cubiertos por las herramientas seleccionadas. |
-| 5. Implementar un prototipo web para el apoyo a la toma de decisión en las licitaciones. | Desarrollo y verificación del prototipo web (Fase 7, tareas 7.1 a 7.6). | Operatividad funcional del prototipo. | Porcentaje de funciones verificadas satisfactoriamente respecto de las previstas: registro de ofertas, criterios, parámetros y evidencias; cálculo y consulta de resultados. |
-| 6. Evaluar el prototipo web mediante escenarios controlados, comprobando la correcta aplicación de los métodos, la reproducibilidad de los cálculos, la trazabilidad de los resultados y validación de expertos. | Preparación de la evaluación comparativa y de la validación de expertos; ejecución de las pruebas y sesión de uso con los expertos; análisis y documentación de los resultados (Fases 8 a 10, tareas 8.1 a 10.3, incluidas 8.4 y 9.5). | Correcta aplicación de los métodos. Reproducibilidad de los resultados. Nivel de trazabilidad. Duración de la evaluación. Frecuencia de errores. Validación de expertos. | Correcta aplicación: porcentaje de pruebas concordantes con el cálculo de referencia, por método, en casos reconstruidos y escenarios controlados. Reproducibilidad: porcentaje de pares equivalentes, por método (reejecución desde el registro guardado, en otra sesión y a cargo del otro investigador; equivalencia: mismo ordenamiento y mismas puntuaciones parciales y globales, con la precisión y el redondeo de la tarea 5.1). Trazabilidad: porcentaje de resultados con trazabilidad completa según la lista de comprobación común a ambas modalidades. Duración: minutos por caso y modalidad. Frecuencia de errores: cantidad y proporción por tipo (aritméticos, de transcripción y de configuración). Validación de expertos: mediana de valoración por dimensión (escala 1-5) y porcentaje de ítems con valoración ≥4, más observaciones cualitativas registradas. |
+| 1. Identificar las licitaciones a ser abarcadas para el estudio. | Recopilación y preselección de los casos de estudio (Fase 1, tareas 1.1 a 1.5). | Completitud documental de las licitaciones. | Cantidad y porcentaje de casos revisados con información suficiente: pliego, datos de las ofertas, informe de evaluación y adjudicación. |
+| 2. Identificar los requisitos obligatorios, criterios de evaluación, escalas, reglas de puntuación o ponderaciones, a partir de los documentos de los casos seleccionados. | Extracción y verificación de los datos y las reglas (Fase 2, tareas 2.1 a 2.5). | Parámetros y reglas de evaluación. | Tipo y cantidad de requisitos y criterios. Escalas y reglas de puntuación documentadas. Ponderaciones registradas, cuando correspondan. Fuente documental de cada elemento. |
+| 3. Comparar métodos de decisión multicriterio mediante su aplicación a los casos seleccionados, para justificar la elección de los más adecuados según los criterios de comparación establecidos. | Comparación y selección de los métodos multicriterio (Fase 3, tareas 3.1 a 3.8). | Compatibilidad y comportamiento de los métodos multicriterio. | Compatibilidad con los datos disponibles: compatible, incompatible o no determinable. Propiedades examinadas: demostradas bajo supuestos, refutadas o pendientes. Métodos seleccionados y justificación. Análisis de sensibilidad: variación de las clasificaciones ante cambios en las ponderaciones y los parámetros. |
+| 4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión. | Especificación y diseño del prototipo web (Fase 4, tareas 4.1 a 4.6). | Cobertura técnica de las herramientas. | Herramientas seleccionadas y documentadas con su justificación. Porcentaje de requisitos técnicos cubiertos por las herramientas seleccionadas. |
+| 5. Implementar un prototipo web para el apoyo a la toma de decisión en las licitaciones. | Desarrollo y verificación del prototipo web (Fase 5, tareas 5.1 a 5.8). | Operatividad funcional del prototipo. | Porcentaje de funciones verificadas satisfactoriamente respecto de las previstas: registro de ofertas, criterios, parámetros y evidencias; cálculo y consulta de resultados. |
+| 6. Evaluar el prototipo web mediante escenarios controlados, comprobando la correcta aplicación de los métodos, la reproducibilidad de los cálculos, la trazabilidad de los resultados y validación de expertos. | Preparación de la evaluación comparativa; ejecución de las pruebas; análisis y documentación de los resultados (Fases 6 a 8, tareas 6.1 a 8.3). | Correcta aplicación de los métodos. Reproducibilidad de los resultados. Nivel de trazabilidad. Duración de la evaluación. Frecuencia de errores. Validación de expertos. | Correcta aplicación: porcentaje de pruebas concordantes, por método. Reproducibilidad: porcentaje de pares equivalentes, por método. Trazabilidad: porcentaje de resultados con trazabilidad completa. Duración: minutos por caso y modalidad. Frecuencia de errores: cantidad y proporción por tipo. Validación de expertos: mediana por dimensión y porcentaje de ítems con valoración ≥4. |
 
 # Referencias bibliográficas
 

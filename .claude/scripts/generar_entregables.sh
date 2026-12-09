@@ -24,6 +24,8 @@ python3 "$SCRIPTS/build_tables.py"
 python3 "$SCRIPTS/assemble.py"
 
 # PDF (compilado fuera de trabajo/; solo se copia el .pdf final)
+# pdflatex -outdir busca imágenes primero en TFG_BUILD_DIR: una copia vieja ahí taparía la de trabajo/img
+rm -rf "$TFG_BUILD_DIR/img"
 cd "$REPO/trabajo"
 latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$TFG_BUILD_DIR" "$NAME.tex"
 cp "$TFG_BUILD_DIR/$NAME.pdf" "$REPO/trabajo/$NAME.pdf"

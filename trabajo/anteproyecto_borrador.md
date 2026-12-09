@@ -52,13 +52,6 @@ indzrs2015@gmail.com
        - 7.1.1.1. Evolución histórica
        - 7.1.1.2. Conceptos y fundamentos
        - 7.1.1.3. Características y tipos de métodos
-         - 7.1.1.3.1. Teoría del valor multiatributo y modelo aditivo MAVT
-         - 7.1.1.3.2. Proceso analítico jerárquico AHP
-         - 7.1.1.3.3. Técnica de preferencia por semejanza con la solución ideal TOPSIS
-         - 7.1.1.3.4. Método de compromiso VIKOR
-         - 7.1.1.3.5. Métodos ELECTRE
-         - 7.1.1.3.6. Métodos PROMETHEE
-         - 7.1.1.3.7. Optimización multiobjetivo basada en el análisis de razones MOORA
      - 7.1.2. Conceptos relacionados con la problemática
        - 7.1.2.1. Contratación pública y licitación pública
        - 7.1.2.2. Pliego de bases y condiciones, oferta, evaluación y adjudicación
@@ -70,11 +63,6 @@ indzrs2015@gmail.com
        - 7.1.2.8. Fundamentos para comparar la adecuación de los métodos
      - 7.1.3. Otros conceptos relevantes para el proyecto
        - 7.1.3.1. Marco normativo de la evaluación y adjudicación en Paraguay
-         - 7.1.3.1.1. Ley N.º 2051/2003, de Contrataciones Públicas
-         - 7.1.3.1.2. Ley N.º 7021/2022, de Suministro y Contrataciones Públicas
-         - 7.1.3.1.3. Decreto N.º 2264/2024 y reglamentación de la evaluación
-         - 7.1.3.1.4. Aplicación normativa a las adjudicaciones de 2023 a 2026
-         - 7.1.3.1.5. Contrataciones del Parque Tecnológico Itaipu
        - 7.1.3.2. Información digital y registros de adjudicación
    - 7.2. Antecedentes
 8. Método
@@ -117,9 +105,6 @@ A partir de esta problemática se plantean las siguientes preguntas de investiga
 2. ¿Cuáles son los métodos de decisión multicriterio más apropiados para ser utilizados como herramienta de apoyo a la toma de decisión en licitaciones públicas según los criterios de comparación establecidos?
 3. ¿Cómo debe diseñarse e implementarse los métodos seleccionados en un prototipo web que garantice la correcta aplicación, reproducibilidad y trazabilidad de los resultados?
 4. ¿Qué diferencias significativas en términos de tiempo de ejecución y porcentaje de errores de cálculo presenta la evaluación automatizada mediante prototipo web en comparación con la evaluación manual de las mismas reglas?
-
-<!-- Párrafo de cierre exigido por la plantilla (ptfg_ieee.pdf). Redactado en la verificación final sintetizando solo contenido ya presente en las secciones 1, 2, 5 y 7.2; sin citas para no alterar el orden IEEE de primera aparición. Revisar redacción (tfg-writer-formal) y confirmar por los autores. -->
-*Definición del problema: la evaluación de ofertas en licitaciones públicas del Paraguay que combinan varios criterios, escalas y ponderaciones depende del método utilizado para agregarlos, que puede alterar el orden de las ofertas, y su aplicación manual puede demandar tiempo, presentar errores de cálculo y dificultar la verificación de las puntuaciones asignadas. No se dispone de una comparación fundamentada de métodos multicriterio aplicada a casos documentados de estas contrataciones, ni de un prototipo web que aplique las reglas de los pliegos de forma reproducible y trazable, cuyo efecto sobre el tiempo de evaluación y los errores de cálculo, respecto de la aplicación manual de las mismas reglas, haya sido evaluado.*
 
 # 2. Delimitación del trabajo
 
@@ -213,13 +198,11 @@ Asimismo, debe distinguirse entre el resultado matemático y la decisión admini
 La distinción entre selección, ordenamiento y clasificación en categorías es relevante para interpretar los resultados. Escoger una alternativa, ordenar varias ofertas y asignarlas a categorías son problemas diferentes. Las taxonomías y orientaciones disponibles para la selección de métodos muestran que la adecuación de un método depende, entre otros elementos, de esta correspondencia entre problema y resultado [10], [13]. Por ello, la comparación de métodos para adjudicaciones debe concentrarse en su capacidad para sustentar la evaluación y el ordenamiento de ofertas.
 
 <!-- Referencia cruzada actualizada por la reestructuración de 8.1 en 8 fases (antes: "apartados 8.1.4 y 8.1.5"; la comparación y la selección quedaron en 8.1.4, Fase 3). -->
-Los métodos que se presentan en los apartados siguientes no constituyen la totalidad de los métodos multicriterio existentes: un solo sistema de recomendación permite elegir entre más de 200 métodos [11]. Se trata de una introducción a algunos de los métodos que podrían ser estudiados, elegidos por su difusión en la literatura y por representar enfoques distintos de agregación. Esta selección no restringe la comparación prevista en el apartado 8.1.4, que podrá incorporar otros métodos si las características de los casos lo justifican.
+Los métodos que se presentan a continuación no constituyen la totalidad de los métodos multicriterio existentes: un solo sistema de recomendación permite elegir entre más de 200 métodos [11]. Se trata de una introducción a algunos de los métodos que podrían ser estudiados, elegidos por su difusión en la literatura y por representar enfoques distintos de agregación. Esta selección no restringe la comparación prevista en el apartado 8.1.4, que podrá incorporar otros métodos si las características de los casos lo justifican.
 
 En este marco se desarrollan MAVT, AHP, TOPSIS, VIKOR, ELECTRE, PROMETHEE y MOORA. Su inclusión permite contrastar funciones de valor, prioridades jerárquicas, proximidad a referencias ideales, relaciones de sobreclasificación y análisis de razones. UTA y UTA-splines se estudian posteriormente como procedimientos para inferir funciones aditivas. Esta separación evita presentar una familia de modelos y un procedimiento de estimación de sus parámetros como si necesariamente fueran competidores independientes.
 
-##### 7.1.1.3.1. Teoría del valor multiatributo y modelo aditivo MAVT
-
-La teoría del valor multiatributo, denominada MAVT por su expresión inglesa Multi-Attribute Value Theory, proporciona un marco para representar preferencias sobre alternativas caracterizadas por varios atributos. Sus fundamentos bajo certeza comprenden las condiciones que permiten determinadas formas de representación de esas preferencias [14]. Un enfoque de análisis multicriterio basado en valor se ha aplicado, además, a la selección de la oferta económicamente más ventajosa [3]. La pertinencia de este último antecedente reside en vincular la construcción del modelo con el significado de la evaluación de ofertas, y no solamente con una operación aritmética sobre datos.
+**Teoría del valor multiatributo y modelo aditivo MAVT.** La teoría del valor multiatributo, denominada MAVT por su expresión inglesa Multi-Attribute Value Theory, proporciona un marco para representar preferencias sobre alternativas caracterizadas por varios atributos. Sus fundamentos bajo certeza comprenden las condiciones que permiten determinadas formas de representación de esas preferencias [14]. Un enfoque de análisis multicriterio basado en valor se ha aplicado, además, a la selección de la oferta económicamente más ventajosa [3]. La pertinencia de este último antecedente reside en vincular la construcción del modelo con el significado de la evaluación de ofertas, y no solamente con una operación aritmética sobre datos.
 
 En una representación aditiva, cada desempeño se transforma mediante una función de valor marginal y las contribuciones se agregan con ponderaciones. Su expresión habitual puede escribirse como sigue:
 
@@ -231,49 +214,37 @@ La agregación aditiva permite compensaciones: una pérdida de valor en un crite
 
 Para esta investigación, su principal interés reside en que las contribuciones de cada criterio pueden hacerse explícitas y sus propiedades pueden analizarse algebraicamente. Su principal dificultad es la fundamentación de las funciones de valor y de los pesos. Un cálculo transparente con parámetros arbitrarios continúa siendo una evaluación débilmente sustentada. La conveniencia de MAVT depende, por tanto, de que las compensaciones sean defendibles y de que la información documental permita justificar o acotar sus parámetros.
 
-##### 7.1.1.3.2. Proceso analítico jerárquico AHP
-
-El proceso analítico jerárquico, AHP, estructura el problema en niveles y utiliza comparaciones por pares para obtener prioridades. Su formulación comprende la descomposición jerárquica del problema y la síntesis de prioridades [17]. Desarrollos posteriores precisan el papel de los juicios y de su consistencia [23]. Su aportación conceptual consiste en hacer explícitas comparaciones que pueden resultar difíciles de expresar directamente como ponderaciones de un conjunto completo de criterios.
+**Proceso analítico jerárquico AHP.** El proceso analítico jerárquico, AHP, estructura el problema en niveles y utiliza comparaciones por pares para obtener prioridades. Su formulación comprende la descomposición jerárquica del problema y la síntesis de prioridades [17]. Desarrollos posteriores precisan el papel de los juicios y de su consistencia [23]. Su aportación conceptual consiste en hacer explícitas comparaciones que pueden resultar difíciles de expresar directamente como ponderaciones de un conjunto completo de criterios.
 
 En el ámbito de la contratación pública, se han estudiado modelos AHP para seleccionar la oferta económicamente más ventajosa y se los ha contrastado con una suma ponderada [24]. El antecedente demuestra una aplicación del enfoque, pero no permite concluir que las prioridades obtenidas en un caso puedan trasladarse a otras instituciones o adquisiciones. La interpretación de las comparaciones depende de los criterios, las alternativas y los juicios que originaron las matrices.
 
 La consistencia de una matriz expresa coherencia interna entre comparaciones; no acredita que los juicios correspondan a las preferencias de quienes realizaron una adjudicación histórica. Para el ámbito de este trabajo, la dificultad central de AHP es disponer de esas comparaciones cuando no resulta viable consultar a los evaluadores. Construir una matriz a partir de pesos previamente supuestos reproduciría dichos supuestos, sin aportar evidencia independiente. Su consideración comparativa resulta útil para examinar la estructuración del problema, pero su aplicación requiere justificar documentalmente el origen de los juicios.
 
-##### 7.1.1.3.3. Técnica de preferencia por semejanza con la solución ideal TOPSIS
-
-TOPSIS ordena alternativas mediante su proximidad relativa a una solución ideal positiva y su alejamiento de una solución ideal negativa. El procedimiento de TOPSIS incluye la normalización de la matriz de decisión, su ponderación y el cálculo de distancias a las soluciones ideales [25]. Aunque TOPSIS y VIKOR comparten el uso de referencias ideales, su comparación muestra que ello no implica emplear el mismo criterio de compromiso [26].
+**Técnica de preferencia por semejanza con la solución ideal TOPSIS.** TOPSIS ordena alternativas mediante su proximidad relativa a una solución ideal positiva y su alejamiento de una solución ideal negativa. El procedimiento de TOPSIS incluye la normalización de la matriz de decisión, su ponderación y el cálculo de distancias a las soluciones ideales [25]. Aunque TOPSIS y VIKOR comparten el uso de referencias ideales, su comparación muestra que ello no implica emplear el mismo criterio de compromiso [26].
 
 Su ventaja operativa es que, una vez especificados los parámetros, permite trabajar directamente con una matriz de desempeños. Sin embargo, una distancia geométrica no constituye automáticamente una medida de valor económico. En la formulación que pondera coordenadas y después calcula distancias euclidianas, los pesos intervienen dentro de términos elevados al cuadrado. En consecuencia, asignar a TOPSIS los mismos números utilizados como pesos de una suma aditiva no garantiza que las compensaciones entre criterios tengan el mismo significado, dado que la interpretación de los pesos depende de la regla de agregación en que intervienen [22].
 
 Para las licitaciones, TOPSIS ofrece un contraste pertinente frente a la agregación de valor. Su utilización exige precisar la variante y la forma de obtener los puntos de referencia. Cuando estos se calculan a partir de las ofertas participantes, la incorporación o eliminación de una oferta puede cambiar la geometría del problema. La sencillez del cálculo no elimina la necesidad de justificar la normalización, los pesos ni la interpretación de las distancias.
 
-##### 7.1.1.3.4. Método de compromiso VIKOR
-
-VIKOR busca una solución de compromiso considerando simultáneamente la utilidad de grupo (una medida agregada de separación respecto del ideal) y el arrepentimiento individual (la mayor desventaja ponderada en un criterio) [26]. Su relación con los métodos de sobreclasificación se examinó en un desarrollo posterior [27]. El enfoque introduce un parámetro que regula el equilibrio entre el comportamiento global y la atención a la desventaja individual más significativa.
+**Método de compromiso VIKOR.** VIKOR busca una solución de compromiso considerando simultáneamente la utilidad de grupo (una medida agregada de separación respecto del ideal) y el arrepentimiento individual (la mayor desventaja ponderada en un criterio) [26]. Su relación con los métodos de sobreclasificación se examinó en un desarrollo posterior [27]. El enfoque introduce un parámetro que regula el equilibrio entre el comportamiento global y la atención a la desventaja individual más significativa.
 
 La presencia de ambas medidas puede ser relevante cuando se pretende evitar que un desempeño global favorable oculte una desventaja pronunciada. No obstante, esa desventaja no equivale a una causa jurídica de exclusión. Además, VIKOR establece condiciones para aceptar una solución de compromiso, de modo que el primer lugar de un indicador no siempre representa una recomendación única [27]. La interpretación del resultado exige conservar estas condiciones y explicar el significado del parámetro de compromiso.
 
 Dentro de la delimitación del estudio, VIKOR permite examinar una forma de equilibrio diferente de la suma de valor y de la cercanía relativa utilizada por TOPSIS. Su limitación práctica consiste en que exige justificar una preferencia adicional sobre cómo equilibrar las medidas. Si los expedientes históricos no permiten fundamentar esa preferencia, fijarla de manera convencional incorporaría una decisión del investigador que debe distinguirse de la información efectivamente observada.
 
-##### 7.1.1.3.5. Métodos ELECTRE
-
-ELECTRE designa una familia de métodos basados en relaciones de sobreclasificación, cuyas principales características y extensiones se han sistematizado en la literatura [28]. En términos generales, una alternativa sobreclasifica a otra cuando existen argumentos suficientes para considerar que es al menos tan buena como ella y no existe ninguna razón de peso que refute esa afirmación [18]. Los métodos ELECTRE concretan esta idea mediante una condición de concordancia, referida a los criterios que respaldan la afirmación, y una condición de no discordancia, referida a la ausencia de una oposición demasiado fuerte en los criterios restantes [18], [28]. Esta lógica permite representar situaciones en las que una ventaja en algunos criterios no compensa sistemáticamente una desventaja en otros.
+**Métodos ELECTRE.** ELECTRE designa una familia de métodos basados en relaciones de sobreclasificación, cuyas principales características y extensiones se han sistematizado en la literatura [28]. En términos generales, una alternativa sobreclasifica a otra cuando existen argumentos suficientes para considerar que es al menos tan buena como ella y no existe ninguna razón de peso que refute esa afirmación [18]. Los métodos ELECTRE concretan esta idea mediante una condición de concordancia, referida a los criterios que respaldan la afirmación, y una condición de no discordancia, referida a la ausencia de una oposición demasiado fuerte en los criterios restantes [18], [28]. Esta lógica permite representar situaciones en las que una ventaja en algunos criterios no compensa sistemáticamente una desventaja en otros.
 
 Las variantes responden a problemas distintos. ELECTRE III se orienta al ordenamiento e incorpora umbrales para representar diferencias de desempeño, mientras que los métodos ELECTRE TRI se dirigen a la asignación de alternativas a categorías [28]. En consecuencia, una evaluación comparativa debe identificar la variante concreta. Hablar de ELECTRE como un procedimiento único impide establecer con precisión sus entradas, salidas y propiedades.
 
 Su pertinencia para las licitaciones depende de que existan razones para representar límites a la compensación y diferencias que no puedan interpretarse únicamente mediante una suma. La dificultad es fundamentar umbrales y reglas de discordancia con información histórica. Además, la incomparabilidad entre ofertas puede ser un resultado legítimo del modelo, aunque el procedimiento administrativo finalmente registre un adjudicatario. Un veto matemático requiere una interpretación propia y no sustituye la verificación de los requisitos de admisibilidad del pliego.
 
-##### 7.1.1.3.6. Métodos PROMETHEE
-
-PROMETHEE emplea funciones que traducen las diferencias de desempeño entre dos alternativas en grados de preferencia [16]. La comparación agregada se resume mediante flujos: PROMETHEE I permite un orden parcial, mientras que PROMETHEE II utiliza el flujo neto para producir un preorden completo; estas metodologías cuentan, además, con numerosos desarrollos y aplicaciones [29]. Esta amplitud impide suponer una única configuración válida para todos los problemas.
+**Métodos PROMETHEE.** PROMETHEE emplea funciones que traducen las diferencias de desempeño entre dos alternativas en grados de preferencia [16]. La comparación agregada se resume mediante flujos: PROMETHEE I permite un orden parcial, mientras que PROMETHEE II utiliza el flujo neto para producir un preorden completo; estas metodologías cuentan, además, con numerosos desarrollos y aplicaciones [29]. Esta amplitud impide suponer una única configuración válida para todos los problemas.
 
 Su ventaja es la posibilidad de modelar cómo cambia la preferencia ante diferencias pequeñas o grandes en un criterio. Esta flexibilidad también supone una exigencia: deben justificarse las funciones de preferencia, sus parámetros y las ponderaciones. La elección de una función por conveniencia computacional no explica por qué representa adecuadamente las comparaciones de ofertas. El orden completo que proporciona PROMETHEE II facilita la lectura, pero no elimina las decisiones de modelación que lo originan.
 
 Para este estudio, PROMETHEE representa una alternativa intermedia entre la valoración agregada y las comparaciones de sobreclasificación que admiten resultados parciales. Su dificultad, al igual que en ELECTRE, reside en recuperar parámetros significativos desde los registros. Asimismo, los flujos se calculan con relación a las demás alternativas del conjunto; por tanto, la estabilidad frente a cambios en los participantes debe examinarse y no atribuirse al método de manera automática.
 
-##### 7.1.1.3.7. Optimización multiobjetivo basada en el análisis de razones MOORA
-
-El método MOORA, por su expresión inglesa Multi-Objective Optimization on the basis of Ratio Analysis, fue propuesto para la optimización multiobjetivo con alternativas discretas [19]. En su sistema de razones, cada desempeño se divide por la raíz cuadrada de la suma de los cuadrados de los desempeños de todas las alternativas en ese criterio, de modo que los valores normalizados quedan entre cero y uno; luego, las razones normalizadas se suman en los criterios que se busca maximizar y se restan en los que se busca minimizar [19]. El enfoque se complementa con un punto de referencia, que toma el mejor valor de cada criterio y ordena las alternativas mediante la métrica min-max de Tchebycheff [19].
+**Optimización multiobjetivo basada en el análisis de razones MOORA.** El método MOORA, por su expresión inglesa Multi-Objective Optimization on the basis of Ratio Analysis, fue propuesto para la optimización multiobjetivo con alternativas discretas [19]. En su sistema de razones, cada desempeño se divide por la raíz cuadrada de la suma de los cuadrados de los desempeños de todas las alternativas en ese criterio, de modo que los valores normalizados quedan entre cero y uno; luego, las razones normalizadas se suman en los criterios que se busca maximizar y se restan en los que se busca minimizar [19]. El enfoque se complementa con un punto de referencia, que toma el mejor valor de cada criterio y ordena las alternativas mediante la métrica min-max de Tchebycheff [19].
 
 La extensión MULTIMOORA combina el sistema de razones, el punto de referencia y una forma multiplicativa completa [30]. La ventaja operativa del método es la sencillez del cálculo y la posibilidad de trabajar directamente con la matriz de desempeños, sin exigir juicios de comparación por pares.
 
@@ -365,33 +336,23 @@ TOPSIS y VIKOR aportan un contraste relevante sobre el significado de aproximars
 
 El marco normativo permite interpretar qué reglas sustentan la evaluación de ofertas y la adjudicación. Su exposición resulta necesaria para relacionar los modelos multicriterio con el procedimiento administrativo que se pretende representar. A continuación se describen las leyes centrales y la reglamentación directamente vinculada con esta problemática; su aplicación a un expediente depende del régimen bajo el cual fue convocado. Asimismo, se describe la situación de las contrataciones del PTI, que no se rigen por esta normativa.
 
-##### 7.1.3.1.1. Ley N.º 2051/2003, de Contrataciones Públicas
-
-Esta ley organizó el sistema de contrataciones del sector público y reguló la adquisición y locación de bienes, los servicios y las obras [32]. Su artículo 16 distinguía la licitación pública, el concurso de ofertas, la contratación directa y el fondo fijo. En materia de evaluación, el artículo 26 restringía el uso de puntos o porcentajes, con una excepción para determinados servicios; para bienes, preveía factores combinados traducidos, en lo posible, a términos monetarios. El artículo 28 establecía la adjudicación al menor precio entre las ofertas solventes.
+**Ley N.º 2051/2003, de Contrataciones Públicas.** Esta ley organizó el sistema de contrataciones del sector público y reguló la adquisición y locación de bienes, los servicios y las obras [32]. Su artículo 16 distinguía la licitación pública, el concurso de ofertas, la contratación directa y el fondo fijo. En materia de evaluación, el artículo 26 restringía el uso de puntos o porcentajes, con una excepción para determinados servicios; para bienes, preveía factores combinados traducidos, en lo posible, a términos monetarios. El artículo 28 establecía la adjudicación al menor precio entre las ofertas solventes.
 
 Su importancia para la investigación es histórica y, cuando corresponda, transitoria. Las disposiciones anteriores muestran que considerar varios factores no equivale necesariamente a aplicar una suma de puntuaciones. Por ello, reconstruir una adjudicación requiere identificar la regla jurídica y documental utilizada, antes de interpretar el resultado como expresión de ponderaciones compensatorias.
 
-##### 7.1.3.1.2. Ley N.º 7021/2022, de Suministro y Contrataciones Públicas
-
-Esta ley crea el Sistema Nacional de Suministro Público e integra en él las contrataciones [1]. Su artículo 4 incorpora principios de eficiencia, competencia, imparcialidad y predictibilidad. El artículo 52 vincula la evaluación con los criterios previstos en los pliegos y el valor por dinero; el artículo 55 relaciona la adjudicación con el informe de evaluación y el cumplimiento de las condiciones exigidas.
+**Ley N.º 7021/2022, de Suministro y Contrataciones Públicas.** Esta ley crea el Sistema Nacional de Suministro Público e integra en él las contrataciones [1]. Su artículo 4 incorpora principios de eficiencia, competencia, imparcialidad y predictibilidad. El artículo 52 vincula la evaluación con los criterios previstos en los pliegos y el valor por dinero; el artículo 55 relaciona la adjudicación con el informe de evaluación y el cumplimiento de las condiciones exigidas.
 
 Para este marco teórico, dichos principios proporcionan una referencia para discutir la transparencia de las escalas, la interpretación de los criterios y la justificación de los resultados. Su relación con la reproducibilidad o la invariancia procedimental constituye una vinculación analítica del estudio, no una afirmación de que la ley formule esas propiedades matemáticas. Tampoco se desprende de estas disposiciones que deba adoptarse un método multicriterio particular.
 
-##### 7.1.3.1.3. Decreto N.º 2264/2024 y reglamentación de la evaluación
-
-El Decreto N.º 2264/2024 reglamenta la Ley N.º 7021/2022 [2]. Su artículo 59 exige criterios vinculados con el objeto contractual y ponderaciones relativas, salvo evaluación exclusivamente por precio. El artículo 75 desarrolla las modalidades de evaluación y la propuesta de adjudicación. El artículo 235 abroga los Decretos N.º 9537/2023 y N.º 9823/2023. Se trata de una norma reglamentaria que concreta la aplicación de la ley, no de una ley independiente.
+**Decreto N.º 2264/2024 y reglamentación de la evaluación.** El Decreto N.º 2264/2024 reglamenta la Ley N.º 7021/2022 [2]. Su artículo 59 exige criterios vinculados con el objeto contractual y ponderaciones relativas, salvo evaluación exclusivamente por precio. El artículo 75 desarrolla las modalidades de evaluación y la propuesta de adjudicación. El artículo 235 abroga los Decretos N.º 9537/2023 y N.º 9823/2023. Se trata de una norma reglamentaria que concreta la aplicación de la ley, no de una ley independiente.
 
 La relevancia de esta reglamentación consiste en que reconoce procedimientos de evaluación diferentes. En consecuencia, la existencia de una adjudicación no prueba que se hayan utilizado pesos para combinar criterios: esa interpretación requiere respaldo en las reglas del expediente. La comparación entre MAVT y los demás métodos debe distinguir la representación del procedimiento documentado de una evaluación alternativa formulada con fines académicos.
 
-##### 7.1.3.1.4. Aplicación normativa a las adjudicaciones de 2023 a 2026
-
-La Ley N.º 7021/2022, en sus artículos 158 y 159, abroga la Ley N.º 2051/2003 y preserva el régimen de convocatoria para procedimientos iniciados antes de su vigencia [1]. Por ello, el año de registro de la adjudicación no basta para determinar la normativa aplicable. También deben considerarse las reglas reglamentarias y documentales correspondientes al procedimiento concreto. Esta precisión mantiene el estudio dentro de las adjudicaciones registradas en 2023 a 2026, sin extenderlo a la ejecución contractual.
+**Aplicación normativa a las adjudicaciones de 2023 a 2026.** La Ley N.º 7021/2022, en sus artículos 158 y 159, abroga la Ley N.º 2051/2003 y preserva el régimen de convocatoria para procedimientos iniciados antes de su vigencia [1]. Por ello, el año de registro de la adjudicación no basta para determinar la normativa aplicable. También deben considerarse las reglas reglamentarias y documentales correspondientes al procedimiento concreto. Esta precisión mantiene el estudio dentro de las adjudicaciones registradas en 2023 a 2026, sin extenderlo a la ejecución contractual.
 
 Desde esta perspectiva, una clasificación alternativa de ofertas no demuestra automáticamente un error o una irregularidad en la adjudicación. Primero debe establecerse qué decisión se representa, cuáles eran las alternativas admisibles y bajo qué reglas se seleccionó la oferta. La descripción jurídica aporta, por tanto, el contexto necesario para interpretar los resultados de la comparación multicriterio.
 
-##### 7.1.3.1.5. Contrataciones del Parque Tecnológico Itaipu
-
-Las contrataciones del Parque Tecnológico Itaipu (PTI), entidad vinculada a la Itaipu Binacional, no se rigen por el marco normativo descrito en los apartados anteriores. Según información periodística, los llamados de esta entidad no están sujetos a las normativas nacionales de contrataciones [35], y la Dirección Nacional de Contrataciones Públicas ha señalado que carece de competencia sobre las licitaciones de las entidades binacionales [36]. En consecuencia, la evaluación de las ofertas del PTI deberá interpretarse según las reglas propias de la entidad y los documentos de cada llamado.
+**Contrataciones del Parque Tecnológico Itaipu.** Las contrataciones del Parque Tecnológico Itaipu (PTI), entidad vinculada a la Itaipu Binacional, no se rigen por el marco normativo descrito en los párrafos anteriores. Según información periodística, los llamados de esta entidad no están sujetos a las normativas nacionales de contrataciones [35], y la Dirección Nacional de Contrataciones Públicas ha señalado que carece de competencia sobre las licitaciones de las entidades binacionales [36]. En consecuencia, la evaluación de las ofertas del PTI deberá interpretarse según las reglas propias de la entidad y los documentos de cada llamado.
 
 #### 7.1.3.2. Información digital y registros de adjudicación
 
@@ -434,7 +395,7 @@ El artículo “Expressiveness and robustness measures for the evaluation of an 
 
 # 8. Método
 
-### Tipo de investigación
+**Tipo de investigación**
 
 La investigación será de carácter aplicado, ya que buscará dar respuesta a un problema concreto de la evaluación de ofertas en contrataciones de distintos sectores realizadas en Paraguay. Para ello, se examinarán métodos de decisión multicriterio existentes, se seleccionarán los que resulten más adecuados a los requisitos y reglas identificados y se implementarán en un prototipo web. El propósito no será formular una nueva teoría de decisión, sino aplicar y contrastar conocimientos disponibles para desarrollar una herramienta de apoyo a la evaluación.
 
@@ -443,7 +404,7 @@ El trabajo incorporará un componente de investigación y desarrollo tecnológic
 <!-- GB13/GB14 aplicados: se eliminó el párrafo basado en la antigua referencia de R. Dean (retirada de la lista; la referencia del PTI pasó de [43] a [42]); su contenido se reformuló como diseño propio en 8.1.1. Del párrafo de alcance se retiraron "retrospectivo y no experimental" y "pruebas controladas", que corresponden al diseño (8.1.1). -->
 Por su alcance, el estudio será descriptivo y comparativo: describirá los procedimientos de evaluación reconstruidos a partir de documentos de contrataciones con adjudicaciones publicadas entre 2023 y 2026, y comparará métodos multicriterio y, posteriormente, la evaluación manual con la automatizada (véase el apartado 8.1.1).
 
-### Enfoque de la investigación
+**Enfoque de la investigación**
 
 <!-- GB15 aplicado: texto sintetizado acordado por el equipo. -->
 Se adoptará un enfoque cuantitativo, dado que la comparación de los métodos y la evaluación del prototipo web se basarán en indicadores numéricos definidos antes de las mediciones: tiempo de evaluación, errores de cálculo, trazabilidad, correcta aplicación de los métodos, reproducibilidad de los resultados y valoración de evaluadores expertos en escala ordinal (véase el apartado 8.3). La revisión de pliegos, informes y resoluciones se realizará mediante categorías fijadas de antemano, por lo que no alterará el carácter cuantitativo del enfoque. Las conclusiones se limitarán a los casos seleccionados y a las condiciones de las pruebas.
@@ -764,7 +725,7 @@ Tabla 2: Operacionalización de variables.
 
 [15] E. Jacquet-Lagrèze y J. Siskos, “Assessing a set of additive utility functions for multicriteria decision-making, the UTA method,” Eur. J. Oper. Res., vol. 10, no. 2, pp. 151-164, jun. 1982. [En línea]. Disponible en: https://doi.org/10.1016/0377-2217(82)90155-2
 
-[16] J. P. Brans y Ph. Vincke, “Note—A preference ranking organisation method (the PROMETHEE method for multiple criteria decision-making),” Manag. Sci., vol. 31, no. 6, pp. 647-656, jun. 1985. [En línea]. Disponible en: https://doi.org/10.1287/mnsc.31.6.647
+[16] J. P. Brans y P. Vincke, “Note—A preference ranking organisation method (the PROMETHEE method for multiple criteria decision-making),” Manag. Sci., vol. 31, no. 6, pp. 647-656, jun. 1985. [En línea]. Disponible en: https://doi.org/10.1287/mnsc.31.6.647
 
 [17] T. L. Saaty, “How to make a decision: the analytic hierarchy process,” Eur. J. Oper. Res., vol. 48, no. 1, pp. 9-26, sept. 1990. [En línea]. Disponible en: https://doi.org/10.1016/0377-2217(90)90057-I
 

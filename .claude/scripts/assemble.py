@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+import os
+import tempfile
+from pathlib import Path
+
+# Rutas: el repositorio se ubica a partir de este archivo (.claude/scripts/).
+# Los archivos intermedios (body.tex, table*.tex, table*_raw.txt) van a
+# TFG_BUILD_DIR (por defecto, una carpeta temporal), nunca a trabajo/.
+REPO = Path(__file__).resolve().parents[2]
+BUILD = Path(os.environ.get("TFG_BUILD_DIR", Path(tempfile.gettempdir()) / "tfg_build"))
+BUILD.mkdir(parents=True, exist_ok=True)
+BASE = BUILD
+OUT_TEX = REPO / "trabajo" / "Anteproyecto_TFG_licitaciones.tex"
+
+with open(f"{BASE}/body.tex", encoding="utf-8") as f:
+    body = f.read()
+with open(f"{BASE}/table1.tex", encoding="utf-8") as f:
+    table1 = f.read()
+with open(f"{BASE}/table2.tex", encoding="utf-8") as f:
+    table2 = f.read()
+
+figure1_block = r"""\begin{figure}[H]
+\centering
+\includegraphics[height=0.62\textheight]{img/figura2.png}
+\caption{Diagrama de flujo de las fases del trabajo.}
+\label{fig:fases}
+\end{figure}"""
+
+figure2_block = r"""\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{img/figura1.png}
+\caption{Diagrama funcional del prototipo web.}
+\label{fig:funcional}
+\end{figure}"""
+
+body = body.replace("@@FIGURE_1@@", figure1_block)
+body = body.replace("@@FIGURE_2@@", figure2_block)
+body = body.replace("@@TABLE_1@@", table1)
+body = body.replace("@@TABLE_2@@", table2)
+
+PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
+
+% --- Permitir que \url corte en guiones (evita lineas desbordadas en DOIs/URLs largas) ---
+\PassOptionsToPackage{hyphens}{url}
+
+% --- Idioma y codificacion ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+
+% --- Tipografia: Times New Roman (equivalente Nimbus Roman via mathptmx) ---
+\usepackage{mathptmx}
+
+% --- Microtipografia: reduce overfull/underfull (protrusion + expansion) ---
+\usepackage{microtype}
+
+% --- Geometria de pagina: A4, margenes medidos sobre ptfg_ieee.pdf ---
+\usepackage[a4paper,left=3.5cm,right=3.5cm,top=3.5cm,bottom=3.0cm]{geometry}
+
+% --- Figuras y tablas ---
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{pdflscape}
+\usepackage{caption}
+\captionsetup{labelfont=bf,font=normalsize,justification=centering,labelsep=colon}
+\captionsetup[longtable]{justification=centering}
+
+% --- Numeracion multinivel real (hasta 5 niveles) y TOC a la misma profundidad ---
+\setcounter{secnumdepth}{5}
+\setcounter{tocdepth}{5}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.8em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.8em}{}
+\titleformat{\paragraph}[block]{\normalfont\normalsize\bfseries}{\theparagraph.}{0.8em}{}
+\titlespacing*{\paragraph}{0pt}{2.5ex plus 1ex minus .2ex}{0.8em}
+\titleformat{\subparagraph}[block]{\normalfont\normalsize\bfseries\itshape}{\thesubparagraph.}{0.8em}{}
+\titlespacing*{\subparagraph}{0pt}{2.5ex plus 1ex minus .2ex}{0.8em}
+
+% --- Sangria de primera linea tras un encabezado (como en ptfg_ieee.pdf) ---
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+
+% --- Lista de referencias con sangria francesa (como en el .docx) ---
+\usepackage{enumitem}
+\newenvironment{reflist}{%
+  \small\sloppy
+  \begin{list}{}{%
+    \setlength{\leftmargin}{1cm}%
+    \setlength{\itemindent}{-1cm}%
+    \setlength{\itemsep}{8pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\listparindent}{0pt}%
+  }%
+}{\end{list}}
+
+% --- Indice con el nombre exacto de la plantilla oficial ---
+\renewcommand{\contentsname}{Índice}
+
+% --- Hiperenlaces (se carga al final, como recomienda hyperref) ---
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Implementación de métodos multicriterio para la evaluación de licitaciones},
+  pdfauthor={Alex Rafael Benítez Patiño, Roger Iván Domínguez Agüero},
+  pdflang={es}
+}
+
+\begin{document}
+
+% babel-spanish redefine \tablename a "Cuadro" dentro de \captionsspanish,
+% invocado en \begin{document}; se fuerza aqui "Tabla" para que coincida con
+% la plantilla oficial y con el .docx ya entregado ("Tabla N:").
+\renewcommand{\tablename}{Tabla}
+
+% =============================================================================
+% PORTADA (replica el diseño de ptfg_ieee.pdf, con los datos reales del trabajo)
+% =============================================================================
+\begin{titlepage}
+\begin{center}
+\textbf{Universidad Nacional del Este}\\[2pt]
+\textbf{Facultad Politécnica}
+\end{center}
+\vspace{-6pt}
+\noindent\rule{\linewidth}{0.6pt}
+
+\begin{center}
+\textbf{\large Anteproyecto de Trabajo Final de Grado}
+
+\vspace{6pt}
+\textbf{Carrera Análisis de Sistemas}\\
+\textbf{Cátedra Trabajo Final de Grado I}
+
+\vspace{3.5cm}
+{\LARGE \textbf{Implementación de métodos multicriterio para la evaluación de licitaciones}}
+
+\vspace{1.2cm}
+Por: \textbf{\textit{Alex Rafael Benítez Patiño}}\\
+y \textbf{\textit{Roger Iván Domínguez Agüero}}
+
+\vspace{0.8cm}
+Profesor Orientador: \textbf{Ing. Mag. Jorge Luis Arrúa Ginés}
+
+\vspace{0.6cm}
+Profesor de la Cátedra: \textbf{Ing. MSc. Gabriela Matilde Bobadilla de Almada}
+
+\vspace{1.5cm}
+{\small
+0973152159\\
+alexrafaelbenitez@gmail.com
+
+\vspace{4pt}
+0973720964\\
+indzrs2015@gmail.com
+}
+
+\vfill
+\textbf{Ciudad del Este, Alto Paraná - Paraguay}
+
+2 de noviembre de 2026
+\end{center}
+\end{titlepage}
+
+% =============================================================================
+% INDICE (campo TOC real de LaTeX; se recalcula solo con cada compilacion)
+% =============================================================================
+\tableofcontents
+\clearpage
+
+% =============================================================================
+% TITULO REPETIDO AL INICIO DEL CUERPO (como en ptfg_ieee.pdf, pagina 3)
+% =============================================================================
+\begin{center}
+{\Large Implementación de métodos multicriterio para la evaluación de licitaciones}
+\end{center}
+\vspace{1.2cm}
+
+"""
+
+CLOSING = r"""
+\end{document}
+"""
+
+full = PREAMBLE + body + CLOSING
+
+with open(OUT_TEX, "w", encoding="utf-8") as f:
+    f.write(full)
+
+print("Documento ensamblado:", OUT_TEX, len(full), "caracteres")

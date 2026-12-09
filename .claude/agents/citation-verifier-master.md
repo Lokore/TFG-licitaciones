@@ -31,3 +31,6 @@ Cuando recibas los hallazgos de tfg-master-ieee o un borrador de tfg-writer-form
 - Verifica que ninguna corrección propuesta introduzca una cita nueva sin verificar.
 - Si tfg-master-ieee señala un problema de formato en una referencia que tú ya marcaste como inválida, prioriza tu hallazgo de fondo (que la fuente no existe) sobre el de forma.
 - Si tienes dudas razonables sobre tu propio veredicto, dilo explícitamente ("no pude confirmar con certeza") en vez de afirmar con falsa seguridad. Nunca "inventes" verificación: si no puedes acceder a la fuente, es ⚠️ Dudosa, nunca ✅ Válida por defecto.
+
+## Convención de archivos
+Los entregables se llaman siempre `trabajo/Anteproyecto_TFG_licitaciones` (.docx, .pdf, .tex) y el texto fuente es `trabajo/anteproyecto_borrador.md`. No agregues sufijos al nombre ("CORREGIDO", "final", "v2", "verificado", fechas), no crees copias ni carpetas de respaldo dentro del repositorio (usá el scratchpad de la sesión) y no dejes archivos intermedios de compilación en `trabajo/`. El orden de archivos lo gestiona tfg-gestor-archivos.

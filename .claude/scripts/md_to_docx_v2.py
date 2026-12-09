@@ -10,7 +10,10 @@ Convierte el borrador Markdown del anteproyecto a un .docx con:
    referencias con sangria francesa y coma dentro de las comillas.
  - Elimina los comentarios HTML internos (notas de trabajo entre agentes).
 
-Uso: python md_to_docx_v2.py <borrador.md> <base_template.docx> <salida.docx>
+Uso: python .claude/scripts/md_to_docx_v2.py [<borrador.md> <base_template.docx> <salida.docx>]
+Sin argumentos usa trabajo/anteproyecto_borrador.md,
+.claude/scripts/templates/base_template.docx y genera
+trabajo/Anteproyecto_TFG_licitaciones.docx.
 
 Requiere que <base_template.docx> ya tenga definidos: tamano de pagina,
 margenes y los estilos Normal/Heading 1-5/Title/Caption/TFG Portada/
@@ -25,6 +28,12 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+DEFAULT_MD = REPO / 'trabajo' / 'anteproyecto_borrador.md'
+DEFAULT_TEMPLATE = Path(__file__).resolve().parent / 'templates' / 'base_template.docx'
+DEFAULT_OUT = REPO / 'trabajo' / 'Anteproyecto_TFG_licitaciones.docx'
 
 # La Figura 1 es el diagrama de flujo de las 10 fases/tareas del trabajo
 # (8.1, coincide con la Tabla 1 y el texto actual): el archivo correcto es
@@ -33,8 +42,8 @@ from docx.oxml import OxmlElement
 # funcional del prototipo web, archivo figura1.png (nombre historico, no
 # se corresponde con el numero de figura actual).
 FIGURE_IMAGES = {
-    'Figura 1:': 'trabajo/img/figura2.png',
-    'Figura 2:': 'trabajo/img/figura1.png',
+    'Figura 1:': str(REPO / 'trabajo' / 'img' / 'figura2.png'),
+    'Figura 2:': str(REPO / 'trabajo' / 'img' / 'figura1.png'),
 }
 
 NUM_ID = 100  # numId de la lista multinivel de titulos numerados
@@ -529,4 +538,9 @@ def main(src_md, src_base_docx, out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3])
+    if len(sys.argv) == 4:
+        main(sys.argv[1], sys.argv[2], sys.argv[3])
+    elif len(sys.argv) == 1:
+        main(str(DEFAULT_MD), str(DEFAULT_TEMPLATE), str(DEFAULT_OUT))
+    else:
+        sys.exit('Uso: md_to_docx_v2.py [<borrador.md> <base_template.docx> <salida.docx>]')

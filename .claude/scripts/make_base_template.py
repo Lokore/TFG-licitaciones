@@ -152,5 +152,8 @@ if 'TFG Referencia' not in doc.styles:
     ref.paragraph_format.space_after = Pt(8)
     ref.paragraph_format.line_spacing = 1.0
 
-doc.save('/tmp/claude-0/-home-user-TFG-licitaciones/2f3f387b-c1b6-5a3c-867f-0a053cf1048a/scratchpad/base_template.docx')
+from pathlib import Path
+_out = Path(__file__).resolve().parent / 'templates' / 'base_template.docx'
+_out.parent.mkdir(parents=True, exist_ok=True)
+doc.save(_out)
 print('OK base template saved')

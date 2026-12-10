@@ -30,7 +30,7 @@ alexrafaelbenitez@gmail.com
 indzrs2015@gmail.com
 
 **Ciudad del Este, Alto Paraná - Paraguay**
-2 de noviembre de 2026
+14 de diciembre de 2026
 
 ---
 

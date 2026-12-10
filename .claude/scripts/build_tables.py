@@ -40,7 +40,7 @@ LANDSCAPE_BEGIN = (
     "\\clearpage\n"
     "\\setlength{\\paperwidth}{29.7cm}\\setlength{\\paperheight}{21cm}%\n"
     "\\setlength{\\pdfpagewidth}{\\paperwidth}\\setlength{\\pdfpageheight}{\\paperheight}%\n"
-    "\\newgeometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}"
+    "\\newgeometry{left=2.5cm,top=2.2cm,width=24.7cm,height=16.6cm}"
 )
 LANDSCAPE_END = (
     "\\clearpage\n"
@@ -133,10 +133,10 @@ data2 = rows2[1:]
 assert len(header2) == 4, header2
 
 colspec2 = (
-    ">{\\raggedright\\arraybackslash}p{5.4cm} "
+    ">{\\raggedright\\arraybackslash}p{5.6cm} "
     ">{\\raggedright\\arraybackslash}p{4.6cm} "
-    ">{\\raggedright\\arraybackslash}p{4.4cm} "
-    ">{\\raggedright\\arraybackslash}p{8.0cm}"
+    ">{\\raggedright\\arraybackslash}p{3.6cm} "
+    ">{\\raggedright\\arraybackslash}p{9.6cm}"
 )
 
 out2 = []
@@ -165,10 +165,11 @@ out2.append("\\endfoot")
 out2.append("\\bottomrule")
 out2.append("\\endlastfoot")
 
-for row in data2:
+for k, row in enumerate(data2):
     cells = [conv(c) for c in row]
     out2.append(" & ".join(cells) + " \\\\")
-    out2.append("\\midrule[\\lightrulewidth]")
+    if k < len(data2) - 1:
+        out2.append("\\midrule[\\lightrulewidth]")
 
 out2.append("\\end{longtable}")
 out2.append("\\end{center}")

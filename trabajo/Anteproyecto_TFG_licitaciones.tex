@@ -33,7 +33,8 @@
 \setcounter{secnumdepth}{5}
 \setcounter{tocdepth}{5}
 
-\usepackage{titlesec}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{.12\textheight}
 \titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.8em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.8em}{}
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.6em}{}
@@ -46,6 +47,7 @@
 
 % --- Sangria de primera linea tras un encabezado (como en ptfg_ieee.pdf) ---
 \usepackage{indentfirst}
+\usepackage{needspace}
 \setlength{\parindent}{1.25cm}
 
 % --- Lista de referencias con sangria francesa (como en el .docx) ---
@@ -167,12 +169,15 @@ En las contrataciones de bienes y servicios la evaluación puede considerar aspe
 
 La elección del método también puede afectar el resultado de la evaluación. Determinados métodos relativos pueden producir cambios en el orden de las ofertas al agregarse o retirarse alternativas que no resultaban ganadoras, fenómeno conocido como inversión de orden [4]. Esta situación plantea la necesidad de comparar los métodos disponibles y establecer qué propiedades debe cumplir el procedimiento de evaluación. La selección de un método requiere, por tanto, examinar sus supuestos y limitaciones, explicar el significado de sus ponderaciones y verificar cómo se comporta ante cambios en las ofertas consideradas.
 
+\Needspace*{4\baselineskip}
 A partir de esta problemática se plantean las siguientes preguntas de investigación:
 
+\Needspace*{4\baselineskip}
 \textbf{Pregunta principal}
 
 ¿De qué manera la implementación de un prototipo web de soporte a la decisión basado en análisis multicriterio optimiza la decisión comparativa de ofertas en procesos de licitación pública en Paraguay?
 
+\Needspace*{4\baselineskip}
 \textbf{Preguntas secundarias}
 
 \begin{enumerate}
@@ -191,8 +196,6 @@ Los casos de estudio se seleccionarán según la disponibilidad de pliegos, dato
 La comparación se limitará a métodos de decisión multicriterio, que se elegirán según las características del problema y la información disponible. Se establecerán criterios de comparación para justificar la selección de los métodos que serán implementados en el prototipo web. Para los procedimientos elegidos se analizarán propiedades verificables y se determinarán las condiciones bajo las cuales se cumplen.
 
 El desarrollo se limitará a un prototipo web que permita registrar ofertas, criterios y parámetros de evaluación, realizar los cálculos y consultar los datos y las reglas utilizados para obtener los resultados. Su evaluación se realizará con los casos que puedan reconstruirse y con escenarios controlados, identificados como tales. El prototipo web no abarcará la gestión completa de las contrataciones ni realizará adjudicaciones automáticas.
-
-
 
 \section{Objetivos}
 
@@ -222,8 +225,6 @@ La contratación pública representa una parte significativa del gasto estatal: 
 \textbf{Justificación del problema:} La evaluación de ofertas mediante procedimientos manuales puede presentar dificultades relacionadas con el tiempo requerido para realizar los cálculos, la posibilidad de cometer errores [7] y la verificación de las puntuaciones asignadas, ya que conocer solo los porcentajes asignados a los criterios no describe el modelo completo de evaluación [8]. Estas dificultades adquieren relevancia cuando intervienen múltiples criterios con diferentes escalas y ponderaciones, porque la fórmula de puntuación elegida puede modificar la oferta seleccionada [9] y la incorporación o el retiro de una oferta no ganadora modifica las puntuaciones de las demás y puede invertir su orden [4]. Además, los métodos de decisión multicriterio presentan características y propiedades distintas, por lo que su selección requiere una comparación fundamentada que permita determinar su adecuación al problema [10], [11]. La presente investigación responde a este problema de la siguiente manera: comparará métodos multicriterio aplicados a casos documentados, seleccionará los más adecuados para representar las reglas de los pliegos e implementará un prototipo web que automatice los cálculos y vincule cada resultado con sus datos de origen y evidencias documentales. La digitalización de los procedimientos de contratación se asocia con procedimientos más ágiles y con un mejor seguimiento, porque el proceso queda registrado digitalmente [12]. Con ello, se busca reducir el tiempo de evaluación y los errores de cálculo respecto de la aplicación manual de las mismas reglas, considerando contrataciones de distintos sectores del Paraguay, registradas en el portal de la DNCP y en la página web de licitaciones del PTI, con adjudicaciones publicadas durante el periodo 2023–2026.
 
 \textbf{Revisión de literatura:} Diversas investigaciones han abordado la aplicación de métodos multicriterio en la evaluación de ofertas. En una revisión de estudios sobre la selección de la oferta económicamente más ventajosa en la contratación pública de obras, el proceso analítico jerárquico se identificó como una de las técnicas más empleadas en ese ámbito [6]. Un modelo de función de valor aditiva construido con el personal de compras capta las preferencias de la entidad compradora de manera más confiable y transparente que los modelos basados en fórmulas de puntuación [3]. Determinadas reglas de evaluación pueden generar inversiones en el orden de las ofertas [4]. Por su parte, se han desarrollado fundamentos para seleccionar métodos multicriterio considerando las características y necesidades del problema de decisión [10], [13]. Asimismo, la divulgación de los modelos de evaluación es importante para favorecer la transparencia [8]. Estos antecedentes proporcionan fundamentos para comparar métodos y justificar su selección; sin embargo, no determinan directamente su adecuación a las contrataciones públicas del Paraguay ni comprueban las mejoras que podría proporcionar su implementación informática respecto de la aplicación manual de las mismas reglas.
-
-
 
 \textbf{Pertinencia social, científica y tecnológica:} En el ámbito social, la investigación busca contribuir a la transparencia de la evaluación de ofertas mediante resultados verificables y respaldados por evidencias documentales, en línea con la importancia de divulgar el modelo completo de evaluación [8]. En el ámbito científico, aportará una comparación de métodos de decisión multicriterio, considerando sus características, propiedades y adecuación al problema de evaluación de ofertas, con el propósito de justificar la selección de los métodos que serán implementados, siguiendo las orientaciones que vinculan la elección del método con las características del problema [10], [13]. En el ámbito tecnológico, se desarrollará un prototipo web que permita automatizar los cálculos y la clasificación de las ofertas, respetando los requisitos obligatorios, las escalas de puntuación y las ponderaciones establecidos en los pliegos de bases y condiciones, y aprovechando la eficiencia y el seguimiento asociados a la digitalización de las contrataciones [12]. La evaluación del prototipo web permitirá determinar si su utilización reduce el tiempo de evaluación y los errores de cálculo respecto del procedimiento manual, así como verificar si la vinculación de los resultados con sus datos de origen y evidencias documentales mejora la trazabilidad de las puntuaciones asignadas a cada oferta.
 
@@ -275,13 +276,13 @@ Asimismo, debe distinguirse entre el resultado matemático y la decisión admini
 
 La distinción entre selección, ordenamiento y clasificación en categorías es relevante para interpretar los resultados. Escoger una alternativa, ordenar varias ofertas y asignarlas a categorías son problemas diferentes. Las taxonomías y orientaciones disponibles para la selección de métodos muestran que la adecuación de un método depende, entre otros elementos, de esta correspondencia entre problema y resultado [10], [13]. Por ello, la comparación de métodos para adjudicaciones debe concentrarse en su capacidad para sustentar la evaluación y el ordenamiento de ofertas.
 
-
 Los métodos que se presentan a continuación no constituyen la totalidad de los métodos multicriterio existentes: un solo sistema de recomendación permite elegir entre más de 200 métodos [11]. Se trata de una introducción a algunos de los métodos que podrían ser estudiados, elegidos por su difusión en la literatura y por representar enfoques distintos de agregación. Esta selección no restringe la comparación prevista en el apartado 8.1.4, que podrá incorporar otros métodos si las características de los casos lo justifican.
 
 En este marco se desarrollan MAVT, AHP, TOPSIS, VIKOR, ELECTRE, PROMETHEE y MOORA. Su inclusión permite contrastar funciones de valor, prioridades jerárquicas, proximidad a referencias ideales, relaciones de sobreclasificación y análisis de razones. UTA y UTA-splines se estudian posteriormente como procedimientos para inferir funciones aditivas. Esta separación evita presentar una familia de modelos y un procedimiento de estimación de sus parámetros como si necesariamente fueran competidores independientes.
 
 \textbf{Teoría del valor multiatributo y modelo aditivo MAVT.} La teoría del valor multiatributo, denominada MAVT por su expresión inglesa Multi-Attribute Value Theory, proporciona un marco para representar preferencias sobre alternativas caracterizadas por varios atributos. Sus fundamentos bajo certeza comprenden las condiciones que permiten determinadas formas de representación de esas preferencias [14]. Un enfoque de análisis multicriterio basado en valor se ha aplicado, además, a la selección de la oferta económicamente más ventajosa [3]. La pertinencia de este último antecedente reside en vincular la construcción del modelo con el significado de la evaluación de ofertas, y no solamente con una operación aritmética sobre datos.
 
+\Needspace*{4\baselineskip}
 En una representación aditiva, cada desempeño se transforma mediante una función de valor marginal y las contribuciones se agregan con ponderaciones. Su expresión habitual puede escribirse como sigue:
 
 \begin{equation}
@@ -329,7 +330,7 @@ Para este estudio, PROMETHEE representa una alternativa intermedia entre la valo
 
 La extensión MULTIMOORA combina el sistema de razones, el punto de referencia y una forma multiplicativa completa [30]. La ventaja operativa del método es la sencillez del cálculo y la posibilidad de trabajar directamente con la matriz de desempeños, sin exigir juicios de comparación por pares.
 
-Para las licitaciones, MOORA ofrece un contraste frente a la agregación de valor. Sin embargo, al igual que en TOPSIS, la normalización depende del conjunto de ofertas participantes: la incorporación o el retiro de una oferta modifica los denominadores y puede alterar el orden de las restantes, por lo que la estabilidad frente a cambios en las alternativas debe examinarse. Además, en su formulación básica el método no incorpora ponderaciones explícitas; la importancia de un objetivo puede tratarse mediante coeficientes de importancia o subobjetivos [19]. Por ello, aplicar los pesos establecidos en un pliego requiere especificar cómo se incorporan al cálculo y justificar el significado de esos pesos.
+Para las licitaciones, MOORA ofrece un contraste frente a la agregación de valor. Además, al igual que en TOPSIS, la normalización depende del conjunto de ofertas participantes: la incorporación o el retiro de una oferta modifica los denominadores y puede alterar el orden de las restantes, por lo que la estabilidad frente a cambios en las alternativas debe examinarse. Además, en su formulación básica el método no incorpora ponderaciones explícitas; la importancia de un objetivo puede tratarse mediante coeficientes de importancia o subobjetivos [19]. Por ello, aplicar los pesos establecidos en un pliego requiere especificar cómo se incorporan al cálculo y justificar el significado de esos pesos.
 
 \subsubsection{Conceptos relacionados con la problemática}
 
@@ -377,7 +378,6 @@ UTA-splines amplía la representación de las funciones marginales mediante tram
 
 La inferencia conjunta de varias adjudicaciones presupone, además, que tenga sentido compartir una estructura de preferencias. El hecho de que las contrataciones pertenezcan a un mismo sector o a los años comprendidos entre 2023 y 2026 no demuestra esa homogeneidad. La interpretación de los parámetros debe conservar su relación con el objeto contractual, los criterios y las reglas documentadas. Esta condición es conceptual y no implica establecer aquí una nueva delimitación material del trabajo.
 
-
 Por estas razones, en el presente trabajo las ponderaciones no se estimarán a partir del adjudicatario, sino que se tomarán de las reglas documentadas en los pliegos, conforme se establece en el apartado 8.1.4.
 
 \paragraph{Robustez y capacidad de representar preferencias}
@@ -405,7 +405,6 @@ Finalmente, una propiedad puede demostrarse algebraicamente bajo supuestos, mien
 La selección de un método puede orientarse relacionando las características del problema con las de los métodos disponibles [13], y puede apoyarse en un sistema de recomendación basado en las características de los métodos y las necesidades de aplicación [11]. A partir de estos aportes, la comparación para este trabajo puede fundamentarse en la correspondencia entre el resultado requerido, los datos disponibles, la información de preferencias, la interpretación de los parámetros y las propiedades exigidas. Estos aspectos permiten razonar sobre la selección sin asignar puntuaciones arbitrarias a los propios métodos.
 
 La disponibilidad documental constituye una condición previa. Un método que exige juicios no registrados, umbrales sin fundamento o características ausentes de las ofertas no adquiere viabilidad porque su cálculo sea sencillo. Esta dificultad afecta de formas distintas a todos los enfoques: AHP necesita justificar comparaciones; ELECTRE y PROMETHEE, umbrales o funciones de preferencia; VIKOR, su compromiso; TOPSIS, la ponderación y la geometría; MOORA, la normalización y el tratamiento de los pesos; y MAVT, las funciones de valor y las compensaciones. Ninguno elimina la necesidad de información preferencial.
-
 
 Desde la finalidad de interpretar compensaciones y formular propiedades demostrables, MAVT aditivo se perfila como el candidato con la correspondencia teórica más directa entre los modelos examinados; esta apreciación constituye una hipótesis de trabajo que deberá contrastarse en la comparación prevista en el apartado 8.1.4. Esa correspondencia se ve fortalecida por los desarrollos sobre UTA y sobre regresión ordinal robusta [15], [20]. Esta valoración es condicional: pierde fuerza si la evidencia exige interacciones que la suma no representa, si la compensación resulta improcedente o si los registros no contienen alternativas y atributos suficientes. No equivale a demostrar superioridad empírica ni a fijar todavía los métodos que se implementarán.
 
@@ -445,9 +444,6 @@ En la presente delimitación, el registro de adjudicación constituye el punto f
 
 \subsection{Antecedentes}
 
-
-
-
 En el ámbito de la evaluación multicriterio y de las fórmulas de puntuación en contratación pública, el artículo ``Full disclosure of tender evaluation models: background and application in Portuguese public procurement'' analiza la divulgación de modelos de evaluación en contratación pública portuguesa [8]. Su contribución relaciona la transparencia con la especificación del modelo completo. Para esta investigación, el antecedente permite fundamentar la necesidad de describir transformaciones y reglas, además de ponderaciones. La aplicación al contexto paraguayo requiere atender a sus propias normas y a los documentos de cada procedimiento; el antecedente no sustituye esa interpretación jurídica y documental.
 
 El artículo ``Determining `the most economically advantageous tender' based on capability and fee-percentage criteria'' estudia la determinación de la oferta económicamente más ventajosa mediante criterios de capacidad y porcentajes de honorarios [38]. El trabajo examina formulaciones para combinar ambos componentes en un contexto de contratación relacionado con la construcción. Aporta una discusión sobre la relación entre escalas, preferencias y elección de la oferta. Su pertinencia para este proyecto reside en el razonamiento sobre las compensaciones; los criterios y parámetros propios de ese sector no pueden trasladarse directamente a contrataciones de otros sectores.
@@ -476,23 +472,21 @@ Por último, el artículo ``UTA-poly and UTA-splines: additive value functions w
 
 \section{Método}
 
+\Needspace*{4\baselineskip}
 \textbf{Tipo de investigación}
 
 La investigación será de carácter aplicado, ya que buscará dar respuesta a un problema concreto de la evaluación de ofertas en contrataciones de distintos sectores realizadas en Paraguay. Para ello, se examinarán métodos de decisión multicriterio existentes, se seleccionarán los que resulten más adecuados a los requisitos y reglas identificados y se implementarán en un prototipo web. El propósito no será formular una nueva teoría de decisión, sino aplicar y contrastar conocimientos disponibles para desarrollar una herramienta de apoyo a la evaluación.
 
 El trabajo incorporará un componente de investigación y desarrollo tecnológico (I+D), puesto que comprenderá la definición de requerimientos, el diseño, la implementación y la verificación del prototipo web. El prototipo web permitirá registrar ofertas, criterios, ponderaciones y evidencias documentales, aplicar las reglas de puntuación correspondientes y consultar los fundamentos de cada resultado, sin realizar adjudicaciones automáticas.
 
-
 Por su alcance, el estudio será descriptivo y comparativo: describirá los procedimientos de evaluación reconstruidos a partir de documentos de contrataciones con adjudicaciones publicadas entre 2023 y 2026, y comparará métodos multicriterio y, posteriormente, la evaluación manual con la automatizada (véase el apartado 8.1.1).
 
+\Needspace*{4\baselineskip}
 \textbf{Enfoque de la investigación}
-
 
 Se adoptará un enfoque cuantitativo, dado que la comparación de los métodos y la evaluación del prototipo web se basarán en indicadores numéricos definidos antes de las mediciones: tiempo de evaluación, errores de cálculo, trazabilidad, correcta aplicación de los métodos, reproducibilidad de los resultados y valoración de evaluadores expertos en escala ordinal (véase el apartado 8.3). La revisión de pliegos, informes y resoluciones se realizará mediante categorías fijadas de antemano, por lo que no alterará el carácter cuantitativo del enfoque. Las conclusiones se limitarán a los casos seleccionados y a las condiciones de las pruebas.
 
 \subsection{Especificaciones de diseño}
-
-
 
 \subsubsection{Diseño de la investigación}
 
@@ -503,8 +497,6 @@ En el componente de evaluación se establecerá una comparación controlada de m
 La consulta de registros correspondientes a varios años no implicará un seguimiento longitudinal de instituciones u oferentes. El periodo delimitará la procedencia de los casos, y las pruebas del prototipo web se realizarán durante una etapa específica del proyecto. Se registrará la fecha de cierre de la recopilación para precisar la cobertura efectiva de 2026.
 
 El trabajo se organizará en ocho fases secuenciales, definidas a partir de los objetivos específicos y representadas en la Figura 1. Las Fases 1 y 2 corresponden al componente documental: preselección de los casos, y extracción y verificación de sus datos y reglas de evaluación. La Fase 3 comprende la comparación de los métodos multicriterio candidatos y la selección de los que se implementarán. Las Fases 4 y 5 abarcan la especificación y el diseño del prototipo web, y su desarrollo y verificación. Las Fases 6, 7 y 8 corresponden a la preparación y la ejecución de la evaluación del prototipo web y al análisis de sus resultados. La convocatoria de los evaluadores expertos (tarea 6.1) se iniciará durante la Fase 5 para asegurar su disponibilidad. Las correcciones detectadas durante la ejecución de las pruebas podrán requerir el retorno a la Fase 5, una nueva fijación de la versión del prototipo web y la repetición de las pruebas afectadas. Cada fase se describe, junto con sus tareas, en los apartados 8.1.2 a 8.1.9, y su relación con los objetivos específicos se presenta en el apartado 8.3.
-
-
 
 \begin{figure}[H]
 \centering
@@ -519,6 +511,7 @@ Los casos se seleccionarán mediante un muestreo no probabilístico intencional,
 
 La unidad de análisis será el procedimiento de evaluación de un conjunto de ofertas que compitan por una misma unidad de adjudicación: ítem, lote o totalidad del llamado, según lo establecido en el pliego.
 
+\Needspace*{4\baselineskip}
 La selección considerará los siguientes requisitos:
 
 \begin{itemize}
@@ -535,6 +528,7 @@ Se utilizarán pliegos de bases y condiciones, adendas, actas de apertura, infor
 
 En esta fase se realizará una preselección documental: se comprobará que cada procedimiento disponga de los documentos necesarios para satisfacer los requisitos anteriores y se identificarán la unidad de adjudicación y las ofertas que compiten por ella. Se elaborará un registro de los casos examinados, preseleccionados y descartados, con sus respectivos motivos y la fecha de cierre de la recopilación. La suficiencia de la información se confirmará después de la extracción y la verificación de los datos, en la Fase 2.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -555,6 +549,7 @@ La preparación comprenderá la revisión de valores faltantes, unidades de medi
 
 La fase concluirá con la inclusión definitiva de los casos que cuenten con información suficiente y datos verificados, y con el cierre del registro de casos. Si no se obtuvieran casos suficientes, se informará de esta limitación.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -569,6 +564,7 @@ La fase concluirá con la inclusión definitiva de los casos que cuenten con inf
 
 Se elegirán los métodos candidatos entre los desarrollados en el marco teórico u otros que resulten pertinentes para los casos. Su inclusión se justificará a partir de las características de los casos y de las diferencias entre sus procedimientos, especificando la variante concreta de cada método.
 
+\Needspace*{4\baselineskip}
 Antes de efectuar la comparación, se establecerá una matriz que examine:
 
 \begin{itemize}
@@ -587,6 +583,7 @@ Cuando exista información suficiente, se realizarán aplicaciones numéricas pa
 
 La selección de los métodos constituirá la última tarea de la fase y se fundamentará en la matriz completa, es decir, en la adecuación al problema y en las propiedades verificadas. La coincidencia con un adjudicatario histórico se utilizará como información de contraste, sin considerarla una demostración suficiente de superioridad. Tampoco se estimarán ponderaciones a partir del ganador para sustituir las reglas documentadas del pliego.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -596,7 +593,7 @@ La selección de los métodos constituirá la última tarea de la fase y se fund
 \item[\textbf{3.4.}] Aplicaciones numéricas de los candidatos compatibles con los casos de información suficiente.
 \item[\textbf{3.5.}] Formulación y demostración o refutación de las propiedades del ordenamiento de cada candidato.
 \item[\textbf{3.6.}] Análisis de sensibilidad de las clasificaciones ante variaciones de ponderaciones y parámetros.
-\item[\textbf{3.7.}] Compleción de la matriz con la fuente de cada valoración.
+\item[\textbf{3.7.}] Finalización de la matriz con la fuente de cada valoración.
 \item[\textbf{3.8.}] Selección de los métodos y justificación de cada uno según la matriz.
 \end{tasklist}
 
@@ -607,8 +604,6 @@ Para cada método seleccionado se definirán las entradas, las transformaciones,
 El prototipo web permitirá registrar los casos y las ofertas, distinguir requisitos obligatorios de criterios puntuables, configurar las reglas documentadas, ejecutar los métodos seleccionados y consultar la clasificación resultante. También permitirá examinar los valores intermedios y las evidencias asociadas a cada resultado.
 
 Se utilizará una arquitectura cliente-servidor con separación entre presentación, lógica de evaluación y almacenamiento. La interfaz gestionará la interacción con el usuario; la lógica de evaluación aplicará las reglas y los cálculos; y la capa de almacenamiento conservará los datos y las ejecuciones. Esta separación permitirá verificar el motor de cálculo de forma independiente de la interfaz. La Figura 2 presenta el diagrama funcional del prototipo web.
-
-
 
 \begin{figure}[H]
 \centering
@@ -623,8 +618,9 @@ La navegación seguirá la secuencia de registro del caso, configuración de reg
 
 La pantalla de resultados mostrará las puntuaciones parciales, el resultado global y el ordenamiento. Desde cada puntuación se podrá consultar el dato de entrada, la regla aplicada y la evidencia correspondiente. Los empates o las situaciones no resueltas por las reglas registradas se mostrarán expresamente.
 
-Las herramientas de desarrollo (lenguajes de programación, frameworks, gestor de base de datos y herramientas de prueba) se definirán después de establecer los requerimientos y la arquitectura. Su selección considerará la compatibilidad con la arquitectura cliente-servidor y con los requerimientos del prototipo web, la posibilidad de probar el motor de cálculo de forma independiente de la interfaz, el soporte para conservar el registro de las ejecuciones y la disponibilidad de documentación y de licencias de uso. Cada elección se justificará frente a las alternativas revisadas.
+Las herramientas de desarrollo (lenguajes de programación, \textit{frameworks}, gestor de base de datos y herramientas de prueba) se definirán después de establecer los requerimientos y la arquitectura. Su selección considerará la compatibilidad con la arquitectura cliente-servidor y con los requerimientos del prototipo web, la posibilidad de probar el motor de cálculo de forma independiente de la interfaz, el soporte para conservar el registro de las ejecuciones y la disponibilidad de documentación y de licencias de uso. Cada elección se justificará frente a las alternativas revisadas.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -646,6 +642,7 @@ La comprobación de las propiedades mediante los escenarios controlados no repet
 
 La interacción se revisará mediante tareas de registro, corrección y consulta, documentando errores de navegación y dificultades observadas. Si esta revisión se realiza únicamente con los investigadores, sus resultados se limitarán a una comprobación interna de uso.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -671,6 +668,7 @@ La convocatoria de evaluadores con experiencia en licitaciones públicas, extern
 
 Se realizará una práctica previa con un caso ajeno al conjunto de medición. Como última tarea de la preparación, se fijarán la versión del prototipo web, los casos, los escenarios controlados, los resultados de referencia y los instrumentos de medición. Las correcciones posteriores se documentarán y requerirán repetir las pruebas afectadas.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -678,7 +676,7 @@ Se realizará una práctica previa con un caso ajeno al conjunto de medición. C
 \item[\textbf{6.2.}] Planificación de las pruebas: casos y escenarios, sesiones, repeticiones, orden, método por caso y reejecuciones.
 \item[\textbf{6.3.}] Elaboración de los instrumentos: ficha manual, registros, lista de trazabilidad y cuestionario.
 \item[\textbf{6.4.}] Práctica previa con un caso ajeno al conjunto de medición.
-\item[\textbf{6.5.}] Fijación de la versión del prototipo, los casos, los escenarios, las referencias y los instrumentos.
+\item[\textbf{6.5.}] Fijación de la versión del prototipo web, los casos, los escenarios, las referencias y los instrumentos.
 \end{tasklist}
 
 \subsubsection{Fase 7: Ejecución de las pruebas}
@@ -687,6 +685,7 @@ Las pruebas se ejecutarán conforme a la planificación de la tarea 6.2 y con la
 
 Para comprobar la correcta aplicación de los métodos, cada investigador ejecutará los casos reconstruidos y los escenarios controlados con cada método seleccionado; estas ejecuciones constituirán las ejecuciones originales. La reproducibilidad se comprobará mediante la reejecución de esas mismas ejecuciones originales a cargo del otro investigador. Finalmente, se realizará una sesión de uso del prototipo web con uno o dos casos reconstruidos junto a los evaluadores expertos, quienes responderán el cuestionario. Los indicadores se calcularán según las definiciones del apartado 8.3.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -701,10 +700,11 @@ Para comprobar la correcta aplicación de los métodos, cada investigador ejecut
 
 El análisis será descriptivo y comparativo. Se presentarán conteos, porcentajes, medianas, rangos y diferencias por pares correspondientes al mismo caso e investigador. Las reducciones relativas se calcularán únicamente cuando el valor de la modalidad manual sea mayor que cero. Las diferencias de trazabilidad se expresarán en puntos porcentuales. La correcta aplicación y la reproducibilidad se informarán por método, y la valoración de los evaluadores expertos se resumirá conforme a la variable 11 del apartado 8.3, junto con sus observaciones cualitativas.
 
-El tiempo de evaluación y los errores de cálculo se examinarán por separado; estos últimos se analizarán como respuesta a la pregunta secundaria 4. Una disminución del tiempo no se interpretará como evidencia de reducción de errores, y la ausencia de errores en ambas modalidades indicará igualdad en esa medición. Los casos reconstruidos y los escenarios controlados se analizarán por separado. Asimismo, los casos procedentes de la DNCP y del PTI se presentarán por separado, debido a que responden a regímenes normativos distintos.
+El tiempo de evaluación y los errores de cálculo se examinarán por separado, y ambos se analizarán como respuesta a la pregunta secundaria 4. Una disminución del tiempo no se interpretará como evidencia de reducción de errores, y la ausencia de errores en ambas modalidades indicará igualdad en esa medición. Los casos reconstruidos y los escenarios controlados se analizarán de forma independiente. Asimismo, los casos procedentes de la DNCP y del PTI se presentarán de manera diferenciada, debido a que responden a regímenes normativos distintos.
 
 Las conclusiones considerarán el número de casos, su selección intencional, el efecto de aprendizaje y la participación de los propios desarrolladores. Los resultados permitirán valorar el prototipo web en las condiciones estudiadas, sin extrapolar directamente su desempeño al de los comités evaluadores de las instituciones públicas.
 
+\Needspace*{4\baselineskip}
 \textbf{Tareas:}
 
 \begin{tasklist}
@@ -714,8 +714,6 @@ Las conclusiones considerarán el número de casos, su selección intencional, e
 \end{tasklist}
 
 \subsection{Cronograma de tareas}
-
-
 
 Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se representa en la Figura 1, se distribuyen en el cronograma de la Tabla 1.
 
@@ -760,7 +758,7 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 3.4. Aplicaciones numéricas &  &  & X &  &  &  &  &  \\
 3.5. Propiedades del ordenamiento &  &  & X &  &  &  &  &  \\
 3.6. Análisis de sensibilidad &  &  & X &  &  &  &  &  \\
-3.7. Compleción de la matriz &  &  &  & X &  &  &  &  \\
+3.7. Finalización de la matriz &  &  &  & X &  &  &  &  \\
 3.8. Selección y justificación de los métodos &  &  &  & X &  &  &  &  \\
 \textbf{4. Especificación y diseño del prototipo web} &  &  &  & \textbf{X} & \textbf{X} &  &  &  \\
 4.1. Especificación del procedimiento &  &  &  & X &  &  &  &  \\
@@ -803,15 +801,15 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 \subsection{Operacionalización de variables}
 
 \begin{enumerate}
-\item \textbf{Completitud documental de las licitaciones:} Grado en que los documentos de cada caso permiten reconstruir su evaluación. Indicador: cantidad de casos examinados, preseleccionados y descartados, con el motivo de descarte.
-\item \textbf{Parámetros y reglas de evaluación:} Requisitos obligatorios, criterios, escalas, reglas de puntuación y ponderaciones documentados en cada caso. Indicador: tipo y cantidad de requisitos y criterios, escalas y reglas registradas, con la fuente documental de cada elemento.
-\item \textbf{Compatibilidad y comportamiento de los métodos multicriterio:} Correspondencia de cada método con las reglas de los pliegos, los datos disponibles y las propiedades exigidas. Indicador: compatibilidad con los datos (compatible, incompatible o no determinable), estado de cada propiedad (demostrada bajo supuestos, refutada o pendiente) y variación de las clasificaciones ante cambios en las ponderaciones y los parámetros (análisis de sensibilidad).
-\item \textbf{Cobertura técnica de las herramientas:} Conjunto de lenguajes de programación, frameworks, gestor de base de datos y herramientas de prueba definidos para el desarrollo del prototipo web. Indicador: arquitectura documentada (capas, componentes y base de datos), herramientas seleccionadas y documentadas con su justificación, y porcentaje de requisitos técnicos cubiertos por ellas.
+\item \textbf{Completitud documental de las licitaciones:} Grado en que los documentos de cada caso permiten reconstruir su evaluación. Indicador: cantidad de casos examinados, preseleccionados, descartados (con el motivo de descarte) e incluidos definitivamente (tarea 2.5).
+\item \textbf{Parámetros y reglas de evaluación:} Requisitos obligatorios, criterios, escalas, reglas de puntuación y ponderaciones documentados en cada caso. Indicador: tipo y cantidad de requisitos y criterios, escalas y reglas registradas, ponderaciones registradas, cuando correspondan, y la fuente documental de cada elemento.
+\item \textbf{Compatibilidad y comportamiento de los métodos multicriterio:} Correspondencia de cada método con las reglas de los pliegos, los datos disponibles y las propiedades exigidas. Indicador: compatibilidad con los datos (compatible, incompatible o no determinable), estado de cada propiedad (demostrada bajo supuestos, refutada o pendiente), métodos seleccionados y justificación, y variación de las clasificaciones ante cambios en las ponderaciones y los parámetros (análisis de sensibilidad).
+\item \textbf{Cobertura técnica de las herramientas:} Conjunto de lenguajes de programación, \textit{frameworks}, gestor de base de datos y herramientas de prueba definidos para el desarrollo del prototipo web. Indicador: arquitectura documentada (capas, componentes y base de datos), herramientas seleccionadas y documentadas con su justificación, y porcentaje de requerimientos del prototipo web (tarea 4.2) cubiertos por ellas.
 \item \textbf{Operatividad funcional del prototipo:} Grado en que el prototipo web realiza las funciones previstas de registro, cálculo y consulta. Indicador: porcentaje de funciones verificadas satisfactoriamente respecto de las previstas.
 \item \textbf{Correcta aplicación de los métodos:} Concordancia de los resultados del prototipo web, para cada método implementado, con cálculos de referencia elaborados de forma independiente, en casos reconstruidos y escenarios controlados. Indicador: porcentaje de pruebas concordantes con la referencia, por método.
 \item \textbf{Reproducibilidad de los resultados:} Obtención de resultados equivalentes al reejecutar cada ejecución original desde su registro guardado (datos, parámetros y versión del prototipo web), en otra sesión y a cargo del otro investigador, sin volver a ingresar los datos. Cada investigador realizará una ejecución original de cada caso o escenario con cada método seleccionado, y el otro la reejecutará una vez; se obtendrán así dos pares por caso o escenario y por método. Se considerarán equivalentes dos ejecuciones con el mismo ordenamiento y las mismas puntuaciones parciales y globales, con la precisión numérica y las reglas de redondeo de la tarea 4.1. Indicador: porcentaje de pares equivalentes, por método.
 \item \textbf{Nivel de trazabilidad:} Posibilidad de identificar, para cada resultado, la oferta, el dato de entrada, la fuente, la regla, los parámetros y las operaciones utilizadas. Indicador: porcentaje de resultados con trazabilidad completa según la lista de comprobación común a ambas modalidades.
-\item \textbf{Duración de la evaluación:} Duración desde la entrega del conjunto de datos verificados hasta la obtención de la clasificación y el registro de sus fundamentos. Incluye la carga o transcripción de datos y las correcciones realizadas durante la tarea; la búsqueda documental y la preparación previa de los casos quedan fuera de ambas mediciones. Indicador: minutos por caso y modalidad.
+\item \textbf{Duración de la evaluación:} Duración desde la entrega del conjunto de datos verificados hasta la obtención de la clasificación y el registro de sus fundamentos. Incluye la carga o transcripción de datos y las correcciones realizadas durante la tarea; la búsqueda documental y la preparación previa de los casos quedan fuera de ambas modalidades. Indicador: minutos por caso y modalidad.
 \item \textbf{Frecuencia de errores:} Discrepancias entre un conjunto previamente definido de resultados numéricos y los valores de referencia. Indicador: cantidad y proporción de errores respecto del total revisado, por tipo (aritméticos, de transcripción y de configuración).
 \item \textbf{Validación de expertos:} Valoración del prototipo web por evaluadores con experiencia en licitaciones públicas, externos al equipo de desarrollo, mediante un cuestionario con escala Likert de 1 a 5 sobre la fidelidad de las reglas implementadas, la comprensión de la trazabilidad y la utilidad percibida. Indicador: mediana de valoración por dimensión y porcentaje de ítems con valoración $\geq 4$, más observaciones cualitativas registradas.
 \end{enumerate}
@@ -841,13 +839,13 @@ La Tabla 2 relaciona cada objetivo específico con sus tareas, variables e indic
 \endfoot
 \bottomrule
 \endlastfoot
-1. Identificar las licitaciones a ser abarcadas para el estudio. & Recopilación y preselección de los casos de estudio (Fase 1, tareas 1.1 a 1.5). & Completitud documental de las licitaciones. & Cantidad de casos examinados, preseleccionados y descartados, con el motivo de descarte. \\
+1. Identificar las licitaciones a ser abarcadas para el estudio. & Recopilación y preselección de los casos de estudio (Fase 1, tareas 1.1 a 1.5 y tarea 2.5). & Completitud documental de las licitaciones. & Cantidad de casos examinados, preseleccionados, descartados (con el motivo de descarte) e incluidos definitivamente (tarea 2.5). \\
 \midrule[\lightrulewidth]
 2. Identificar los requisitos obligatorios, criterios de evaluación, escalas, reglas de puntuación o ponderaciones, a partir de los documentos de los casos seleccionados. & Extracción y verificación de los datos y las reglas (Fase 2, tareas 2.1 a 2.5). & Parámetros y reglas de evaluación. & Tipo y cantidad de requisitos y criterios. Escalas y reglas de puntuación documentadas. Ponderaciones registradas, cuando correspondan. Fuente documental de cada elemento. \\
 \midrule[\lightrulewidth]
 3. Comparar métodos de decisión multicriterio mediante su aplicación a los casos seleccionados, para justificar la elección de los más adecuados según los criterios de comparación establecidos. & Comparación y selección de los métodos multicriterio (Fase 3, tareas 3.1 a 3.8). & Compatibilidad y comportamiento de los métodos multicriterio. & Compatibilidad con los datos disponibles: compatible, incompatible o no determinable. Propiedades examinadas: demostradas bajo supuestos, refutadas o pendientes. Métodos seleccionados y justificación. Análisis de sensibilidad: variación de las clasificaciones ante cambios en las ponderaciones y los parámetros. \\
 \midrule[\lightrulewidth]
-4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión. & Especificación y diseño del prototipo web (Fase 4, tareas 4.1 a 4.6). & Cobertura técnica de las herramientas. & Arquitectura documentada (capas, componentes y base de datos). Herramientas seleccionadas y documentadas con su justificación. Porcentaje de requisitos técnicos cubiertos por las herramientas seleccionadas. \\
+4. Definir la arquitectura y las herramientas tecnológicas necesarias para el desarrollo del prototipo web de soporte a la decisión. & Especificación y diseño del prototipo web (Fase 4, tareas 4.1 a 4.6). & Cobertura técnica de las herramientas. & Arquitectura documentada (capas, componentes y base de datos). Herramientas seleccionadas y documentadas con su justificación. Porcentaje de requerimientos del prototipo web (tarea 4.2) cubiertos por las herramientas seleccionadas. \\
 \midrule[\lightrulewidth]
 5. Implementar un prototipo web para el apoyo a la toma de decisión en las licitaciones. & Desarrollo y verificación del prototipo web (Fase 5, tareas 5.1 a 5.8). & Operatividad funcional del prototipo. & Porcentaje de funciones verificadas satisfactoriamente respecto de las previstas: registro de ofertas, criterios, parámetros y evidencias; cálculo y consulta de resultados. \\
 \midrule[\lightrulewidth]
@@ -944,7 +942,6 @@ La Tabla 2 relaciona cada objetivo específico con sus tareas, variables e indic
 \item[] [40] A. Cheaitou, R. Larbi y B. Al Housani, ``Decision making framework for tender evaluation and contractor selection in public organizations with risk considerations,'' Socio-Econ. Plan. Sci., vol. 68, art. no. 100620, dic. 2019. [En línea]. Disponible en: \url{https://doi.org/10.1016/j.seps.2018.02.007}
 
 \item[] [41] V. S. Lai, R. P. Trueblood y B. K. Wong, ``Software selection: a case study of the application of the analytical hierarchical process to the selection of a multimedia authoring system,'' Inf. Manag., vol. 36, no. 4, pp. 221-232, oct. 1999. [En línea]. Disponible en: \url{https://doi.org/10.1016/S0378-7206(99)00021-X}
-
 
 \item[] [42] Fundación Parque Tecnológico Itaipu – Paraguay (FPTI-PY), ``PTI,'' pp.pti.org.py. Accedido: 10 de diciembre de 2026. [En línea]. Disponible en: \url{https://pp.pti.org.py/process}
 

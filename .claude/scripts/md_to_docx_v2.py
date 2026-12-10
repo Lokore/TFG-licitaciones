@@ -29,6 +29,10 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from pathlib import Path
+import os
+import tempfile
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import toc_pages
 
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_MD = REPO / 'trabajo' / 'anteproyecto_borrador.md'
@@ -104,36 +108,109 @@ def fix_reference_punctuation(text):
 # Campo TOC real
 # --------------------------------------------------------------------------
 
-def insert_toc_field(paragraph):
-    run = paragraph.add_run()
+TOC_INSTR = ' TOC \\o "1-5" \\h \\z \\u '
 
-    fld_begin = OxmlElement('w:fldChar')
-    fld_begin.set(qn('w:fldCharType'), 'begin')
-    fld_begin.set(qn('w:dirty'), 'true')
-    run._r.append(fld_begin)
 
-    instr_run = paragraph.add_run()
-    instr = OxmlElement('w:instrText')
-    instr.set(qn('xml:space'), 'preserve')
-    instr.text = ' TOC \\o "1-5" \\h \\z \\u '
-    instr_run._r.append(instr)
+def _fld(kind):
+    r = OxmlElement('w:r')
+    f = OxmlElement('w:fldChar')
+    f.set(qn('w:fldCharType'), kind)
+    r.append(f)
+    return r
 
-    sep_run = paragraph.add_run()
-    fld_sep = OxmlElement('w:fldChar')
-    fld_sep.set(qn('w:fldCharType'), 'separate')
-    sep_run._r.append(fld_sep)
 
-    placeholder_run = paragraph.add_run(
-        'Indice generado automaticamente: haga clic con el boton derecho '
-        'sobre esta area y seleccione "Actualizar campos" (o presione F9) '
-        'para mostrar los titulos y numeros de pagina.'
-    )
-    placeholder_run.italic = True
+def _text_run(text):
+    r = OxmlElement('w:r')
+    t = OxmlElement('w:t')
+    t.set(qn('xml:space'), 'preserve')
+    t.text = text
+    r.append(t)
+    return r
 
-    end_run = paragraph.add_run()
-    fld_end = OxmlElement('w:fldChar')
-    fld_end.set(qn('w:fldCharType'), 'end')
-    end_run._r.append(fld_end)
+
+def _tab_run():
+    r = OxmlElement('w:r')
+    r.append(OxmlElement('w:tab'))
+    return r
+
+
+def compute_heading_numbers(headings):
+    """headings: lista de (paragraph, level, numbered, text). Devuelve la lista
+    de numeros ('1.', '1.1.', ... o '' si el titulo no esta numerado) replicando
+    la numeracion multinivel decimal de la lista de titulos."""
+    counters = [0] * 5
+    nums = []
+    for _p, level, numbered, _t in headings:
+        if not numbered:
+            nums.append('')
+            continue
+        lv = min(level, 5) - 1
+        counters[lv] += 1
+        for k in range(lv + 1, 5):
+            counters[k] = 0
+        nums.append('.'.join(str(c) for c in counters[:lv + 1]) + '.')
+    return nums
+
+
+def add_heading_bookmarks(headings):
+    names = []
+    for idx, (p, _l, _n, _t) in enumerate(headings, start=1):
+        name = f'_Toc{900000 + idx}'
+        bs = OxmlElement('w:bookmarkStart')
+        bs.set(qn('w:id'), str(idx))
+        bs.set(qn('w:name'), name)
+        be = OxmlElement('w:bookmarkEnd')
+        be.set(qn('w:id'), str(idx))
+        pPr = p._p.find(qn('w:pPr'))
+        if pPr is not None:
+            pPr.addnext(bs)
+        else:
+            p._p.insert(0, bs)
+        p._p.append(be)
+        names.append(name)
+    return names
+
+
+def build_toc(after_paragraph, headings, pages=None):
+    """Inserta, tras 'after_paragraph', el campo TOC real con las entradas ya
+    generadas como contenido cacheado (estilos TOC 1-5, hipervinculos a los
+    titulos y numero de pagina si 'pages' esta disponible). Word puede
+    actualizarlo con F9 / clic derecho > Actualizar campos."""
+    nums = compute_heading_numbers(headings)
+    bookmarks = add_heading_bookmarks(headings)
+    prev = after_paragraph._p
+    last_idx = len(headings) - 1
+    for i, ((_p, level, _n, text), num, bm) in enumerate(zip(headings, nums, bookmarks)):
+        p = OxmlElement('w:p')
+        pPr = OxmlElement('w:pPr')
+        ps = OxmlElement('w:pStyle')
+        ps.set(qn('w:val'), f'TOC{min(level, 5)}')
+        pPr.append(ps)
+        p.append(pPr)
+        if i == 0:
+            p.append(_fld('begin'))
+            ir = OxmlElement('w:r')
+            it = OxmlElement('w:instrText')
+            it.set(qn('xml:space'), 'preserve')
+            it.text = TOC_INSTR
+            ir.append(it)
+            p.append(ir)
+            p.append(_fld('separate'))
+        link = OxmlElement('w:hyperlink')
+        link.set(qn('w:anchor'), bm)
+        link.set(qn('w:history'), '1')
+        if num:
+            link.append(_text_run(num))
+            link.append(_tab_run())
+        link.append(_text_run(text))
+        if pages:
+            link.append(_tab_run())
+            link.append(_text_run(str(pages[i])))
+        p.append(link)
+        if i == last_idx:
+            p.append(_fld('end'))
+        prev.addnext(p)
+        prev = p
 
 
 def set_update_fields_on_open(doc):
@@ -356,7 +433,10 @@ def is_blank(line):
     return line.strip() == ''
 
 
-def main(src_md, src_base_docx, out):
+def build_docx(src_md, src_base_docx, out, pages=None):
+    """Genera el .docx. 'pages' (opcional): lista de numeros de pagina, uno por
+    titulo, para el contenido cacheado del indice. Devuelve (titulos, marcador)
+    para poder calcular las paginas con toc_pages."""
     with open(src_md, encoding='utf-8') as f:
         raw = f.read()
     raw = strip_html_comments(raw)
@@ -374,6 +454,9 @@ def main(src_md, src_base_docx, out):
     skip_static_index = False
     in_references = False
     pending_title_zone = False  # entre el 2do '---' y el primer heading real
+    headings = []               # (parrafo, nivel, numerado, texto) en orden
+    toc_anchor = None
+    body_marker = ''
 
     i = 0
     n = len(lines)
@@ -399,6 +482,10 @@ def main(src_md, src_base_docx, out):
             else:
                 p = doc.add_paragraph(style='TFG Portada')
                 add_runs(p, stripped)
+                # Portada: los nombres de los autores van solo en negrita
+                # (como en la plantilla oficial), nunca en cursiva.
+                for r in p.runs:
+                    r.italic = None
             i += 1
             continue
 
@@ -411,8 +498,7 @@ def main(src_md, src_base_docx, out):
                 # mismo tamano), pero con outlineLvl=9, de modo que el propio
                 # titulo "Indice" no se liste a si mismo dentro del campo TOC.
                 h = doc.add_paragraph('Índice', style='TOC Heading')
-                toc_p = doc.add_paragraph()
-                insert_toc_field(toc_p)
+                toc_anchor = h
                 skip_static_index = True
                 i += 1
                 continue
@@ -431,6 +517,8 @@ def main(src_md, src_base_docx, out):
             elif not is_blank(line):
                 p = doc.add_paragraph(style='Title')
                 add_runs(p, stripped)
+                if not body_marker:
+                    body_marker = stripped
                 i += 1
                 continue
             else:
@@ -452,13 +540,16 @@ def main(src_md, src_base_docx, out):
             level = len(m.group(1))
             text = m.group(2).strip()
             num_m = HEADING_NUMBER_RE.match(text)
-            if text in ('Referencias bibliográficas',):
-                h = doc.add_heading('Referencias Bibliográficas', level=1)
+            if text.lower() == 'referencias bibliográficas':
+                # El texto del titulo sale tal cual del .md ("Referencias bibliográficas")
+                h = doc.add_heading(text, level=1)
+                headings.append((h, 1, False, text))
                 in_references = True
             elif num_m:
                 heading_text = num_m.group(2).strip()
                 h = doc.add_heading(heading_text, level=min(level, 5))
                 apply_heading_numbering(h, ilvl=min(level, 5) - 1)
+                headings.append((h, min(level, 5), True, heading_text))
                 heading_count += 1
             else:
                 # Subtitulo sin numerar dentro del cuerpo (p. ej. "Tipo de
@@ -533,8 +624,34 @@ def main(src_md, src_base_docx, out):
             add_runs(p, stripped)
         i += 1
 
+    if toc_anchor is not None and headings:
+        build_toc(toc_anchor, headings, pages)
     doc.save(out)
     print(f'OK: saved {out}. Images inserted: {used_images}. Headings numbered: {heading_count}')
+    nums = compute_heading_numbers(headings)
+    return [(n, h[3]) for n, h in zip(nums, headings)], body_marker
+
+
+def main(src_md, src_base_docx, out):
+    """Genera el .docx con el indice ya poblado. Si hay LibreOffice (soffice)
+    y pdftotext, renderiza el documento a PDF, lee en que pagina cae cada
+    titulo y regenera el .docx con esos numeros (se repite hasta que el
+    resultado es estable: el propio indice ocupa paginas). Si no estan
+    disponibles, el indice sale con titulos pero sin numeros de pagina."""
+    heads, marker = build_docx(src_md, src_base_docx, out)
+    if not toc_pages.available():
+        print('AVISO: sin soffice/pdftotext; el indice no lleva numeros de pagina (F9 en Word).')
+        return
+    work = Path(os.environ.get('TFG_BUILD_DIR', Path(tempfile.gettempdir()) / 'tfg_build')) / 'toc'
+    pages = None
+    for attempt in range(4):
+        new_pages = toc_pages.compute_page_map(out, heads, marker, work)
+        if new_pages == pages:
+            print(f'Indice estable tras {attempt} regeneraciones: {len(new_pages)} entradas con pagina.')
+            return
+        pages = new_pages
+        build_docx(src_md, src_base_docx, out, pages)
+    print('AVISO: el indice no se estabilizo; revisar numeros de pagina.')
 
 
 if __name__ == '__main__':

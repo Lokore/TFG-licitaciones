@@ -50,6 +50,12 @@ def set_font(style, name=FONT, size=12, bold=None, italic=None, color=None):
         rpr.append(rFonts)
     for attr in ('w:ascii', 'w:hAnsi', 'w:cs', 'w:eastAsia'):
         rFonts.set(qn(attr), name)
+    # Los estilos Title/Heading de la plantilla de python-docx traen fuentes de
+    # tema (asciiTheme=majorHAnsi, ...) que en Word PREVALECEN sobre el nombre
+    # explicito: se eliminan para que quede solo Times New Roman.
+    for attr in ('w:asciiTheme', 'w:hAnsiTheme', 'w:eastAsiaTheme', 'w:cstheme'):
+        if rFonts.get(qn(attr)) is not None:
+            del rFonts.attrib[qn(attr)]
 
 # ---- Normal ----
 normal = doc.styles['Normal']
@@ -151,6 +157,49 @@ if 'TFG Referencia' not in doc.styles:
     ref.paragraph_format.left_indent = Cm(1.0)
     ref.paragraph_format.space_after = Pt(8)
     ref.paragraph_format.line_spacing = 1.0
+
+# ---- Estilos del indice (TOC 1-5): sangria por nivel, numero + tab + titulo,
+# tabulador derecho con puntos para el numero de pagina ----
+from docx.oxml import parse_xml
+_W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+_RIGHT_TAB = 7938   # 14 cm = ancho util (21 - 3.5 - 3.5)
+_NUM_W = 907        # 1.6 cm: ancho reservado para el numero de seccion
+for lvl in range(1, 6):
+    base = (lvl - 1) * 284      # 0.5 cm por nivel
+    xml = (
+        f'<w:style {_W} w:type="paragraph" w:styleId="TOC{lvl}">'
+        f'<w:name w:val="toc {lvl}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>'
+        f'<w:autoRedefine/><w:uiPriority w:val="39"/><w:unhideWhenUsed/>'
+        f'<w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{_RIGHT_TAB}"/></w:tabs>'
+        f'<w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/>'
+        f'<w:ind w:left="{base + _NUM_W}" w:right="567" w:hanging="{_NUM_W}"/><w:jc w:val="left"/></w:pPr>'
+        f'<w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>'
+    )
+    doc.styles.element.append(parse_xml(xml))
+
+# ---- Numero de pagina centrado al pie; portada (primera pagina) sin numero ----
+from docx.oxml import OxmlElement
+section.different_first_page_header_footer = True
+section.first_page_footer.is_linked_to_previous = False   # pie de portada: vacio
+footer = section.footer
+footer.is_linked_to_previous = False
+fp = footer.paragraphs[0]
+fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+fp.paragraph_format.first_line_indent = Cm(0)
+fp.paragraph_format.space_after = Pt(0)
+for kind, text in (('begin', None), ('instr', ' PAGE '), ('separate', None), ('text', '2'), ('end', None)):
+    r = fp.add_run()
+    if kind == 'instr':
+        el = OxmlElement('w:instrText')
+        el.set(qn('xml:space'), 'preserve')
+        el.text = text
+        r._r.append(el)
+    elif kind == 'text':
+        r.text = text
+    else:
+        el = OxmlElement('w:fldChar')
+        el.set(qn('w:fldCharType'), kind)
+        r._r.append(el)
 
 from pathlib import Path
 _out = Path(__file__).resolve().parent / 'templates' / 'base_template.docx'

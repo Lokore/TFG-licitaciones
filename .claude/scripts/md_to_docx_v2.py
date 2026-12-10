@@ -988,8 +988,15 @@ def build_docx(src_md, src_base_docx, out, pages=None):
             # Ecuacion MAVT: objeto de ecuacion nativo de Word (OMML) a partir
             # del mismo texto matematico del .md, centrada y numerada (n) a la derecha.
             equation_counter[0] += 1
-            build_equation_paragraph(doc, stripped, equation_counter[0],
-                                     _content_width_emu(doc))
+            # si el .md ya trae la numeracion "(n)" al final, se usa como numero
+            # de la ecuacion y se quita del texto matematico (no se imprime dos veces)
+            eq_text = stripped
+            eq_num = equation_counter[0]
+            num_m = re.search(r'\s+\((\d+)\)\s*$', eq_text)
+            if num_m:
+                eq_num = int(num_m.group(1))
+                eq_text = eq_text[:num_m.start()]
+            build_equation_paragraph(doc, eq_text, eq_num, _content_width_emu(doc))
         else:
             p = doc.add_paragraph(style='Normal')
             add_runs(p, stripped)

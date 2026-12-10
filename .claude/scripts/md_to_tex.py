@@ -50,7 +50,7 @@ def _scripts(t, i, table):
     j = i
     out = ""
     while j < len(t) and t[j] in table:
-        out += table[j and t[j]] if False else table[t[j]]
+        out += table[t[j]]
         j += 1
     return out, j
 
@@ -96,14 +96,14 @@ def unicode_math_to_tex(t, i=0, stop=False):
 
 
 EQUATION_NUMBER = None
-_eq_line_re = re.compile(r"^(?P<f>[^\n]*Σ[^\n]*?)(?:\s+\((?P<n>\d+)\))?\s*$", re.M)
+_eq_line_re = re.compile(r"^(?P<f>[^\n]*Σ[^\n]*?)(?:[ \t]+\((?P<n>\d+)\))?[ \t]*$", re.M)
 _eq_m = _eq_line_re.search(body)
 assert _eq_m, "No se encontro la linea de la ecuacion MAVT (con Σ) en el cuerpo"
 EQUATION_NUMBER = _eq_m.group("n")
 _formula = _eq_m.group("f").strip()
 # espacios multiples (separadores de la formula) -> espacio de LaTeX "\qquad"
-_formula_tex, _ = unicode_math_to_tex(re.sub(r" {2,}", "  \u2003 ", _formula).replace("\u2003", "@@Q@@"))
-EQUATION_TEX = _formula_tex.replace("@@Q@@", "\\qquad ").replace("  ", " ").strip()
+_formula_tex, _ = unicode_math_to_tex(re.sub(r" {2,}", "@@Q@@", _formula))
+EQUATION_TEX = re.sub(r" +", " ", _formula_tex.replace("@@Q@@", " \\qquad ")).strip()
 body = body[: _eq_m.start()] + "@@EQUATION_MAVT@@" + body[_eq_m.end():]
 
 # Remisiones a la ecuacion ("ecuacion (1)") -> \eqref (numero automatico, una sola vez)

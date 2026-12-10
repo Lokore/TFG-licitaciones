@@ -20,6 +20,13 @@ with open(f"{BASE}/table1.tex", encoding="utf-8") as f:
 with open(f"{BASE}/table2.tex", encoding="utf-8") as f:
     table2 = f.read()
 
+# Fecha de la portada: se toma del .md (linea "D de <mes> de AAAA" antes del primer '---')
+import re
+_md_src = Path(os.environ.get("TFG_MD_SRC", REPO / "trabajo" / "anteproyecto_borrador.md"))
+_cover = _md_src.read_text(encoding="utf-8").split("\n---", 1)[0]
+_dm = re.search(r"^\s*(\d{1,2} de [a-záéíóú]+ de \d{4})\s*$", _cover, re.M | re.I)
+COVER_DATE = _dm.group(1) if _dm else "2 de noviembre de 2026"
+
 figure1_block = r"""\begin{figure}[H]
 \centering
 \includegraphics[height=0.62\textheight]{img/figura2.png}
@@ -50,6 +57,7 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \usepackage[spanish]{babel}
 
 % --- Tipografia: Times New Roman (equivalente Nimbus Roman via mathptmx) ---
+\usepackage{amsmath}
 \usepackage{mathptmx}
 
 % --- Microtipografia: reduce overfull/underfull (protrusion + expansion) ---
@@ -178,7 +186,7 @@ correo electrónico: indzrs2015@gmail.com
 \vfill
 \textbf{Ciudad del Este, Alto Paraná - Paraguay}
 
-2 de noviembre de 2026
+@@COVER_DATE@@
 \end{center}
 \end{titlepage}
 % La portada no lleva numero; titlepage reinicia el contador, asi que se fija en 2
@@ -205,7 +213,7 @@ CLOSING = r"""
 \end{document}
 """
 
-full = PREAMBLE + body + CLOSING
+full = (PREAMBLE + body + CLOSING).replace("@@COVER_DATE@@", COVER_DATE)
 
 with open(OUT_TEX, "w", encoding="utf-8") as f:
     f.write(full)

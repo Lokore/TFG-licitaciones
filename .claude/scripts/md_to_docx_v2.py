@@ -537,7 +537,7 @@ def set_fixed_column_widths(table, widths_emu):
             tcW.set(qn('w:type'), 'dxa')
 
 
-def set_cell_margins(cell, l=40, r=40, t=20, b=20):
+def set_cell_margins(cell, l=40, r=40, t=15, b=15):
     tcPr = cell._tc.get_or_add_tcPr()
     mar = OxmlElement('w:tcMar')
     for tag, val in (('w:left', l), ('w:right', r), ('w:top', t), ('w:bottom', b)):
@@ -548,30 +548,51 @@ def set_cell_margins(cell, l=40, r=40, t=20, b=20):
     tcPr.append(mar)
 
 
-def build_table(doc, rows, font_size=11):
+LANDSCAPE_W_CM, LANDSCAPE_H_CM = 29.7, 21.0
+LANDSCAPE_MARGINS_CM = dict(left=2.5, right=2.5, top=2.0, bottom=2.2)
+
+
+def landscape_content_width_emu():
+    return Cm(LANDSCAPE_W_CM - LANDSCAPE_MARGINS_CM['left'] - LANDSCAPE_MARGINS_CM['right'])
+
+
+def proportional_widths(rows, ncols, total):
+    """Anchos de columna proporcionados al contenido (raiz del largo medio del
+    texto de cada columna, con minimo), para tablas de pocas columnas con texto."""
+    lens = []
+    for c in range(ncols):
+        vals = [len(re.sub(r'\*+', '', r[c])) if c < len(r) else 0 for r in rows[1:]] or [10]
+        lens.append(max(sum(vals) / len(vals), 12) ** 0.6)
+    tot = sum(lens)
+    return [int(total * l / tot) for l in lens]
+
+
+def build_table(doc, rows, font_size=11, landscape=False):
     ncols = max(len(r) for r in rows)
     table = doc.add_table(rows=len(rows), cols=ncols)
     table.style = 'Table Grid'
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
 
-    content_width = _content_width_emu(doc)
+    content_width = landscape_content_width_emu() if landscape else _content_width_emu(doc)
     if ncols >= 6:
-        # Tablas anchas (p. ej. cronograma de tareas): primera columna mas
-        # ancha para las descripciones de fase/tarea, el resto repartido en
-        # partes iguales para los meses, con margenes de celda reducidos
-        # para ganar espacio horizontal util.
-        first_w = int(content_width * 0.22)
-        rest_w = (content_width - first_w) // (ncols - 1)
-        col_widths = [first_w] + [rest_w] * (ncols - 1)
+        # Tablas anchas (p. ej. cronograma de tareas): primera columna ancha
+        # para el nombre de la tarea y columnas angostas e iguales para los
+        # meses, con margenes de celda reducidos.
+        month_w = Cm(1.7) if landscape else int((content_width * 0.78) // (ncols - 1))
+        first_w = content_width - month_w * (ncols - 1)
+        col_widths = [int(first_w)] + [int(month_w)] * (ncols - 1)
     else:
-        col_widths = [content_width // ncols] * ncols
+        col_widths = proportional_widths(rows, ncols, content_width)
     set_fixed_column_widths(table, col_widths)
 
     # La fila de encabezado se repite automaticamente si la tabla salta de
     # pagina (equivalente a "repeat header rows" de Word).
     header_trPr = table.rows[0]._tr.get_or_add_trPr()
     header_trPr.append(OxmlElement('w:tblHeader'))
+    # Ninguna fila se parte entre dos paginas ("no permitir dividir la fila").
+    for row_ in table.rows:
+        row_._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
 
     for r_idx, row in enumerate(rows):
         for c_idx in range(ncols):
@@ -580,6 +601,8 @@ def build_table(doc, rows, font_size=11):
             cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
             if ncols >= 6:
                 set_cell_margins(cell)
+            else:
+                set_cell_margins(cell, l=80, r=80, t=40, b=40)
             # limpiar el parrafo por defecto y reconstruirlo con runs
             p = cell.paragraphs[0]
             for r in list(p.runs):
@@ -590,8 +613,9 @@ def build_table(doc, rows, font_size=11):
             # por si sola supera el ancho de columna y provoca que el texto
             # se corte letra por letra.
             p.paragraph_format.first_line_indent = Cm(0)
-            p.paragraph_format.space_after = Pt(2)
-            p.paragraph_format.space_before = Pt(2)
+            # tablas anchas (cronograma): filas compactas; el resto, algo de aire
+            p.paragraph_format.space_after = Pt(0 if ncols >= 6 else 2)
+            p.paragraph_format.space_before = Pt(0 if ncols >= 6 else 2)
             is_header_row = (r_idx == 0)
             # Si toda la celda esta en negrita markdown, se interpreta como
             # fila/columna resumen (encabezados de fase en el cronograma).
@@ -632,6 +656,79 @@ def is_blank(line):
     return line.strip() == ''
 
 
+def start_section(doc, landscape):
+    """Abre una seccion nueva (en pagina nueva), apaisada o vertical A4, con
+    los margenes correspondientes. La numeracion del pie se hereda de la
+    seccion anterior (sin portada distinta: solo la 1.a seccion la tiene)."""
+    first = doc.sections[0]
+    sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    sec.different_first_page_header_footer = False
+    if landscape:
+        sec.orientation = WD_ORIENT.LANDSCAPE
+        sec.page_width = Cm(LANDSCAPE_W_CM)
+        sec.page_height = Cm(LANDSCAPE_H_CM)
+        sec.left_margin = Cm(LANDSCAPE_MARGINS_CM['left'])
+        sec.right_margin = Cm(LANDSCAPE_MARGINS_CM['right'])
+        sec.top_margin = Cm(LANDSCAPE_MARGINS_CM['top'])
+        sec.bottom_margin = Cm(LANDSCAPE_MARGINS_CM['bottom'])
+    else:
+        sec.orientation = WD_ORIENT.PORTRAIT
+        sec.page_width = first.page_width
+        sec.page_height = first.page_height
+        sec.left_margin = first.left_margin
+        sec.right_margin = first.right_margin
+        sec.top_margin = first.top_margin
+        sec.bottom_margin = first.bottom_margin
+    return sec
+
+
+def next_is_wide_table(lines, i):
+    """True si tras la linea i (epigrafe de tabla) viene una tabla Markdown de
+    4 o mas columnas, que se coloca en una seccion apaisada propia."""
+    j = i + 1
+    while j < len(lines) and lines[j].strip() == '':
+        j += 1
+    if j < len(lines) and lines[j].strip().startswith('|'):
+        return len([c for c in lines[j].strip().strip('|').split('|')]) >= 4
+    return False
+
+
+def find_cover_title(lines):
+    """El titulo del trabajo es el texto repetido tras el 2.o '---' (antes del
+    primer encabezado); en la portada aparece en negrita con ese mismo texto."""
+    seps = 0
+    for ln in lines:
+        if ln.strip() == '---':
+            seps += 1
+            continue
+        if seps >= 2 and ln.strip() and not ln.lstrip().startswith('#'):
+            return ln.strip()
+    return None
+
+
+def balanced_two_lines(text):
+    """Parte 'text' en dos lineas de largo parecido (corte en un espacio)."""
+    words = text.split()
+    if len(words) < 4:
+        return [text]
+    best = min(range(1, len(words)),
+               key=lambda k: abs(len(' '.join(words[:k])) - len(' '.join(words[k:]))))
+    return [' '.join(words[:best]), ' '.join(words[best:])]
+
+
+PHONE_RE = re.compile(r'^\+?[\d\s()-]{6,}$')
+EMAIL_RE = re.compile(r'^\S+@\S+\.\S+$')
+
+
+def add_superscript(paragraph, text, size=None):
+    r = paragraph.add_run(text)
+    r.font.superscript = True
+    r.bold = True
+    if size:
+        r.font.size = Pt(size)
+    return r
+
+
 def build_docx(src_md, src_base_docx, out, pages=None):
     """Genera el .docx. 'pages' (opcional): lista de numeros de pagina, uno por
     titulo, para el contenido cacheado del indice. Devuelve (titulos, marcador)
@@ -656,6 +753,13 @@ def build_docx(src_md, src_base_docx, out, pages=None):
     headings = []               # (parrafo, nivel, numerado, texto) en orden
     toc_anchor = None
     body_marker = ''
+    cover_title = find_cover_title(lines)
+    author_idx = 0              # superindice de autores en la portada
+    contact_idx = 0             # superindice de los datos de contacto
+    landscape_open = False      # True mientras la tabla en curso esta en seccion apaisada
+    list_kind = None            # None | 'ul' | 'ol' | 'task' (lista Markdown en curso)
+    list_num_id = None
+    last_list_p = None
 
     i = 0
     n = len(lines)
@@ -678,6 +782,31 @@ def build_docx(src_md, src_base_docx, out, pages=None):
         if state == 'cover':
             if is_blank(line):
                 doc.add_paragraph('', style='TFG Portada')
+            elif cover_title and stripped.strip('*').strip() == cover_title.strip('*').strip():
+                # Titulo: mas grande y en dos lineas equilibradas (como en ptfg_ieee.pdf)
+                p = doc.add_paragraph(style='TFG Portada')
+                p.paragraph_format.space_before = Pt(36)
+                p.paragraph_format.space_after = Pt(24)
+                for k, part in enumerate(balanced_two_lines(cover_title.strip('*').strip())):
+                    r = p.add_run(part)
+                    r.bold = True
+                    r.font.size = Pt(20)
+                    if k == 0 and len(balanced_two_lines(cover_title.strip('*').strip())) > 1:
+                        r.add_break()
+            elif PHONE_RE.match(stripped) and i + 1 < n and EMAIL_RE.match(lines[i + 1].strip()):
+                # Contacto de cada autor, vinculado por superindice (como la plantilla):
+                # "1Tel: ..., correo electronico: ..."
+                contact_idx += 1
+                p = doc.add_paragraph(style='TFG Portada')
+                p.paragraph_format.space_after = Pt(6)
+                add_superscript(p, str(contact_idx), 10).bold = False
+                r = p.add_run(f'Tel: {stripped},')
+                r.font.size = Pt(10)
+                r.add_break()
+                r2 = p.add_run(f'correo electrónico: {lines[i + 1].strip()}')
+                r2.font.size = Pt(10)
+                i += 2
+                continue
             else:
                 p = doc.add_paragraph(style='TFG Portada')
                 add_runs(p, stripped)
@@ -685,6 +814,10 @@ def build_docx(src_md, src_base_docx, out, pages=None):
                 # (como en la plantilla oficial), nunca en cursiva.
                 for r in p.runs:
                     r.italic = None
+                # Superindice junto al nombre de cada autor, enlazado con su contacto
+                if stripped.startswith('Por:') or re.match(r'^y\s+\*', stripped):
+                    author_idx += 1
+                    add_superscript(p, str(author_idx))
             i += 1
             continue
 
@@ -724,13 +857,58 @@ def build_docx(src_md, src_base_docx, out, pages=None):
                 i += 1
                 continue
 
+        # Listas Markdown ("- ..." y "1. ...") -> listas reales de Word
+        ul_m = re.match(r'^- (.*)$', stripped)
+        ol_m = re.match(r'^(\d+)\.\s+(.*)$', stripped)
+        if not (ul_m or ol_m) and not is_blank(line) and list_kind:
+            if last_list_p is not None:
+                last_list_p.paragraph_format.space_after = Pt(8)
+            list_kind, list_num_id, last_list_p = None, None, None
+        if (ul_m or ol_m) and not in_references:
+            if ul_m:
+                item = ul_m.group(1).strip()
+                task_m = re.match(r'^\*\*(\d+(?:\.\d+)+\.?)\*\*\s*(.*)$', item)
+                kind = 'task' if task_m else 'ul'
+            else:
+                item = ol_m.group(2).strip()
+                task_m = None
+                kind = 'ol'
+            if kind != list_kind:
+                if last_list_p is not None:
+                    last_list_p.paragraph_format.space_after = Pt(8)
+                list_kind = kind
+                if kind == 'ol':
+                    list_num_id = new_ordered_num(doc, int(ol_m.group(1)))
+                else:
+                    list_num_id = NUM_TASKS if kind == 'task' else NUM_BULLET
+            p = doc.add_paragraph(style='TFG Lista')
+            hang = {'ul': LIST_BULLET_HANG, 'ol': LIST_DECIMAL_HANG, 'task': LIST_TASK_HANG}[kind]
+            apply_list(p, list_num_id, hang)
+            if kind == 'task':
+                # el numero de tarea (1.1., 1.2., ...) es contenido: va en negrita,
+                # seguido de una tabulacion hasta la sangria francesa
+                r = p.add_run(task_m.group(1))
+                r.bold = True
+                p.add_run().add_tab()
+                add_runs(p, task_m.group(2))
+            else:
+                add_runs(p, item)
+            last_list_p = p
+            i += 1
+            continue
+
         # Tablas Markdown
         if stripped.startswith('|'):
             rows, i = parse_table_block(lines, i)
             if rows:
-                font_size = 10 if len(rows[0]) >= 7 else 11
-                build_table(doc, rows, font_size=font_size)
-                doc.add_paragraph('', style='Normal')
+                font_size = 10 if len(rows[0]) >= 4 else 11
+                build_table(doc, rows, font_size=font_size, landscape=landscape_open)
+                if landscape_open:
+                    # vuelve a vertical tras la tabla apaisada
+                    start_section(doc, landscape=False)
+                    landscape_open = False
+                else:
+                    doc.add_paragraph('', style='Normal')
             continue
 
         # Titulos (headings)
@@ -742,6 +920,7 @@ def build_docx(src_md, src_base_docx, out, pages=None):
             if text.lower() == 'referencias bibliográficas':
                 # El texto del titulo sale tal cual del .md ("Referencias bibliográficas")
                 h = doc.add_heading(text, level=1)
+                h.paragraph_format.keep_with_next = True   # no queda sola al pie de pagina
                 headings.append((h, 1, False, text))
                 in_references = True
             elif num_m:
@@ -787,7 +966,11 @@ def build_docx(src_md, src_base_docx, out, pages=None):
                 label.bold = True
                 add_runs(cap, ' ' + caption_text)
             else:  # Tabla: el epigrafe va ANTES de la tabla (orden normal del md)
+                if next_is_wide_table(lines, i):
+                    start_section(doc, landscape=True)
+                    landscape_open = True
                 cap = doc.add_paragraph(style='Caption')
+                cap.paragraph_format.keep_with_next = True
                 label = cap.add_run(marker)
                 label.bold = True
                 add_runs(cap, ' ' + caption_text)

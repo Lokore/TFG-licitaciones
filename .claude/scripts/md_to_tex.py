@@ -39,35 +39,88 @@ body = text[idx:]
 #    tipografia con comandos LaTeX nativos).
 # ---------------------------------------------------------------------------
 
-EQUATION_LINE = "V(a) = Σⱼ₌₁ᵐ wⱼ · vⱼ(xⱼ(a)),   wⱼ ≥ 0,   Σⱼ₌₁ᵐ wⱼ = 1."
-assert EQUATION_LINE in body, "No se encontro la linea de la ecuacion MAVT"
-body = body.replace(
-    EQUATION_LINE,
-    "@@EQUATION_MAVT@@",
-)
+# --- Ecuacion MAVT: se detecta la linea con la sumatoria (Σ) en el cuerpo ---
+# Si el .md trae la numeracion "(n)" literal al final, se quita (LaTeX numera
+# con \begin{equation}) y las remisiones "ecuacion (n)" pasan a \eqref.
+SUB_TEX = dict(zip("₀₁₂₃₄₅₆₇₈₉₊₋₌ⱼᵢₙₘₐₑₒₓ", "0123456789+-=jinmaeox"))
+SUP_TEX = dict(zip("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ᵐⁿⁱ", "0123456789+-=mni"))
 
-EXPLANATION_PARA = (
-    "En esta expresión, V(a) es el valor global de la alternativa a; m, el número "
-    "de criterios; xⱼ(a), su desempeño en el criterio j; vⱼ, la función de valor "
-    "correspondiente; y wⱼ, su ponderación. Con funciones marginales normalizadas "
-    "entre cero y uno, el peso representa la contribución del cambio entre los "
-    "niveles de referencia definidos. La interpretación de las ponderaciones "
-    "depende de su función dentro de la regla de agregación [22]. La suma "
-    "ponderada de desempeños transformados linealmente constituye un caso "
-    "particular de esta representación aditiva."
-)
-assert EXPLANATION_PARA in body, "No se encontro el parrafo explicativo de la ecuacion"
-EXPLANATION_REPLACEMENT = (
-    "En esta expresión, $V(a)$ es el valor global de la alternativa $a$; $m$, el "
-    "número de criterios; $x_j(a)$, su desempeño en el criterio $j$; $v_j$, la "
-    "función de valor correspondiente; y $w_j$, su ponderación. Con funciones "
-    "marginales normalizadas entre cero y uno, el peso representa la "
-    "contribución del cambio entre los niveles de referencia definidos. La "
-    "interpretación de las ponderaciones depende de su función dentro de la "
-    "regla de agregación [22]. La suma ponderada de desempeños transformados "
-    "linealmente constituye un caso particular de esta representación aditiva."
-)
-body = body.replace(EXPLANATION_PARA, EXPLANATION_REPLACEMENT)
+
+def _scripts(t, i, table):
+    j = i
+    out = ""
+    while j < len(t) and t[j] in table:
+        out += table[j and t[j]] if False else table[t[j]]
+        j += 1
+    return out, j
+
+
+def unicode_math_to_tex(t, i=0, stop=False):
+    """Convierte texto matematico unicode (Σ, subindices/superindices unicode,
+    ·, ≥, ≤) a LaTeX. Con stop=True se detiene en ',' '=' '≥' '≤' de nivel 0."""
+    out = ""
+    depth = 0
+    while i < len(t):
+        c = t[i]
+        if stop and depth == 0 and c in ",;=≥≤":
+            break
+        depth += (c == "(") - (c == ")")
+        if c in "Σ∑":
+            sub, i = _scripts(t, i + 1, SUB_TEX)
+            sup, i = _scripts(t, i, SUP_TEX)
+            while i < len(t) and t[i] == " ":
+                i += 1
+            operand, i = unicode_math_to_tex(t, i, stop=True)
+            out += "\\sum" + (f"_{{{sub}}}" if sub else "") + (f"^{{{sup}}}" if sup else "") + " " + operand.strip()
+            continue
+        if i + 1 < len(t) and (t[i + 1] in SUB_TEX or t[i + 1] in SUP_TEX) and c not in SUB_TEX and c not in SUP_TEX:
+            sub, j = _scripts(t, i + 1, SUB_TEX)
+            sup, j = _scripts(t, j, SUP_TEX)
+            out += c + (f"_{{{sub}}}" if sub else "") + (f"^{{{sup}}}" if sup else "")
+            i = j
+            continue
+        if c == "·":
+            out += "\\cdot "
+        elif c == "≥":
+            out += "\\geq "
+        elif c == "≤":
+            out += "\\leq "
+        elif c == "−":
+            out += "-"
+        elif c == " ":
+            out += "" if (out.endswith(" ") or not out) else " "
+        else:
+            out += c
+        i += 1
+    return out, i
+
+
+EQUATION_NUMBER = None
+_eq_line_re = re.compile(r"^(?P<f>[^\n]*Σ[^\n]*?)(?:\s+\((?P<n>\d+)\))?\s*$", re.M)
+_eq_m = _eq_line_re.search(body)
+assert _eq_m, "No se encontro la linea de la ecuacion MAVT (con Σ) en el cuerpo"
+EQUATION_NUMBER = _eq_m.group("n")
+_formula = _eq_m.group("f").strip()
+# espacios multiples (separadores de la formula) -> espacio de LaTeX "\qquad"
+_formula_tex, _ = unicode_math_to_tex(re.sub(r" {2,}", "  \u2003 ", _formula).replace("\u2003", "@@Q@@"))
+EQUATION_TEX = _formula_tex.replace("@@Q@@", "\\qquad ").replace("  ", " ").strip()
+body = body[: _eq_m.start()] + "@@EQUATION_MAVT@@" + body[_eq_m.end():]
+
+# Remisiones a la ecuacion ("ecuacion (1)") -> \eqref (numero automatico, una sola vez)
+if EQUATION_NUMBER:
+    body = re.sub(r"(ecuación)\s+\(" + EQUATION_NUMBER + r"\)", r"\1~\\eqref{eq:mavt}", body)
+
+# Parrafo explicativo (el que sigue a la ecuacion): variables en modo matematico
+_sent_re = re.compile(r"(@@EQUATION_MAVT@@\s*\n\s*\n)([^\n]*?)(\. |\n|$)")
+_sm = _sent_re.search(body)
+if _sm:
+    first_sentence = _sm.group(2)
+    t = first_sentence
+    t = re.sub(r"V\(a\)", "$V(a)$", t)
+    t = re.sub(r"\b([a-zA-Z])([ⱼᵢₙₘ])(\(a\))?", lambda m_: "$" + unicode_math_to_tex(m_.group(1) + m_.group(2))[0] + (m_.group(3) or "") + "$", t)
+    t = re.sub(r"\b(alternativa|criterio) ([a-z])(?=[;,.])", r"\1 $\2$", t)
+    t = re.sub(r"(?<=; )([a-z])(?=, )", r"$\1$", t)
+    body = body[: _sm.start(2)] + t + body[_sm.end(2):]
 
 # V(a) - V(b) (unica aparicion, con signo menos unicode U+2212)
 body = body.replace("V(a) − V(b)", "$V(a) - V(b)$")
@@ -204,11 +257,7 @@ for raw_line in lines:
     if line.strip() == "@@EQUATION_MAVT@@":
         close_lists()
         out_lines.append(
-            "\\begin{equation}\n"
-            "V(a) = \\sum_{j=1}^{m} w_j \\cdot v_j(x_j(a)), \\qquad "
-            "w_j \\geq 0, \\qquad \\sum_{j=1}^{m} w_j = 1.\n"
-            "\\label{eq:mavt}\n"
-            "\\end{equation}"
+            "\\begin{equation}\n" + EQUATION_TEX + "\n\\label{eq:mavt}\n\\end{equation}"
         )
         continue
     if line.strip() == "@@FIGURE_1@@":

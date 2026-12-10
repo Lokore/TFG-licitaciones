@@ -273,6 +273,18 @@ for raw_line in lines:
         continue
 
     # Listas no ordenadas
+    # Listas de tareas ("- **1.1.** texto"): el numero de tarea es parte del
+    # contenido, asi que se usa una lista sin vineta con el numero como etiqueta
+    # (sangria francesa), no un guion/vineta mas el numero.
+    tm = re.match(r"^- \*\*(\d+(?:\.\d+)+\.?)\*\*\s*(.*)$", line)
+    if tm:
+        if not list_stack or list_stack[-1] != "tasklist":
+            close_lists()
+            out_lines.append("\\begin{tasklist}")
+            list_stack.append("tasklist")
+        out_lines.append(f"\\item[\\textbf{{{tm.group(1)}}}] {conv(tm.group(2))}")
+        continue
+
     um = re.match(r"^- (.*)$", line)
     if um:
         if not list_stack or list_stack[-1] != "itemize":
@@ -287,7 +299,8 @@ for raw_line in lines:
     if om:
         if not list_stack or list_stack[-1] != "enumerate":
             close_lists()
-            out_lines.append("\\begin{enumerate}")
+            first_no = int(om.group(1))
+            out_lines.append("\\begin{enumerate}" + (f"[start={first_no}]" if first_no != 1 else ""))
             list_stack.append("enumerate")
         out_lines.append(f"\\item {conv(om.group(2))}")
         continue

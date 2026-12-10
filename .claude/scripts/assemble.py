@@ -64,7 +64,7 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{pdflscape}
+% Paginas apaisadas: \newgeometry{landscape,...} (ver build_tables.py), sin pdflscape
 \usepackage{caption}
 \captionsetup{labelfont=bf,font=normalsize,justification=centering,labelsep=colon}
 \captionsetup[longtable]{justification=centering}
@@ -76,11 +76,13 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \usepackage{titlesec}
 \titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.8em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.8em}{}
-\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.8em}{}
-\titleformat{\paragraph}[block]{\normalfont\normalsize\bfseries}{\theparagraph.}{0.8em}{}
-\titlespacing*{\paragraph}{0pt}{2.5ex plus 1ex minus .2ex}{0.8em}
-\titleformat{\subparagraph}[block]{\normalfont\normalsize\bfseries\itshape}{\thesubparagraph.}{0.8em}{}
-\titlespacing*{\subparagraph}{0pt}{2.5ex plus 1ex minus .2ex}{0.8em}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.6em}{}
+% Niveles 3 a 5: alineados a la izquierda, sin sangria, sin cursiva, numero
+% pegado al texto (separacion corta) y salto de linea tras el titulo.
+\titleformat{\paragraph}[hang]{\normalfont\normalsize\bfseries}{\theparagraph.}{0.6em}{}
+\titlespacing*{\paragraph}{0pt}{2.5ex plus 1ex minus .2ex}{1ex}
+\titleformat{\subparagraph}[hang]{\normalfont\normalsize\bfseries}{\thesubparagraph.}{0.6em}{}
+\titlespacing*{\subparagraph}{0pt}{2.5ex plus 1ex minus .2ex}{1ex}
 
 % --- Sangria de primera linea tras un encabezado (como en ptfg_ieee.pdf) ---
 \usepackage{indentfirst}
@@ -96,6 +98,20 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
     \setlength{\itemsep}{8pt}%
     \setlength{\parsep}{0pt}%
     \setlength{\listparindent}{0pt}%
+  }%
+}{\end{list}}
+
+% --- Lista de tareas sin vineta: el numero de tarea (1.1., 1.2., ...) es la etiqueta,
+%     con sangria francesa (el numero ya es parte del contenido) ---
+\newenvironment{tasklist}{%
+  \begin{list}{}{%
+    \setlength{\leftmargin}{1.7cm}%
+    \setlength{\labelwidth}{1.3cm}%
+    \setlength{\labelsep}{0.4cm}%
+    \setlength{\itemsep}{2pt}%
+    \setlength{\parsep}{0pt}%
+    \setlength{\topsep}{4pt}%
+    \renewcommand{\makelabel}[1]{##1\hfil}%
   }%
 }{\end{list}}
 
@@ -135,12 +151,13 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \textbf{Carrera Análisis de Sistemas}\\
 \textbf{Cátedra Trabajo Final de Grado I}
 
-\vspace{3.5cm}
-{\LARGE \textbf{Implementación de métodos multicriterio para la evaluación de licitaciones}}
+\vspace{3.2cm}
+{\fontsize{20}{25}\selectfont \textbf{Implementación de métodos multicriterio\\
+para la evaluación de licitaciones}}
 
 \vspace{1.2cm}
-Por: \textbf{Alex Rafael Benítez Patiño}\\
-y \textbf{Roger Iván Domínguez Agüero}
+Por: \textbf{Alex Rafael Benítez Patiño}\textsuperscript{1}\\
+y \textbf{Roger Iván Domínguez Agüero}\textsuperscript{2}
 
 \vspace{0.8cm}
 Profesor Orientador: \textbf{Ing. Mag. Jorge Luis Arrúa Ginés}
@@ -150,12 +167,12 @@ Profesor de la Cátedra: \textbf{Ing. MSc. Gabriela Matilde Bobadilla de Almada}
 
 \vspace{1.5cm}
 {\small
-0973152159\\
-alexrafaelbenitez@gmail.com
+\textsuperscript{1}Tel: 0973152159,\\
+correo electrónico: alexrafaelbenitez@gmail.com
 
 \vspace{4pt}
-0973720964\\
-indzrs2015@gmail.com
+\textsuperscript{2}Tel: 0973720964,\\
+correo electrónico: indzrs2015@gmail.com
 }
 
 \vfill

@@ -33,6 +33,23 @@ def conv(s):
     return convert_emphasis(escape_specials(s))
 
 
+# Paginas apaisadas reales (cambio de geometria con pagina fisica A4 horizontal):
+# el pie de pagina con el numero queda abajo, centrado, como en el resto del
+# documento (pdflscape rotaba el pie y lo dejaba en el margen izquierdo).
+LANDSCAPE_BEGIN = (
+    "\\clearpage\n"
+    "\\setlength{\\paperwidth}{29.7cm}\\setlength{\\paperheight}{21cm}%\n"
+    "\\setlength{\\pdfpagewidth}{\\paperwidth}\\setlength{\\pdfpageheight}{\\paperheight}%\n"
+    "\\newgeometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}"
+)
+LANDSCAPE_END = (
+    "\\clearpage\n"
+    "\\restoregeometry\n"
+    "\\setlength{\\paperwidth}{21cm}\\setlength{\\paperheight}{29.7cm}%\n"
+    "\\setlength{\\pdfpagewidth}{\\paperwidth}\\setlength{\\pdfpageheight}{\\paperheight}%"
+)
+
+
 def parse_pipe_table(raw):
     lines = [l for l in raw.split("\n") if l.strip() != ""]
     rows = []
@@ -56,11 +73,12 @@ data1 = rows1[1:]
 ncols = len(header1)
 assert ncols == 9, ncols
 
-colspec = ">{\\raggedright\\arraybackslash}p{7.5cm}" + "".join([" >{\\centering\\arraybackslash}p{1.3cm}"] * 8)
+colspec = ">{\\raggedright\\arraybackslash}p{9.2cm}" + "".join([" >{\\centering\\arraybackslash}p{1.35cm}"] * 8)
 
 out = []
-out.append("\\begin{landscape}")
+out.append(LANDSCAPE_BEGIN)
 out.append("\\begin{center}")
+out.append("\\small")
 out.append(f"\\begin{{longtable}}{{{colspec}}}")
 out.append("\\caption{Cronograma de tareas.}\\label{tab:cronograma}\\\\")
 out.append("\\toprule")
@@ -98,7 +116,7 @@ for row in data1:
 
 out.append("\\end{longtable}")
 out.append("\\end{center}")
-out.append("\\end{landscape}")
+out.append(LANDSCAPE_END)
 
 table1_tex = "\n".join(out)
 with open(f"{BASE}/table1.tex", "w", encoding="utf-8") as f:
@@ -115,14 +133,16 @@ data2 = rows2[1:]
 assert len(header2) == 4, header2
 
 colspec2 = (
-    ">{\\raggedright\\arraybackslash}p{2.1cm} "
-    ">{\\raggedright\\arraybackslash}p{2.7cm} "
-    ">{\\raggedright\\arraybackslash}p{2.1cm} "
-    ">{\\raggedright\\arraybackslash}p{4.3cm}"
+    ">{\\raggedright\\arraybackslash}p{5.4cm} "
+    ">{\\raggedright\\arraybackslash}p{4.6cm} "
+    ">{\\raggedright\\arraybackslash}p{4.4cm} "
+    ">{\\raggedright\\arraybackslash}p{8.0cm}"
 )
 
 out2 = []
+out2.append(LANDSCAPE_BEGIN)
 out2.append("\\begin{center}")
+out2.append("\\small")
 out2.append("\\setlength{\\tabcolsep}{4pt}")
 out2.append(f"\\begin{{longtable}}{{{colspec2}}}")
 out2.append("\\caption{Operacionalización de variables.}\\label{tab:operacionalizacion}\\\\")
@@ -148,10 +168,11 @@ out2.append("\\endlastfoot")
 for row in data2:
     cells = [conv(c) for c in row]
     out2.append(" & ".join(cells) + " \\\\")
-    out2.append("\\addlinespace")
+    out2.append("\\midrule[\\lightrulewidth]")
 
 out2.append("\\end{longtable}")
 out2.append("\\end{center}")
+out2.append(LANDSCAPE_END)
 
 table2_tex = "\n".join(out2)
 with open(f"{BASE}/table2.tex", "w", encoding="utf-8") as f:

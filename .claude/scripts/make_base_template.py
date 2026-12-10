@@ -78,8 +78,10 @@ for lvl, size in heading_sizes.items():
     st.paragraph_format.space_after = Pt(6)
     st.paragraph_format.keep_with_next = True
     st.paragraph_format.line_spacing = 1.0
-    if lvl >= 4:
-        st.font.italic = True
+    # Niveles 3 a 5: sin cursiva, alineados a la izquierda y sin sangria
+    # (como en ptfg_ieee.pdf); el numero va pegado al texto (ver la sangria
+    # francesa de la numeracion multinivel en md_to_docx_v2.py).
+    st.font.italic = False
 
 # ---- Title (portada / titulo repetido antes de la seccion 1) ----
 title_style = doc.styles['Title']
@@ -146,6 +148,16 @@ if 'TFG Subtitulo sin numerar' not in doc.styles:
     sub.paragraph_format.space_after = Pt(6)
     sub.paragraph_format.keep_with_next = True
     sub.paragraph_format.line_spacing = 1.0
+
+# ---- Estilo para elementos de lista (vinetas / numeracion / tareas) ----
+if 'TFG Lista' not in doc.styles:
+    lst = doc.styles.add_style('TFG Lista', WD_STYLE_TYPE.PARAGRAPH)
+    lst.base_style = normal
+    set_font(lst, size=12)
+    lst.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    lst.paragraph_format.first_line_indent = Cm(0)
+    lst.paragraph_format.space_after = Pt(3)
+    lst.paragraph_format.line_spacing = 1.0
 
 # ---- Estilo para referencias bibliograficas (sangria francesa) ----
 if 'TFG Referencia' not in doc.styles:

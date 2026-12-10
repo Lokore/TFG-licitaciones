@@ -26,6 +26,8 @@ from docx import Document
 from docx.shared import Pt, Cm, Emu
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
+from docx.enum.section import WD_SECTION, WD_ORIENT
+from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from pathlib import Path
@@ -229,6 +231,89 @@ def set_update_fields_on_open(doc):
 # Numeracion multinivel de titulos (Heading 1-5)
 # --------------------------------------------------------------------------
 
+# Sangria francesa de cada nivel de titulo: el numero queda pegado al margen
+# izquierdo (sin sangria) y el texto arranca tras una tabulacion corta, ajustada
+# al ancho del numero ("1." ... "1.1.1.1.1.").
+HEADING_HANG_TWIPS = [567, 680, 850, 1020, 1190]
+
+NUM_BULLET = 101      # numId de la lista con vinetas
+NUM_TASKS = 103       # numId de la lista de tareas sin vineta (el numero va en el texto)
+ABS_BULLET, ABS_DECIMAL, ABS_TASKS = 101, 102, 103
+_ordered_num_counter = [200]   # numIds de las listas numeradas (una por lista, para reiniciar)
+
+LIST_LEFT = 1021      # 1.8 cm
+LIST_BULLET_HANG = 340
+LIST_DECIMAL_HANG = 454
+LIST_TASK_HANG = 624
+
+
+def _insert_abstract_num(numbering_el, abstract_el):
+    """Los w:abstractNum deben ir antes que cualquier w:num en numbering.xml."""
+    first_num = numbering_el.find(qn('w:num'))
+    if first_num is not None:
+        first_num.addprevious(abstract_el)
+    else:
+        numbering_el.append(abstract_el)
+
+
+_W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+
+def _add_num(numbering_el, num_id, abstract_id, start_override=None):
+    xml = f'<w:num {_W_NS} w:numId="{num_id}"><w:abstractNumId w:val="{abstract_id}"/>'
+    if start_override is not None:
+        xml += (f'<w:lvlOverride w:ilvl="0"><w:startOverride w:val="{start_override}"/>'
+                f'</w:lvlOverride>')
+    xml += '</w:num>'
+    numbering_el.append(parse_xml(xml))
+
+
+def build_list_numbering(doc):
+    """Definiciones de lista reales de Word: vinetas, numeracion decimal y
+    lista de tareas sin vineta (sangria francesa, el numero esta en el texto)."""
+    numbering_el = doc.part.numbering_part.element
+    fonts = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'
+    defs = {
+        ABS_BULLET: ('bullet', '\u2022', LIST_BULLET_HANG, 'tab'),
+        ABS_DECIMAL: ('decimal', '%1.', LIST_DECIMAL_HANG, 'tab'),
+        ABS_TASKS: ('none', '', LIST_TASK_HANG, 'nothing'),
+    }
+    for abs_id, (fmt, text, hang, suff) in defs.items():
+        xml = (
+            f'<w:abstractNum {_W_NS} w:abstractNumId="{abs_id}">'
+            f'<w:multiLevelType w:val="singleLevel"/>'
+            f'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="{fmt}"/>'
+            f'<w:suff w:val="{suff}"/><w:lvlText w:val="{text}"/><w:lvlJc w:val="left"/>'
+            f'<w:pPr><w:ind w:left="{LIST_LEFT}" w:hanging="{hang}"/></w:pPr>'
+            f'<w:rPr>{fonts}</w:rPr></w:lvl></w:abstractNum>'
+        )
+        _insert_abstract_num(numbering_el, parse_xml(xml))
+    _add_num(numbering_el, NUM_BULLET, ABS_BULLET)
+    _add_num(numbering_el, NUM_TASKS, ABS_TASKS)
+
+
+def new_ordered_num(doc, start):
+    """Crea un w:num para una lista numerada nueva que arranca en 'start'."""
+    _ordered_num_counter[0] += 1
+    _add_num(doc.part.numbering_part.element, _ordered_num_counter[0], ABS_DECIMAL, start)
+    return _ordered_num_counter[0]
+
+
+def apply_list(paragraph, num_id, hang):
+    pPr = paragraph._p.get_or_add_pPr()
+    numPr = OxmlElement('w:numPr')
+    ilvl_el = OxmlElement('w:ilvl')
+    ilvl_el.set(qn('w:val'), '0')
+    numPr.append(ilvl_el)
+    nid = OxmlElement('w:numId')
+    nid.set(qn('w:val'), str(num_id))
+    numPr.append(nid)
+    pPr.append(numPr)
+    # sangria explicita (tambien en el parrafo, para que prevalezca sobre el estilo)
+    paragraph.paragraph_format.left_indent = Emu(LIST_LEFT * 635)
+    paragraph.paragraph_format.first_line_indent = Emu(-hang * 635)
+
+
 def build_multilevel_numbering(doc):
     numbering_part = doc.part.numbering_part
     numbering_el = numbering_part.element
@@ -257,13 +342,13 @@ def build_multilevel_numbering(doc):
         lvl.append(lvl_jc)
         ppr = OxmlElement('w:pPr')
         ind = OxmlElement('w:ind')
-        ind.set(qn('w:left'), str(432 + ilvl * 288))
-        ind.set(qn('w:hanging'), '432')
+        ind.set(qn('w:left'), str(HEADING_HANG_TWIPS[ilvl]))
+        ind.set(qn('w:hanging'), str(HEADING_HANG_TWIPS[ilvl]))
         ppr.append(ind)
         lvl.append(ppr)
         abstract_num.append(lvl)
 
-    numbering_el.append(abstract_num)
+    _insert_abstract_num(numbering_el, abstract_num)
 
     num = OxmlElement('w:num')
     num.set(qn('w:numId'), str(NUM_ID))
@@ -271,6 +356,7 @@ def build_multilevel_numbering(doc):
     abstract_num_id_el.set(qn('w:val'), str(ABSTRACT_NUM_ID))
     num.append(abstract_num_id_el)
     numbering_el.append(num)
+    build_list_numbering(doc)
 
 
 def apply_heading_numbering(paragraph, ilvl):
@@ -283,6 +369,116 @@ def apply_heading_numbering(paragraph, ilvl):
     numId_el.set(qn('w:val'), str(NUM_ID))
     numPr.append(numId_el)
     pPr.append(numPr)
+
+
+# --------------------------------------------------------------------------
+# Ecuaciones: texto matematico unicode -> objeto nativo de Word (OMML)
+# --------------------------------------------------------------------------
+
+_M_NS = ('xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
+         'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"')
+_SUB_CHARS = dict(zip('₀₁₂₃₄₅₆₇₈₉₊₋₌ⱼᵢₙₘₐₑₒₓ', '0123456789+-=jinmaeox'))
+_SUP_CHARS = dict(zip('⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼ᵐⁿⁱ', '0123456789+-=mni'))
+_NARY_CHARS = {'Σ': '∑', '∑': '∑', 'Π': '∏', '∏': '∏'}
+_STOP_CHARS = ',;=≥≤<>'
+
+
+def _xml_esc(t):
+    return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
+def _m_run(text):
+    if not text:
+        return ''
+    return ('<m:r><w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>'
+            f'<m:t xml:space="preserve">{_xml_esc(text)}</m:t></m:r>')
+
+
+def _fmt_spaces(t):
+    # varios espacios seguidos (separadores de la formula) -> espacio largo
+    return re.sub(r' {2,}', '\u2003', t)
+
+
+def _read_scripts(chars, i, table):
+    j = i
+    out = ''
+    while j < len(chars) and chars[j] in table:
+        out += table[chars[j]]
+        j += 1
+    return out, j
+
+
+def _math_to_omml(chars, i=0, stop_at_op=False):
+    """Convierte la expresion unicode 'chars' en el contenido de un m:oMath.
+    Soporta sumatorias con limites (Σ + subindice + superindice) e indices/
+    exponentes escritos con caracteres unicode. Si stop_at_op, se detiene en
+    un separador de nivel 0 (',', '=', '>=') sin consumirlo (operando de Σ)."""
+    out = []
+    buf = ''
+    depth = 0
+    n = len(chars)
+    while i < n:
+        c = chars[i]
+        if stop_at_op and depth == 0 and c in _STOP_CHARS:
+            break
+        if c == '(':
+            depth += 1
+        elif c == ')':
+            depth -= 1
+        if c in _NARY_CHARS:
+            out.append(_m_run(_fmt_spaces(buf))); buf = ''
+            sub, i = _read_scripts(chars, i + 1, _SUB_CHARS)
+            sup, i = _read_scripts(chars, i, _SUP_CHARS)
+            while i < n and chars[i] == ' ':
+                i += 1
+            operand, i = _math_to_omml(chars, i, stop_at_op=True)
+            out.append(
+                f'<m:nary><m:naryPr><m:chr m:val="{_NARY_CHARS[c]}"/><m:limLoc m:val="undOvr"/>'
+                f'<m:subHide m:val="{0 if sub else 1}"/><m:supHide m:val="{0 if sup else 1}"/></m:naryPr>'
+                f'<m:sub>{_m_run(sub)}</m:sub><m:sup>{_m_run(sup)}</m:sup>'
+                f'<m:e>{operand}</m:e></m:nary>')
+            continue
+        # caracter base seguido de indice / exponente unicode
+        if i + 1 < n and (chars[i + 1] in _SUB_CHARS or chars[i + 1] in _SUP_CHARS) \
+                and c not in _SUB_CHARS and c not in _SUP_CHARS:
+            sub, j = _read_scripts(chars, i + 1, _SUB_CHARS)
+            sup, j = _read_scripts(chars, j, _SUP_CHARS)
+            out.append(_m_run(_fmt_spaces(buf))); buf = ''
+            base = _m_run(c)
+            if sub and sup:
+                out.append(f'<m:sSubSup><m:e>{base}</m:e><m:sub>{_m_run(sub)}</m:sub>'
+                           f'<m:sup>{_m_run(sup)}</m:sup></m:sSubSup>')
+            elif sub:
+                out.append(f'<m:sSub><m:e>{base}</m:e><m:sub>{_m_run(sub)}</m:sub></m:sSub>')
+            else:
+                out.append(f'<m:sSup><m:e>{base}</m:e><m:sup>{_m_run(sup)}</m:sup></m:sSup>')
+            i = j
+            continue
+        buf += c
+        i += 1
+    out.append(_m_run(_fmt_spaces(buf)))
+    return ''.join(out), i
+
+
+def build_equation_paragraph(doc, text, number, content_width):
+    """Parrafo con ecuacion nativa (OMML) centrada y numerada '(n)' a la derecha
+    (tabulador central + tabulador derecho)."""
+    inner, _ = _math_to_omml(text.strip())
+    omath = parse_xml(f'<m:oMath {_M_NS}>{inner}</m:oMath>')
+    p = doc.add_paragraph(style='Normal')
+    pf = p.paragraph_format
+    pf.first_line_indent = Cm(0)
+    pf.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    pf.space_before = Pt(6)
+    pf.space_after = Pt(10)
+    pf.tab_stops.add_tab_stop(Emu(content_width // 2), WD_TAB_ALIGNMENT.CENTER)
+    pf.tab_stops.add_tab_stop(Emu(content_width), WD_TAB_ALIGNMENT.RIGHT)
+    p.add_run().add_tab()
+    p._p.append(omath)
+    r = p.add_run()
+    r.add_tab()
+    r.add_text(f'({number})')
+    return p
 
 
 # --------------------------------------------------------------------------
@@ -606,22 +802,11 @@ def build_docx(src_md, src_base_docx, out, pages=None):
             p = doc.add_paragraph(style='TFG Referencia')
             add_runs(p, fix_reference_punctuation(stripped))
         elif 'Σ' in stripped or '∑' in stripped:
-            # Ecuacion escrita como texto plano (con simbolos unicode de
-            # sumatoria/sub-superindice) en vez de objeto OMML nativo de
-            # Word. No se reescribe el contenido matematico (no es parte
-            # del rol de formato), solo se le da el tratamiento visual que
-            # exige la plantilla para ecuaciones: centrada y numerada entre
-            # parentesis alineada a la derecha.
+            # Ecuacion MAVT: objeto de ecuacion nativo de Word (OMML) a partir
+            # del mismo texto matematico del .md, centrada y numerada (n) a la derecha.
             equation_counter[0] += 1
-            p = doc.add_paragraph(style='Normal')
-            p.paragraph_format.first_line_indent = Cm(0)
-            p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            content_width = _content_width_emu(doc)
-            tab_stops = p.paragraph_format.tab_stops
-            tab_stops.add_tab_stop(Emu(content_width // 2), WD_TAB_ALIGNMENT.CENTER)
-            tab_stops.add_tab_stop(Emu(content_width), WD_TAB_ALIGNMENT.RIGHT)
-            add_runs(p, '\t' + stripped)
-            p.add_run(f'\t({equation_counter[0]})')
+            build_equation_paragraph(doc, stripped, equation_counter[0],
+                                     _content_width_emu(doc))
         else:
             p = doc.add_paragraph(style='Normal')
             add_runs(p, stripped)

@@ -142,7 +142,7 @@ colspec2 = (
 out2 = []
 out2.append(LANDSCAPE_BEGIN)
 out2.append("\\begin{center}")
-out2.append("\\small")
+out2.append("\\footnotesize")
 out2.append("\\setlength{\\tabcolsep}{4pt}")
 out2.append(f"\\begin{{longtable}}{{{colspec2}}}")
 out2.append("\\caption{Operacionalización de variables.}\\label{tab:operacionalizacion}\\\\")

@@ -94,7 +94,7 @@ A partir de esta problemática se plantean las siguientes preguntas de investiga
 1. ¿Cómo se estructuran los procedimientos de evaluación en los casos de estudio seleccionados y qué requisitos obligatorios, criterios, escalas de puntuación y ponderaciones deben representarse a partir de la información pública disponible?
 2. ¿Cuáles son los métodos de decisión multicriterio más apropiados para ser utilizados como herramienta de apoyo a la toma de decisión en licitaciones públicas según los criterios de comparación establecidos?
 3. ¿Cómo debe diseñarse e implementarse los métodos seleccionados en un prototipo web que garantice la correcta aplicación, reproducibilidad y trazabilidad de los resultados?
-4. ¿Qué diferencias significativas en términos de tiempo de ejecución y porcentaje de errores de cálculo presenta la evaluación automatizada mediante prototipo web en comparación con la evaluación manual de las mismas reglas?
+4. ¿Qué diferencias en términos de tiempo de ejecución y porcentaje de errores de cálculo presenta la evaluación automatizada mediante prototipo web en comparación con la evaluación manual de las mismas reglas?
 
 # 2. Delimitación del trabajo
 

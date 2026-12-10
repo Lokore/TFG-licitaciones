@@ -19,7 +19,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 BUILD = Path(os.environ.get("TFG_BUILD_DIR", Path(tempfile.gettempdir()) / "tfg_build"))
 BUILD.mkdir(parents=True, exist_ok=True)
-SRC = REPO / "trabajo" / "anteproyecto_borrador.md"
+SRC = Path(os.environ.get("TFG_MD_SRC", REPO / "trabajo" / "anteproyecto_borrador.md"))
 OUT = BUILD / "body.tex"
 
 with open(SRC, encoding="utf-8") as f:

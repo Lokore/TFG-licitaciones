@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[2]
 BUILD = Path(os.environ.get("TFG_BUILD_DIR", Path(tempfile.gettempdir()) / "tfg_build"))
 BUILD.mkdir(parents=True, exist_ok=True)
 BASE = BUILD
-OUT_TEX = REPO / "trabajo" / "Anteproyecto_TFG_licitaciones.tex"
+OUT_TEX = Path(os.environ.get("TFG_OUT_DIR", REPO / "trabajo")) / "Anteproyecto_TFG_licitaciones.tex"
 
 with open(f"{BASE}/body.tex", encoding="utf-8") as f:
     body = f.read()

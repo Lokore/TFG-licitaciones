@@ -35,9 +35,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import toc_pages
 
 REPO = Path(__file__).resolve().parents[2]
-DEFAULT_MD = REPO / 'trabajo' / 'anteproyecto_borrador.md'
+# TFG_MD_SRC / TFG_OUT_DIR permiten probar con otra copia del .md y otra carpeta
+# de salida sin tocar trabajo/ (por defecto: trabajo/).
+OUT_DIR = Path(os.environ.get('TFG_OUT_DIR', REPO / 'trabajo'))
+DEFAULT_MD = Path(os.environ.get('TFG_MD_SRC', REPO / 'trabajo' / 'anteproyecto_borrador.md'))
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent / 'templates' / 'base_template.docx'
-DEFAULT_OUT = REPO / 'trabajo' / 'Anteproyecto_TFG_licitaciones.docx'
+DEFAULT_OUT = OUT_DIR / 'Anteproyecto_TFG_licitaciones.docx'
 
 # La Figura 1 es el diagrama de flujo de las 10 fases/tareas del trabajo
 # (8.1, coincide con la Tabla 1 y el texto actual): el archivo correcto es

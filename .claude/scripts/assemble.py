@@ -164,6 +164,9 @@ indzrs2015@gmail.com
 2 de noviembre de 2026
 \end{center}
 \end{titlepage}
+% La portada no lleva numero; titlepage reinicia el contador, asi que se fija en 2
+% (la portada es la pagina 1) para coincidir con la numeracion fisica del .docx.
+\setcounter{page}{2}
 
 % =============================================================================
 % INDICE (campo TOC real de LaTeX; se recalcula solo con cada compilacion)

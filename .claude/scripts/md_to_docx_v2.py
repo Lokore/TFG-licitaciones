@@ -1000,6 +1000,11 @@ def build_docx(src_md, src_base_docx, out, pages=None):
         else:
             p = doc.add_paragraph(style='Normal')
             add_runs(p, stripped)
+            # Parrafo-rotulo en negrita ("**Preguntas secundarias**", "**Tareas:**")
+            # que precede a una lista o tabla: "conservar con el siguiente".
+            # Igual para el parrafo introductorio que termina en ":" (precede a una lista).
+            if re.fullmatch(r'\*\*[^*]+\*\*', stripped) or stripped.endswith(':'):
+                p.paragraph_format.keep_with_next = True
         i += 1
 
     if toc_anchor is not None and headings:

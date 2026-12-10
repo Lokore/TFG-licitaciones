@@ -81,7 +81,8 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \setcounter{secnumdepth}{5}
 \setcounter{tocdepth}{5}
 
-\usepackage{titlesec}
+\usepackage[nobottomtitles*]{titlesec}
+\renewcommand{\bottomtitlespace}{.12\textheight}
 \titleformat{\section}{\normalfont\Large\bfseries}{\thesection.}{0.8em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection.}{0.8em}{}
 \titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{0.6em}{}
@@ -94,6 +95,7 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 
 % --- Sangria de primera linea tras un encabezado (como en ptfg_ieee.pdf) ---
 \usepackage{indentfirst}
+\usepackage{needspace}
 \setlength{\parindent}{1.25cm}
 
 % --- Lista de referencias con sangria francesa (como en el .docx) ---

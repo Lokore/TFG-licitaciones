@@ -356,6 +356,10 @@ for raw_line in lines:
 
     # Parrafo normal
     close_lists()
+    if re.fullmatch(r"\*\*[^*]+\*\*", line.strip()) or line.rstrip().endswith(":"):
+        # Rotulo en negrita ("Preguntas secundarias", "Tareas:") que precede a una
+        # lista o tabla: no puede quedar solo al pie de pagina.
+        out_lines.append("\\Needspace*{4\\baselineskip}")
     out_lines.append(conv(line))
 
 close_lists()

@@ -164,7 +164,9 @@ if 'TFG Referencia' not in doc.styles:
     ref = doc.styles.add_style('TFG Referencia', WD_STYLE_TYPE.PARAGRAPH)
     ref.base_style = normal
     set_font(ref, size=12)
-    ref.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    # Alineadas a la izquierda (no justificadas): evita huecos grandes en
+    # "[En linea]. Disponible en:" y en las URL largas.
+    ref.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
     ref.paragraph_format.first_line_indent = Cm(-1.0)
     ref.paragraph_format.left_indent = Cm(1.0)
     ref.paragraph_format.space_after = Pt(8)
@@ -185,7 +187,9 @@ for lvl in range(1, 6):
         f'<w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{_RIGHT_TAB}"/></w:tabs>'
         f'<w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/>'
         f'<w:ind w:left="{base + _NUM_W}" w:right="567" w:hanging="{_NUM_W}"/><w:jc w:val="left"/></w:pPr>'
-        f'<w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>'
+        # entradas de primer nivel en negrita (como en el PDF)
+        + (f'<w:rPr><w:b/><w:bCs/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>' if lvl == 1
+           else f'<w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:style>')
     )
     doc.styles.element.append(parse_xml(xml))
 

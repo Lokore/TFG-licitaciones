@@ -14,7 +14,9 @@ export TFG_BUILD_DIR="${TFG_BUILD_DIR:-${TMPDIR:-/tmp}/tfg_build}"
 mkdir -p "$TFG_BUILD_DIR"
 NAME=Anteproyecto_TFG_licitaciones
 
-# Word
+# Word (md_to_docx_v2.py renderiza el .docx con LibreOffice headless (soffice + pdftotext)
+# para calcular las paginas y dejar el indice TOC ya poblado; usa TFG_BUILD_DIR/toc como
+# carpeta de trabajo, nunca trabajo/. Sin soffice el indice sale sin numeros de pagina.)
 [ -f "$SCRIPTS/templates/base_template.docx" ] || python3 "$SCRIPTS/make_base_template.py"
 python3 "$SCRIPTS/md_to_docx_v2.py"
 

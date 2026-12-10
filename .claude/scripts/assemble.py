@@ -139,8 +139,8 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 {\LARGE \textbf{Implementación de métodos multicriterio para la evaluación de licitaciones}}
 
 \vspace{1.2cm}
-Por: \textbf{\textit{Alex Rafael Benítez Patiño}}\\
-y \textbf{\textit{Roger Iván Domínguez Agüero}}
+Por: \textbf{Alex Rafael Benítez Patiño}\\
+y \textbf{Roger Iván Domínguez Agüero}
 
 \vspace{0.8cm}
 Profesor Orientador: \textbf{Ing. Mag. Jorge Luis Arrúa Ginés}

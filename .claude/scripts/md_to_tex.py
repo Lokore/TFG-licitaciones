@@ -239,8 +239,8 @@ for raw_line in lines:
             mode_references = True
             out_lines.append(
                 "\\clearpage\n"
-                "\\section*{Referencias Bibliográficas}\n"
-                "\\addcontentsline{toc}{section}{Referencias Bibliográficas}\n"
+                "\\section*{Referencias bibliográficas}\n"
+                "\\addcontentsline{toc}{section}{Referencias bibliográficas}\n"
                 "\\begin{reflist}"
             )
             continue

@@ -87,7 +87,7 @@ Referencias bibliográficas
 
 # 1. Definición del problema
 
-La contratación pública constituye un mecanismo mediante el cual las instituciones del Estado adquieren bienes, servicios, consultorías y obras necesarios para el cumplimiento de sus funciones. Debido a que estos procedimientos involucran recursos públicos, la evaluación de las ofertas debe realizarse con criterios previamente establecidos, objetivos, verificables y transparentes. En Paraguay, la Ley N.º 7021/2022 regula el Sistema Nacional de Contrataciones Públicas y establece principios vinculados con la eficiencia, la imparcialidad, la transparencia y el valor por dinero [1]. El Decreto N.º 2264/2024 reglamenta dicha ley y establece disposiciones aplicables a los procedimientos de contratación [2].
+La contratación pública constituye un mecanismo mediante el cual las instituciones del Estado adquieren bienes, servicios, consultorías y obras necesarios para el cumplimiento de sus funciones. Debido a que estos procedimientos involucran recursos públicos, la evaluación de las ofertas debe realizarse con criterios previamente establecidos, objetivos, verificables y transparentes. En Paraguay, la Ley N.º 7021/2022 crea el Sistema Nacional de Suministro Público, regula el Sistema Nacional de Contrataciones Públicas como parte de la Cadena Integrada de Suministro Público y establece principios vinculados con la eficiencia, la imparcialidad, la transparencia y el valor por dinero [1]. El Decreto N.º 2264/2024 reglamenta dicha ley y establece disposiciones aplicables a los procedimientos de contratación [2].
 
 En las contrataciones de bienes y servicios la evaluación puede considerar aspectos como el precio, la garantía, el soporte técnico y el plazo de entrega según lo establecido en el pliego. Es necesario distinguir los requisitos obligatorios que una oferta debe cumplir de los atributos que reciben una puntuación para comparar las ofertas admitidas. Cuando la evaluación combina varios criterios con distintas escalas y ponderaciones, puede abordarse como un problema de decisión multicriterio. Estudios sobre evaluación de licitaciones destacan la necesidad de definir con anticipación los criterios, sus ponderaciones y las reglas de puntuación, y muestran que los enfoques multicriterio pueden representar de forma estructurada las preferencias de la entidad compradora [3].
 
@@ -248,7 +248,7 @@ Para este estudio, PROMETHEE representa una alternativa intermedia entre la valo
 
 La extensión MULTIMOORA combina el sistema de razones, el punto de referencia y una forma multiplicativa completa [30]. La ventaja operativa del método es la sencillez del cálculo y la posibilidad de trabajar directamente con la matriz de desempeños, sin exigir juicios de comparación por pares.
 
-Para las licitaciones, MOORA ofrece un contraste frente a la agregación de valor. Sin embargo, al igual que en TOPSIS, la normalización depende del conjunto de ofertas participantes: la incorporación o el retiro de una oferta modifica los denominadores y puede alterar el orden de las restantes, por lo que la estabilidad frente a cambios en las alternativas debe examinarse. Además, la formulación original agrega las razones normalizadas sin ponderaciones explícitas [19]; por ello, aplicar los pesos establecidos en un pliego requiere especificar una variante ponderada y justificar el significado de esos pesos.
+Para las licitaciones, MOORA ofrece un contraste frente a la agregación de valor. Sin embargo, al igual que en TOPSIS, la normalización depende del conjunto de ofertas participantes: la incorporación o el retiro de una oferta modifica los denominadores y puede alterar el orden de las restantes, por lo que la estabilidad frente a cambios en las alternativas debe examinarse. Además, en su formulación básica el método no incorpora ponderaciones explícitas; la importancia de un objetivo puede tratarse mediante coeficientes de importancia o subobjetivos [19]. Por ello, aplicar los pesos establecidos en un pliego requiere especificar cómo se incorporan al cálculo y justificar el significado de esos pesos.
 
 ### 7.1.2. Conceptos relacionados con la problemática
 
@@ -340,7 +340,7 @@ El marco normativo permite interpretar qué reglas sustentan la evaluación de o
 
 Su importancia para la investigación es histórica y, cuando corresponda, transitoria. Las disposiciones anteriores muestran que considerar varios factores no equivale necesariamente a aplicar una suma de puntuaciones. Por ello, reconstruir una adjudicación requiere identificar la regla jurídica y documental utilizada, antes de interpretar el resultado como expresión de ponderaciones compensatorias.
 
-**Ley N.º 7021/2022, de Suministro y Contrataciones Públicas.** Esta ley crea el Sistema Nacional de Suministro Público e integra en él las contrataciones [1]. Su artículo 4 incorpora principios de eficiencia, competencia, imparcialidad y predictibilidad. El artículo 52 vincula la evaluación con los criterios previstos en los pliegos y el valor por dinero; el artículo 55 relaciona la adjudicación con el informe de evaluación y el cumplimiento de las condiciones exigidas.
+**Ley N.º 7021/2022, de Suministro y Contrataciones Públicas.** Esta ley crea el Sistema Nacional de Suministro Público y regula el Sistema Nacional de Contrataciones Públicas como parte de la Cadena Integrada de Suministro Público [1]. Su artículo 4 incorpora principios de eficiencia, competencia, imparcialidad y predictibilidad. El artículo 52 vincula la evaluación con los criterios previstos en los pliegos y el valor por dinero; el artículo 55 relaciona la adjudicación con el informe de evaluación y el cumplimiento de las condiciones exigidas.
 
 Para este marco teórico, dichos principios proporcionan una referencia para discutir la transparencia de las escalas, la interpretación de los criterios y la justificación de los resultados. Su relación con la reproducibilidad o la invariancia procedimental constituye una vinculación analítica del estudio, no una afirmación de que la ley formule esas propiedades matemáticas. Tampoco se desprende de estas disposiciones que deba adoptarse un método multicriterio particular.
 
@@ -695,9 +695,9 @@ Tabla 2: Operacionalización de variables.
 
 # Referencias bibliográficas
 
-[1] República del Paraguay, “Ley N.º 7021/2022, de Suministro y Contrataciones Públicas,” 9 dic. 2022. Accedido: 24 de agosto de 2026. [En línea]. Disponible en: https://www.contrataciones.gov.py/buscador/marco-legal.html?nro_nombre=7021
+[1] República del Paraguay, “Ley N.º 7021/2022, de Suministro y Contrataciones Públicas,” contrataciones.gov.py, 9 dic. 2022. Accedido: 24 de agosto de 2026. [En línea]. Disponible en: https://www.contrataciones.gov.py/buscador/marco-legal.html?nro_nombre=7021
 
-[2] Presidencia de la República del Paraguay, “Decreto N.º 2264/2024, Reglamentación de la Ley N.º 7021/22 del 9 de diciembre de 2022, ‘De Suministro y Contrataciones Públicas,’” 1 ag. 2024. Accedido: 24 de agosto de 2026. [En línea]. Disponible en: https://www.contrataciones.gov.py/buscador/marco-legal.html?nro_nombre=2264
+[2] Presidencia de la República del Paraguay, “Decreto N.º 2264/2024, Reglamentación de la Ley N.º 7021/22 del 9 de diciembre de 2022, ‘De Suministro y Contrataciones Públicas,’” contrataciones.gov.py, 1 ag. 2024. Accedido: 24 de agosto de 2026. [En línea]. Disponible en: https://www.contrataciones.gov.py/buscador/marco-legal.html?nro_nombre=2264
 
 [3] J.-M. Lehtonen y K. Virtanen, “Choosing the most economically advantageous tender using a multi-criteria decision analysis approach,” J. Public Procure., vol. 22, no. 2, pp. 164-179, mzo. 2022. [En línea]. Disponible en: https://doi.org/10.1108/JOPP-06-2021-0040
 
@@ -757,8 +757,7 @@ Tabla 2: Operacionalización de variables.
 
 [31] K. V. Thai, “Public procurement re-examined,” J. Public Procure., vol. 1, no. 1, pp. 9-50, abr. 2001. [En línea]. Disponible en: https://doi.org/10.1108/JOPP-01-01-2001-B001
 
-[32] República del Paraguay, “Ley N.º 2051/2003, de Contrataciones Públicas,” 2003. Biblioteca y Archivo Central del Congreso Nacional. Accedido: 23 de octubre de 2026. [En línea]. Disponible en: https://www.bacn.gov.py/leyes-paraguayas/159/ley-
-<!-- PENDIENTE (pasada de citas GB9/GB10): la URL de [32] sigue truncada ("ley-"). No se pudo acceder a bacn.gov.py desde el entorno de verificación ni confirmar por búsqueda que el identificador 159 corresponda a la Ley N.º 2051/2003. Los autores deben copiar la URL completa desde el navegador; no se inventó una URL. -->
+[32] Dirección Nacional de Contrataciones Públicas, “Ley N.º 2051/03, de Contrataciones Públicas. Versión armonizada con las modificaciones de la Ley N.º 3439/07, concordada con sus reglamentaciones y los capítulos vigentes de la Ley N.º 1533, de Obras Públicas,” informacionpublica.paraguay.gov.py, 2019. Accedido: 10 de diciembre de 2026. [En línea]. Disponible en: https://informacionpublica.paraguay.gov.py/public/transparencia/5940_1384512-Ley2051concordadamodificadareglamentadapdf-Ley2051concordadamodificadareglamentada.pdf
 
 [33] M. A. Bergman y S. Lundberg, “Tender evaluation and supplier selection methods in public procurement,” J. Purch. Supply Manag., vol. 19, no. 2, pp. 73-83, jun. 2013. [En línea]. Disponible en: https://doi.org/10.1016/j.pursup.2013.02.003
 
@@ -779,5 +778,4 @@ Tabla 2: Operacionalización de variables.
 [41] V. S. Lai, R. P. Trueblood y B. K. Wong, “Software selection: a case study of the application of the analytical hierarchical process to the selection of a multimedia authoring system,” Inf. Manag., vol. 36, no. 4, pp. 221-232, oct. 1999. [En línea]. Disponible en: https://doi.org/10.1016/S0378-7206(99)00021-X
 
 <!-- Pasada de citas GB9/GB10: se eliminó la antigua [42] (R. Dean, 2000), que dejó de citarse en el cuerpo tras GB13; la antigua [43] (PTI) pasa a ser [42]. No hay referencias posteriores. -->
-[42] Fundación Parque Tecnológico Itaipu – Paraguay (FPTI-PY), “PTI,” pp.pti.org.py. Accedido: 3 de noviembre de 2026. [En línea]. Disponible en: https://pp.pti.org.py/process
-<!-- Pendiente: el título "PTI" no describe el contenido de la página; confirmar el título real visible en https://pp.pti.org.py/process (no se pudo acceder desde el entorno de verificación). -->
+[42] Fundación Parque Tecnológico Itaipu – Paraguay (FPTI-PY), “PTI,” pp.pti.org.py. Accedido: 10 de diciembre de 2026. [En línea]. Disponible en: https://pp.pti.org.py/process

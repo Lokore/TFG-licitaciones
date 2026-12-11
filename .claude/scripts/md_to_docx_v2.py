@@ -548,14 +548,6 @@ def set_cell_margins(cell, l=40, r=40, t=15, b=15):
     tcPr.append(mar)
 
 
-LANDSCAPE_W_CM, LANDSCAPE_H_CM = 29.7, 21.0
-LANDSCAPE_MARGINS_CM = dict(left=2.5, right=2.5, top=2.0, bottom=2.2)
-
-
-def landscape_content_width_emu():
-    return Cm(LANDSCAPE_W_CM - LANDSCAPE_MARGINS_CM['left'] - LANDSCAPE_MARGINS_CM['right'])
-
-
 def proportional_widths(rows, ncols, total):
     """Anchos de columna proporcionados al contenido (raiz del largo medio del
     texto de cada columna, con minimo), para tablas de pocas columnas con texto."""
@@ -567,21 +559,26 @@ def proportional_widths(rows, ncols, total):
     return [int(total * l / tot) for l in lens]
 
 
-def build_table(doc, rows, font_size=11, landscape=False):
+def build_table(doc, rows, font_size=11):
     ncols = max(len(r) for r in rows)
     table = doc.add_table(rows=len(rows), cols=ncols)
     table.style = 'Table Grid'
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
 
-    content_width = landscape_content_width_emu() if landscape else _content_width_emu(doc)
+    content_width = _content_width_emu(doc)
     if ncols >= 6:
         # Tablas anchas (p. ej. cronograma de tareas): primera columna ancha
         # para el nombre de la tarea y columnas angostas e iguales para los
         # meses, con margenes de celda reducidos.
-        month_w = Cm(1.7) if landscape else int((content_width * 0.78) // (ncols - 1))
+        # (hoja A4 vertical, ancho de texto 14 cm: ~6,4 cm + 8 x 0,95 cm)
+        month_w = Cm(0.95)
         first_w = content_width - month_w * (ncols - 1)
         col_widths = [int(first_w)] + [int(month_w)] * (ncols - 1)
+    elif ncols == 4:
+        # Operacionalizacion: objetivo / tarea / variable / indicador (14 cm)
+        col_widths = [int(content_width * f) for f in (3.4 / 14, 2.9 / 14, 2.9 / 14)]
+        col_widths.append(int(content_width) - sum(col_widths))
     else:
         col_widths = proportional_widths(rows, ncols, content_width)
     set_fixed_column_widths(table, col_widths)
@@ -593,6 +590,16 @@ def build_table(doc, rows, font_size=11, landscape=False):
     # Ninguna fila se parte entre dos paginas ("no permitir dividir la fila").
     for row_ in table.rows:
         row_._tr.get_or_add_trPr().append(OxmlElement('w:cantSplit'))
+
+    # Cronograma: la fila de fase y su primera tarea se conservan juntas, de
+    # modo que el salto de pagina no deje una fase sola al pie de la hoja.
+    keep_rows = set()
+    if ncols >= 6:
+        for r_idx, row in enumerate(rows):
+            if r_idx > 0 and re.match(r'^\*\*.*\*\*$', row[0].strip()):
+                keep_rows.add(r_idx)
+                if r_idx + 1 < len(rows) - 1:
+                    keep_rows.add(r_idx + 1)
 
     for r_idx, row in enumerate(rows):
         for c_idx in range(ncols):
@@ -616,6 +623,8 @@ def build_table(doc, rows, font_size=11, landscape=False):
             # tablas anchas (cronograma): filas compactas; el resto, algo de aire
             p.paragraph_format.space_after = Pt(0 if ncols >= 6 else 2)
             p.paragraph_format.space_before = Pt(0 if ncols >= 6 else 2)
+            if False and r_idx in keep_rows:
+                p.paragraph_format.keep_with_next = True
             is_header_row = (r_idx == 0)
             # Si toda la celda esta en negrita markdown, se interpreta como
             # fila/columna resumen (encabezados de fase en el cronograma).
@@ -654,43 +663,6 @@ def clear_body(doc):
 
 def is_blank(line):
     return line.strip() == ''
-
-
-def start_section(doc, landscape):
-    """Abre una seccion nueva (en pagina nueva), apaisada o vertical A4, con
-    los margenes correspondientes. La numeracion del pie se hereda de la
-    seccion anterior (sin portada distinta: solo la 1.a seccion la tiene)."""
-    first = doc.sections[0]
-    sec = doc.add_section(WD_SECTION.NEW_PAGE)
-    sec.different_first_page_header_footer = False
-    if landscape:
-        sec.orientation = WD_ORIENT.LANDSCAPE
-        sec.page_width = Cm(LANDSCAPE_W_CM)
-        sec.page_height = Cm(LANDSCAPE_H_CM)
-        sec.left_margin = Cm(LANDSCAPE_MARGINS_CM['left'])
-        sec.right_margin = Cm(LANDSCAPE_MARGINS_CM['right'])
-        sec.top_margin = Cm(LANDSCAPE_MARGINS_CM['top'])
-        sec.bottom_margin = Cm(LANDSCAPE_MARGINS_CM['bottom'])
-    else:
-        sec.orientation = WD_ORIENT.PORTRAIT
-        sec.page_width = first.page_width
-        sec.page_height = first.page_height
-        sec.left_margin = first.left_margin
-        sec.right_margin = first.right_margin
-        sec.top_margin = first.top_margin
-        sec.bottom_margin = first.bottom_margin
-    return sec
-
-
-def next_is_wide_table(lines, i):
-    """True si tras la linea i (epigrafe de tabla) viene una tabla Markdown de
-    4 o mas columnas, que se coloca en una seccion apaisada propia."""
-    j = i + 1
-    while j < len(lines) and lines[j].strip() == '':
-        j += 1
-    if j < len(lines) and lines[j].strip().startswith('|'):
-        return len([c for c in lines[j].strip().strip('|').split('|')]) >= 4
-    return False
 
 
 def find_cover_title(lines):
@@ -756,7 +728,6 @@ def build_docx(src_md, src_base_docx, out, pages=None):
     cover_title = find_cover_title(lines)
     author_idx = 0              # superindice de autores en la portada
     contact_idx = 0             # superindice de los datos de contacto
-    landscape_open = False      # True mientras la tabla en curso esta en seccion apaisada
     list_kind = None            # None | 'ul' | 'ol' | 'task' (lista Markdown en curso)
     list_num_id = None
     last_list_p = None
@@ -901,14 +872,10 @@ def build_docx(src_md, src_base_docx, out, pages=None):
         if stripped.startswith('|'):
             rows, i = parse_table_block(lines, i)
             if rows:
-                font_size = 10 if len(rows[0]) >= 4 else 11
-                build_table(doc, rows, font_size=font_size, landscape=landscape_open)
-                if landscape_open:
-                    # vuelve a vertical tras la tabla apaisada
-                    start_section(doc, landscape=False)
-                    landscape_open = False
-                else:
-                    doc.add_paragraph('', style='Normal')
+                # hoja A4 vertical normal: cronograma 9 pt, operacionalizacion 8,5 pt
+                font_size = 9 if len(rows[0]) >= 6 else (8.5 if len(rows[0]) >= 4 else 11)
+                build_table(doc, rows, font_size=font_size)
+                doc.add_paragraph('', style='Normal')
             continue
 
         # Titulos (headings)
@@ -966,9 +933,6 @@ def build_docx(src_md, src_base_docx, out, pages=None):
                 label.bold = True
                 add_runs(cap, ' ' + caption_text)
             else:  # Tabla: el epigrafe va ANTES de la tabla (orden normal del md)
-                if next_is_wide_table(lines, i):
-                    start_section(doc, landscape=True)
-                    landscape_open = True
                 cap = doc.add_paragraph(style='Caption')
                 cap.paragraph_format.keep_with_next = True
                 label = cap.add_run(marker)

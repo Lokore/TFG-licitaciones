@@ -24,7 +24,7 @@
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{array}
-% Paginas apaisadas: \newgeometry{landscape,...} (ver build_tables.py), sin pdflscape
+% Todas las hojas son A4 vertical con los mismos margenes (sin secciones apaisadas)
 \usepackage{caption}
 \captionsetup{labelfont=bf,font=normalsize,justification=centering,labelsep=colon}
 \captionsetup[longtable]{justification=centering}
@@ -717,13 +717,11 @@ Las conclusiones considerarán el número de casos, su selección intencional, e
 
 Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se representa en la Figura 1, se distribuyen en el cronograma de la Tabla 1.
 
-\clearpage
-\setlength{\paperwidth}{29.7cm}\setlength{\paperheight}{21cm}%
-\setlength{\pdfpagewidth}{\paperwidth}\setlength{\pdfpageheight}{\paperheight}%
-\newgeometry{left=2.5cm,top=2.2cm,width=24.7cm,height=16.6cm}
-\begin{center}
-\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{9.2cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm} >{\centering\arraybackslash}p{1.35cm}}
+\begingroup
+\fontsize{9}{10.5}\selectfont
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{longtable}{>{\raggedright\arraybackslash}p{6.26cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm} >{\centering\arraybackslash}p{0.81cm}}
 \caption{Cronograma de tareas.}\label{tab:cronograma}\\
 \toprule
 \textbf{Fase / tarea (Inicio: 01/01/2027 – Cierre: 31/08/2027)} & \textbf{Ene} & \textbf{Feb} & \textbf{Mar} & \textbf{Abr} & \textbf{May} & \textbf{Jun} & \textbf{Jul} & \textbf{Ago} \\
@@ -739,20 +737,20 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 \endfoot
 \bottomrule
 \endlastfoot
-\textbf{1. Recopilación y preselección de los casos de estudio} & \textbf{X} &  &  &  &  &  &  &  \\
-1.1. Parámetros de búsqueda & X &  &  &  &  &  &  &  \\
+\textbf{1. Recopilación y preselección de los casos de estudio} & \textbf{X} &  &  &  &  &  &  &  \\*
+1.1. Parámetros de búsqueda & X &  &  &  &  &  &  &  \\*
 1.2. Descarga y organización (DNCP y PTI) & X &  &  &  &  &  &  &  \\
 1.3. Ficha documental & X &  &  &  &  &  &  &  \\
 1.4. Revisión de requisitos y unidad de adjudicación & X &  &  &  &  &  &  &  \\
 1.5. Registro de casos preseleccionados y descartados & X &  &  &  &  &  &  &  \\
-\textbf{2. Extracción y verificación de los datos y las reglas} & \textbf{X} & \textbf{X} &  &  &  &  &  &  \\
-2.1. Matriz de extracción & X &  &  &  &  &  &  &  \\
+\textbf{2. Extracción y verificación de los datos y las reglas} & \textbf{X} & \textbf{X} &  &  &  &  &  &  \\*
+2.1. Matriz de extracción & X &  &  &  &  &  &  &  \\*
 2.2. Extracción de datos y reglas & X & X &  &  &  &  &  &  \\
 2.3. Verificación cruzada &  & X &  &  &  &  &  &  \\
 2.4. Depuración de los datos &  & X &  &  &  &  &  &  \\
 2.5. Inclusión definitiva de los casos &  & X &  &  &  &  &  &  \\
-\textbf{3. Comparación y selección de los métodos multicriterio} &  & \textbf{X} & \textbf{X} & \textbf{X} &  &  &  &  \\
-3.1. Métodos candidatos y variantes &  & X &  &  &  &  &  &  \\
+\textbf{3. Comparación y selección de los métodos multicriterio} &  & \textbf{X} & \textbf{X} & \textbf{X} &  &  &  &  \\*
+3.1. Métodos candidatos y variantes &  & X &  &  &  &  &  &  \\*
 3.2. Matriz de comparación &  & X &  &  &  &  &  &  \\
 3.3. Compatibilidad con reglas y datos &  &  & X &  &  &  &  &  \\
 3.4. Aplicaciones numéricas &  &  & X &  &  &  &  &  \\
@@ -760,15 +758,15 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 3.6. Análisis de sensibilidad &  &  & X &  &  &  &  &  \\
 3.7. Finalización de la matriz &  &  &  & X &  &  &  &  \\
 3.8. Selección y justificación de los métodos &  &  &  & X &  &  &  &  \\
-\textbf{4. Especificación y diseño del prototipo web} &  &  &  & \textbf{X} & \textbf{X} &  &  &  \\
-4.1. Especificación del procedimiento &  &  &  & X &  &  &  &  \\
+\textbf{4. Especificación y diseño del prototipo web} &  &  &  & \textbf{X} & \textbf{X} &  &  &  \\*
+4.1. Especificación del procedimiento &  &  &  & X &  &  &  &  \\*
 4.2. Requerimientos &  &  &  & X &  &  &  &  \\
 4.3. Arquitectura &  &  &  & X &  &  &  &  \\
 4.4. Base de datos y registro de ejecuciones &  &  &  & X &  &  &  &  \\
 4.5. Interfaz &  &  &  & X &  &  &  &  \\
 4.6. Herramientas &  &  &  &  & X &  &  &  \\
-\textbf{5. Desarrollo y verificación del prototipo web} &  &  &  &  & \textbf{X} & \textbf{X} &  &  \\
-5.1. Cálculos de referencia de los casos &  &  &  &  & X &  &  &  \\
+\textbf{5. Desarrollo y verificación del prototipo web} &  &  &  &  & \textbf{X} & \textbf{X} &  &  \\*
+5.1. Cálculos de referencia de los casos &  &  &  &  & X &  &  &  \\*
 5.2. Escenarios controlados y sus referencias &  &  &  &  & X &  &  &  \\
 5.3. Entorno y control de versiones &  &  &  &  & X &  &  &  \\
 5.4. Registro de datos (con pruebas unitarias) &  &  &  &  & X &  &  &  \\
@@ -776,28 +774,24 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 5.6. Consulta y trazabilidad (con pruebas unitarias) &  &  &  &  &  & X &  &  \\
 5.7. Pruebas de integración y funcionales &  &  &  &  &  & X &  &  \\
 5.8. Revisión de la interacción &  &  &  &  &  & X &  &  \\
-\textbf{6. Preparación de la evaluación comparativa} &  &  &  &  & \textbf{X} & \textbf{X} & \textbf{X} &  \\
-6.1. Convocatoria de evaluadores expertos &  &  &  &  & X & X &  &  \\
+\textbf{6. Preparación de la evaluación comparativa} &  &  &  &  & \textbf{X} & \textbf{X} & \textbf{X} &  \\*
+6.1. Convocatoria de evaluadores expertos &  &  &  &  & X & X &  &  \\*
 6.2. Planificación de las pruebas &  &  &  &  &  & X &  &  \\
 6.3. Instrumentos y cuestionario &  &  &  &  &  & X &  &  \\
 6.4. Práctica previa &  &  &  &  &  &  & X &  \\
 6.5. Fijación de versión, casos, referencias e instrumentos &  &  &  &  &  &  & X &  \\
-\textbf{7. Ejecución de las pruebas} &  &  &  &  &  &  & \textbf{X} & \textbf{X} \\
-7.1. Evaluación en ambas modalidades &  &  &  &  &  &  & X &  \\
+\textbf{7. Ejecución de las pruebas} &  &  &  &  &  &  & \textbf{X} & \textbf{X} \\*
+7.1. Evaluación en ambas modalidades &  &  &  &  &  &  & X &  \\*
 7.2. Recuento de errores &  &  &  &  &  &  & X &  \\
 7.3. Correcta aplicación por método &  &  &  &  &  &  & X &  \\
 7.4. Reproducibilidad por método &  &  &  &  &  &  & X &  \\
 7.5. Sesión con los expertos &  &  &  &  &  &  &  & X \\
-\textbf{8. Análisis y documentación de los resultados} &  &  &  &  &  &  &  & \textbf{X} \\
-8.1. Medidas descriptivas e indicadores &  &  &  &  &  &  &  & X \\
+\textbf{8. Análisis y documentación de los resultados} &  &  &  &  &  &  &  & \textbf{X} \\*
+8.1. Medidas descriptivas e indicadores &  &  &  &  &  &  &  & X \\*
 8.2. Contraste de la hipótesis &  &  &  &  &  &  &  & X \\
 8.3. Limitaciones, resultados y conclusiones &  &  &  &  &  &  &  & X \\
 \end{longtable}
-\end{center}
-\clearpage
-\restoregeometry
-\setlength{\paperwidth}{21cm}\setlength{\paperheight}{29.7cm}%
-\setlength{\pdfpagewidth}{\paperwidth}\setlength{\pdfpageheight}{\paperheight}%
+\endgroup
 \subsection{Operacionalización de variables}
 
 \begin{enumerate}
@@ -816,14 +810,11 @@ Las tareas descritas en los apartados 8.1.2 a 8.1.9, cuya secuencia por fases se
 
 La Tabla 2 relaciona cada objetivo específico con sus tareas, variables e indicadores.
 
-\clearpage
-\setlength{\paperwidth}{29.7cm}\setlength{\paperheight}{21cm}%
-\setlength{\pdfpagewidth}{\paperwidth}\setlength{\pdfpageheight}{\paperheight}%
-\newgeometry{left=2.5cm,top=2.2cm,width=24.7cm,height=16.6cm}
-\begin{center}
-\footnotesize
+\begingroup
+\fontsize{8.5}{10}\selectfont
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{9.6cm}}
+\sloppy\emergencystretch=2em
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.12cm} >{\raggedright\arraybackslash}p{2.62cm} >{\raggedright\arraybackslash}p{2.62cm} >{\raggedright\arraybackslash}p{4.52cm}}
 \caption{Operacionalización de variables.}\label{tab:operacionalizacion}\\
 \toprule
 \textbf{Objetivo específico} & \textbf{Tarea} & \textbf{Variable} & \textbf{Indicador / estimador / definición operacional} \\
@@ -851,11 +842,7 @@ La Tabla 2 relaciona cada objetivo específico con sus tareas, variables e indic
 \midrule[\lightrulewidth]
 6. Evaluar el prototipo web mediante escenarios controlados, comprobando la correcta aplicación de los métodos, la reproducibilidad de los cálculos, la trazabilidad de los resultados y validación de expertos. & Preparación de la evaluación comparativa; ejecución de las pruebas; análisis y documentación de los resultados (Fases 6 a 8, tareas 6.1 a 8.3). & Correcta aplicación de los métodos. Reproducibilidad de los resultados. Nivel de trazabilidad. Duración de la evaluación. Frecuencia de errores. Validación de expertos. & Correcta aplicación: porcentaje de pruebas concordantes, por método. Reproducibilidad: porcentaje de pares equivalentes, por método. Trazabilidad: porcentaje de resultados con trazabilidad completa. Duración: minutos por caso y modalidad. Frecuencia de errores: cantidad y proporción por tipo. Validación de expertos: mediana por dimensión y porcentaje de ítems con valoración $\geq 4$. \\
 \end{longtable}
-\end{center}
-\clearpage
-\restoregeometry
-\setlength{\paperwidth}{21cm}\setlength{\paperheight}{29.7cm}%
-\setlength{\pdfpagewidth}{\paperwidth}\setlength{\pdfpageheight}{\paperheight}%
+\endgroup
 \clearpage
 \section*{Referencias bibliográficas}
 \addcontentsline{toc}{section}{Referencias bibliográficas}

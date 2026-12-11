@@ -72,7 +72,7 @@ PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{array}
-% Paginas apaisadas: \newgeometry{landscape,...} (ver build_tables.py), sin pdflscape
+% Todas las hojas son A4 vertical con los mismos margenes (sin secciones apaisadas)
 \usepackage{caption}
 \captionsetup{labelfont=bf,font=normalsize,justification=centering,labelsep=colon}
 \captionsetup[longtable]{justification=centering}

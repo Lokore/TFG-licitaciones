@@ -33,23 +33,6 @@ def conv(s):
     return convert_emphasis(escape_specials(s))
 
 
-# Paginas apaisadas reales (cambio de geometria con pagina fisica A4 horizontal):
-# el pie de pagina con el numero queda abajo, centrado, como en el resto del
-# documento (pdflscape rotaba el pie y lo dejaba en el margen izquierdo).
-LANDSCAPE_BEGIN = (
-    "\\clearpage\n"
-    "\\setlength{\\paperwidth}{29.7cm}\\setlength{\\paperheight}{21cm}%\n"
-    "\\setlength{\\pdfpagewidth}{\\paperwidth}\\setlength{\\pdfpageheight}{\\paperheight}%\n"
-    "\\newgeometry{left=2.5cm,top=2.2cm,width=24.7cm,height=16.6cm}"
-)
-LANDSCAPE_END = (
-    "\\clearpage\n"
-    "\\restoregeometry\n"
-    "\\setlength{\\paperwidth}{21cm}\\setlength{\\paperheight}{29.7cm}%\n"
-    "\\setlength{\\pdfpagewidth}{\\paperwidth}\\setlength{\\pdfpageheight}{\\paperheight}%"
-)
-
-
 def parse_pipe_table(raw):
     lines = [l for l in raw.split("\n") if l.strip() != ""]
     rows = []
@@ -62,7 +45,7 @@ def parse_pipe_table(raw):
 
 
 # ---------------------------------------------------------------------------
-# Tabla 1: Cronograma de tareas (landscape longtable)
+# Tabla 1: Cronograma de tareas (longtable vertical, ancho de texto)
 # ---------------------------------------------------------------------------
 with open(f"{BASE}/table1_raw.txt", encoding="utf-8") as f:
     raw1 = f.read()
@@ -73,12 +56,15 @@ data1 = rows1[1:]
 ncols = len(header1)
 assert ncols == 9, ncols
 
-colspec = ">{\\raggedright\\arraybackslash}p{9.2cm}" + "".join([" >{\\centering\\arraybackslash}p{1.35cm}"] * 8)
+# Ancho de texto 14 cm: columna de tarea + 8 meses; con \tabcolsep=2pt cada
+# columna ocupa su ancho + 4pt, de modo que el total no excede el texto.
+colspec = ">{\\raggedright\\arraybackslash}p{6.26cm}" + "".join([" >{\\centering\\arraybackslash}p{0.81cm}"] * 8)
 
 out = []
-out.append(LANDSCAPE_BEGIN)
-out.append("\\begin{center}")
-out.append("\\small")
+out.append("\\begingroup")
+out.append("\\fontsize{9}{10.5}\\selectfont")
+out.append("\\setlength{\\tabcolsep}{2pt}")
+out.append("\\renewcommand{\\arraystretch}{1.0}")
 out.append(f"\\begin{{longtable}}{{{colspec}}}")
 out.append("\\caption{Cronograma de tareas.}\\label{tab:cronograma}\\\\")
 out.append("\\toprule")
@@ -104,6 +90,7 @@ out.append("\\endfoot")
 out.append("\\bottomrule")
 out.append("\\endlastfoot")
 
+prev_phase = False
 for row in data1:
     is_phase = row[0].startswith("**")
     first = conv(row[0])
@@ -111,19 +98,21 @@ for row in data1:
     for c in row[1:]:
         c2 = conv(c)
         cells.append(c2 if c2 else "")
-    line = first + " & " + " & ".join(cells) + " \\\\"
+    # La fila de fase y su primera tarea no se separan en el salto de pagina
+    nobreak = is_phase or prev_phase
+    line = first + " & " + " & ".join(cells) + (" \\\\*" if nobreak else " \\\\")
     out.append(line)
+    prev_phase = is_phase
 
 out.append("\\end{longtable}")
-out.append("\\end{center}")
-out.append(LANDSCAPE_END)
+out.append("\\endgroup")
 
 table1_tex = "\n".join(out)
 with open(f"{BASE}/table1.tex", "w", encoding="utf-8") as f:
     f.write(table1_tex)
 
 # ---------------------------------------------------------------------------
-# Tabla 2: Operacionalizacion de variables (longtable portrait)
+# Tabla 2: Operacionalizacion de variables (longtable vertical)
 # ---------------------------------------------------------------------------
 with open(f"{BASE}/table2_raw.txt", encoding="utf-8") as f:
     raw2 = f.read()
@@ -133,17 +122,17 @@ data2 = rows2[1:]
 assert len(header2) == 4, header2
 
 colspec2 = (
-    ">{\\raggedright\\arraybackslash}p{5.6cm} "
-    ">{\\raggedright\\arraybackslash}p{4.6cm} "
-    ">{\\raggedright\\arraybackslash}p{3.6cm} "
-    ">{\\raggedright\\arraybackslash}p{9.6cm}"
+    ">{\\raggedright\\arraybackslash}p{3.12cm} "
+    ">{\\raggedright\\arraybackslash}p{2.62cm} "
+    ">{\\raggedright\\arraybackslash}p{2.62cm} "
+    ">{\\raggedright\\arraybackslash}p{4.52cm}"
 )
 
 out2 = []
-out2.append(LANDSCAPE_BEGIN)
-out2.append("\\begin{center}")
-out2.append("\\footnotesize")
+out2.append("\\begingroup")
+out2.append("\\fontsize{8.5}{10}\\selectfont")
 out2.append("\\setlength{\\tabcolsep}{4pt}")
+out2.append("\\sloppy\\emergencystretch=2em")
 out2.append(f"\\begin{{longtable}}{{{colspec2}}}")
 out2.append("\\caption{Operacionalización de variables.}\\label{tab:operacionalizacion}\\\\")
 out2.append("\\toprule")
@@ -172,8 +161,7 @@ for k, row in enumerate(data2):
         out2.append("\\midrule[\\lightrulewidth]")
 
 out2.append("\\end{longtable}")
-out2.append("\\end{center}")
-out2.append(LANDSCAPE_END)
+out2.append("\\endgroup")
 
 table2_tex = "\n".join(out2)
 with open(f"{BASE}/table2.tex", "w", encoding="utf-8") as f:

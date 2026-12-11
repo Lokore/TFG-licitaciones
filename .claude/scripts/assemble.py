@@ -44,7 +44,8 @@ figure2_block = r"""\begin{figure}[H]
 body = body.replace("@@FIGURE_1@@", figure1_block)
 body = body.replace("@@FIGURE_2@@", figure2_block)
 body = body.replace("@@TABLE_1@@", table1)
-body = body.replace("@@TABLE_2@@", table2)
+# La Tabla 2 (epigrafe incluido) arranca siempre en hoja nueva
+body = body.replace("@@TABLE_2@@", "\\clearpage\n" + table2)
 
 PREAMBLE = r"""\documentclass[12pt,a4paper]{article}
 

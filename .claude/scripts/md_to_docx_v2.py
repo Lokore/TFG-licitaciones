@@ -623,7 +623,7 @@ def build_table(doc, rows, font_size=11):
             # tablas anchas (cronograma): filas compactas; el resto, algo de aire
             p.paragraph_format.space_after = Pt(0 if ncols >= 6 else 2)
             p.paragraph_format.space_before = Pt(0 if ncols >= 6 else 2)
-            if False and r_idx in keep_rows:
+            if r_idx in keep_rows:
                 p.paragraph_format.keep_with_next = True
             is_header_row = (r_idx == 0)
             # Si toda la celda esta en negrita markdown, se interpreta como
@@ -935,6 +935,9 @@ def build_docx(src_md, src_base_docx, out, pages=None):
             else:  # Tabla: el epigrafe va ANTES de la tabla (orden normal del md)
                 cap = doc.add_paragraph(style='Caption')
                 cap.paragraph_format.keep_with_next = True
+                if marker == 'Tabla 2:':
+                    # La Tabla 2 (epigrafe incluido) arranca siempre en hoja nueva
+                    cap.paragraph_format.page_break_before = True
                 label = cap.add_run(marker)
                 label.bold = True
                 add_runs(cap, ' ' + caption_text)

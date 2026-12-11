@@ -360,18 +360,22 @@ def s_delimitacion(prs, base, d):
         ("Temática y temporal", "Licitaciones de Paraguay (portal de la DNCP y PTI) con adjudicaciones de 2023 a 2026"),
         ("Casos", "Al menos dos ofertas admisibles y comparables por unidad de adjudicación"),
         ("Métodos", "Solo métodos de decisión multicriterio, elegidos según criterios de comparación"),
-        ("Prototipo web", "Registra, calcula y consulta; no gestiona la contratación completa ni adjudica automáticamente"),
+        ("Prototipo web", "Registra ofertas, criterios y parámetros; calcula y permite consultar los resultados"),
     ]
-    y, h = Y0, 1.05
+    y, h = Y0, 0.78
     for lab, txt in filas:
         caja(s, X0, y, 3.0, h, [P(lab, size=22, bold=True, color=WHITE)], fill=NAVY,
              anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.1, 0.03))
         caja(s, X0 + 3.0, y, W0 - 3.0, h, [P(txt, size=20)], fill=LIGHT, line=BORDER,
              anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.12, 0.03))
-        y += h + 0.13
-    assert y - 0.13 <= YMAX + 0.02
-    notas(s, 25, "Cuatro límites: el recorte temático y temporal, los casos que sí entran, que solo se comparan "
-                 "métodos multicriterio, y que el prototipo apoya la evaluación pero no gestiona ni adjudica.")
+        y += h + 0.08
+    caja(s, X0, y + 0.05, 3.0, 1.05, [P("No alcance", size=22, bold=True, color=NAVY)], fill=WHITE, line=NAVY,
+         line_w=3.0, anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.1, 0.03))
+    caja(s, X0 + 3.0, y + 0.05, W0 - 3.0, 1.05, [P("No gestiona la contratación completa ni adjudica; "
+                                                  "sin seguimiento longitudinal; conclusiones solo para los casos seleccionados",
+                                                  size=20, bold=True, color=NAVY)],
+         fill=WHITE, line=NAVY, line_w=3.0, anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.12, 0.03))
+    assert y + 1.1 <= YMAX + 0.02, y
     return s
 
 
@@ -422,6 +426,62 @@ def s_obj_esp(prs, base, d):
     notas(s, 35, "Seis objetivos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos "
                  "(3), definir arquitectura e implementar el prototipo (4 y 5) y evaluarlo (6). "
                  "Señalar que cada uno corresponde a una o más fases del método.")
+    return s
+
+
+def tabla_generica(s, x, y, anchos, rh, encabezado, filas, size=18, size_h=18):
+    gf = s.shapes.add_table(len(filas) + 1, len(anchos), I(x), I(y), I(sum(anchos)), I(rh * (len(filas) + 1)))
+    tbl = gf.table
+    for j, w in enumerate(anchos):
+        tbl.columns[j].width = I(w)
+    for r in tbl.rows:
+        r.height = I(rh)
+
+    def cel(cell, txt, bold, color, fill, sz):
+        cell.margin_left = cell.margin_right = I(0.1)
+        cell.margin_top = cell.margin_bottom = I(0.04)
+        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+        p = cell.text_frame.paragraphs[0]
+        for rr in list(p.runs):
+            rr._r.getparent().remove(rr._r)
+        r = p.add_run()
+        r.text = txt
+        r.font.size = Pt(sz)
+        r.font.bold = bold
+        r.font.color.rgb = color
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = fill
+        tcPr = cell._tc.get_or_add_tcPr()
+        for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+            ln = etree.Element(qn(tag), w="9525")
+            sf = etree.SubElement(ln, qn("a:solidFill"))
+            etree.SubElement(sf, qn("a:srgbClr")).set("val", "B8C9E6")
+            tcPr.append(ln)
+        for e in [e for e in tcPr if e.tag == qn("a:solidFill")]:
+            tcPr.remove(e)
+            tcPr.append(e)
+
+    for j, h in enumerate(encabezado):
+        cel(tbl.cell(0, j), h, True, WHITE, NAVY, size_h)
+    for i, fila in enumerate(filas, 1):
+        fondo = LIGHT if i % 2 else WHITE
+        for j, t in enumerate(fila):
+            cel(tbl.cell(i, j), t, j == 0, NAVY if j == 0 else TEXT, fondo, size)
+    tbl._tbl.tblPr.set("bandRow", "0")
+    return tbl
+
+
+def s_coherencia(prs, base, d):
+    s = nueva(prs, base, "COHERENCIA DEL PROYECTO")
+    filas = [
+        ("P1 Procedimientos y reglas", "OE1 Identificar licitaciones\nOE2 Identificar requisitos y reglas", "Fases 1–2", "Variables 1–2"),
+        ("P2 Métodos más apropiados", "OE3 Comparar métodos", "Fase 3", "Variable 3"),
+        ("P3 Diseño e implementación del prototipo", "OE4 Definir arquitectura\nOE5 Implementar prototipo", "Fases 4–5", "Variables 4–5"),
+        ("P4 Diferencias de tiempo y errores", "OE6 Evaluar el prototipo", "Fases 6–8", "Variables 6–11"),
+    ]
+    assert len(d["secundarias"]) == 4 and len(d["especificos"]) == 6
+    tabla_generica(s, X0, Y0 + 0.1, (3.7, 4.0, 1.7, 2.1), 0.85, ("Pregunta", "Objetivos", "Fases", "Variables"),
+                   filas, size=18, size_h=18)
     return s
 
 
@@ -777,6 +837,60 @@ def tabla_ops(prs, base, d):
     return s
 
 
+NOTAS_FINAL = [
+    (15, "Presentarse: nombres, carrera y orientador. Decir el título en una frase: métodos multicriterio para evaluar licitaciones, con un prototipo web."),
+    (15, "Anticipar los seis bloques. Avisar que el Método ocupa la mayor parte del tiempo porque es lo que más se evalúa."),
+    (55, "Las compras públicas se evalúan con varios criterios, escalas y ponderaciones, y la ley exige transparencia e imparcialidad. "
+         "Eso es un problema multicriterio, y el método elegido puede cambiar el orden de las ofertas. "
+         "La brecha: los antecedentes no comprueban su adecuación a Paraguay ni mejoras de una implementación informática frente a lo manual. "
+         "De ahí la pregunta principal; decirla con palabras propias."),
+    (45, "La pregunta principal se abre en cuatro secundarias que siguen el orden del trabajo: qué reglas hay que representar, "
+         "qué métodos conviene usar, cómo implementarlos y qué diferencia hay entre evaluar a mano y con el prototipo. "
+         "Resumir cada una en una frase, sin leer."),
+    (50, "Cuatro límites: el recorte temático y temporal (DNCP y PTI, 2023 a 2026), los casos que entran, que solo se comparan métodos multicriterio, "
+         "y qué hace el prototipo. Detenerse en el recuadro de no alcance: no gestiona la contratación completa, no adjudica, "
+         "no hace seguimiento longitudinal y las conclusiones valen solo para los casos seleccionados."),
+    (55, "El objetivo general es desarrollar el prototipo web de soporte a la decisión. La hipótesis tiene dos partes que luego se contrastan: "
+         "reduce el tiempo de evaluación y apoya la decisión humana con transparencia, trazabilidad y objetividad frente al método manual. "
+         "Decir 'apoya', no 'reemplaza'."),
+    (40, "Seis objetivos específicos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos (3), "
+         "definir arquitectura e implementar (4 y 5) y evaluar el prototipo (6). Cada uno corresponde a una o más fases del método."),
+    (35, "Esta tabla muestra la coherencia: las cuatro preguntas se agrupan sobre los seis objetivos. La pregunta 1 cubre los objetivos 1 y 2, "
+         "la 2 el objetivo 3, la 3 los objetivos 4 y 5 y la 4 el objetivo 6. Cada objetivo tiene su fase y su variable, "
+         "de modo que todo lo que se pregunta se ejecuta y se mide."),
+    (40, "Fundamentación: la evaluación manual con varios criterios puede demandar tiempo y errores de cálculo, y elegir método exige comparar. "
+         "Impacto: evaluadores, instituciones, sociedad e investigación. Cerrar con la aclaración: el prototipo apoya, "
+         "la adjudicación sigue siendo de la autoridad."),
+    (45, "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la solución ideal, compromiso, "
+         "sobreclasificación, flujos de preferencia y razones. Cada uno exige información diferente. "
+         "Insistir en que no se favorece a ninguno: la selección se hace en la Fase 3, con los casos y la matriz de comparación."),
+    (45, "Marco legal: la Ley 7021/2022 y su Decreto son el régimen vigente; la Ley 2051/2003 rigió antes y el PTI tiene reglas propias, "
+         "por eso los casos de ambos se analizan por separado. Antecedentes: la fórmula de puntuación importa y la transparencia exige "
+         "describir el modelo completo, pero ninguno compara métodos para Paraguay."),
+    (70, "Qué es: investigación aplicada con componente de desarrollo tecnológico, de enfoque cuantitativo y alcance descriptivo y comparativo. "
+         "Por qué: los indicadores se definen antes de medir para no sesgar las conclusiones. "
+         "Diseño: un componente documental retrospectivo, sin modificar datos, y una comparación controlada en la que los dos investigadores "
+         "hacen las mismas tareas a mano y con el prototipo. "
+         "Datos: casos de la DNCP y del PTI por muestreo intencional; cada dato se vincula con su fuente y se verifica de forma cruzada."),
+    (90, "Ocho fases secuenciales definidas a partir de los objetivos específicos. Fases 1 y 2: casos y reglas, el componente documental. "
+         "Fase 3: comparar y seleccionar métodos antes de programar nada. Fases 4 y 5: diseño y desarrollo del prototipo, con cálculos de "
+         "referencia independientes del código. Fases 6 a 8: preparar y ejecutar las pruebas y analizar los resultados. "
+         "La flecha punteada: si las pruebas detectan correcciones, se vuelve a la Fase 5 y se repiten las pruebas afectadas."),
+    (85, "Arquitectura en tres capas: el evaluador usa la interfaz; el motor de cálculo verifica requisitos, puntúa, agrega y ordena; "
+         "la base guarda los datos y el registro de cada ejecución. Por qué: así el motor se verifica aparte de la interfaz y cada resultado "
+         "se puede reproducir. Cómo se mide: los investigadores evalúan los mismos casos a mano (ficha) y con el prototipo, "
+         "se comparan tiempo y errores contra un cálculo de referencia, y expertos externos responden un cuestionario Likert."),
+    (70, "El trabajo corre de enero a agosto de 2027, con 45 tareas repartidas en las ocho fases. Hay solapes planificados: la convocatoria de "
+         "expertos arranca durante el desarrollo y la preparación de pruebas se superpone con el final del desarrollo. "
+         "Las Fases 3 y 5 concentran más tareas. Cada barra muestra los meses que ocupa la fase."),
+    (75, "No leer la tabla. Cada objetivo se mide con variables e indicadores definidos antes de medir: son 11 variables. "
+         "Los objetivos 1 a 5 se verifican con conteos y porcentajes; el objetivo 6 concentra seis variables: correcta aplicación, "
+         "reproducibilidad, trazabilidad, duración, errores y validación de expertos. Destacar duración y errores, que responden la pregunta 4."),
+    (15, "No se lee. Dejar visible la diapositiva; las referencias están en formato IEEE, numeradas por orden de cita."),
+    (25, "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos."),
+]
+
+
 def ref_texto(d, orig):
     return d["refs"][orig]
 
@@ -816,7 +930,7 @@ def construir(plantilla, salida):
     # ---- diapositivas nuevas, en orden de exposición
     nuevas = [
         s_problema(prs, base, d), s_preguntas(prs, base, d), s_delimitacion(prs, base, d),
-        s_obj_hip(prs, base, d), s_obj_esp(prs, base, d), s_importancia(prs, base, d),
+        s_obj_hip(prs, base, d), s_obj_esp(prs, base, d), s_coherencia(prs, base, d), s_importancia(prs, base, d),
         s_marco_metodos(prs, base, d), s_marco_legal(prs, base, d),
         s_metodo_tipo(prs, base, d), s_metodo_fases(prs, base, d), s_metodo_proto(prs, base, d),
         s_metodo_crono(prs, base, d), tabla_ops(prs, base, d),
@@ -876,6 +990,9 @@ def construir(plantilla, salida):
     for e in elems:
         lst.append(e)
 
+    for sl_, (seg, tx) in zip(orden_final, NOTAS_FINAL):
+        sl_.notes_slide.notes_text_frame.text = f"[{seg} s] {tx}"
+    assert len(orden_final) == len(NOTAS_FINAL)
     for s in nuevas:
         renumerar_ids(s)
     prs.save(str(salida))

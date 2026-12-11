@@ -593,19 +593,64 @@ def s_metodo_fases(prs, base, d):
 
 def s_metodo_proto(prs, base, d):
     s = nueva(prs, base, "MÉTODO: PROTOTIPO Y VALIDACIÓN")
-    iw = 9.3
-    s.shapes.add_picture(str(IMG / "figura1.png"), I(0.42), I(Y0 + 0.3), width=I(iw))
-    texto(s, 0.42, Y0 - 0.02, iw, 0.4,
-          [P("Arquitectura cliente-servidor en tres capas", size=20, bold=True, color=NAVY)])
-    tarjeta_con_titulo(s, 9.9, Y0, 3.0, 4.62, "Instrumentos y validación", [
-        P("Ficha manual y prototipo: mismos datos y reglas", bullet=True, after=6),
-        P("Tiempo y errores de cálculo", bullet=True, after=6),
-        P("Expertos externos: cuestionario Likert de 1 a 5", bullet=True),
-    ], alto_enc=0.8)
-    notas(s, 55, "El prototipo separa tres capas: interfaz, motor de cálculo y base de datos; así el motor se verifica "
-                 "aparte de la interfaz, y cada ejecución guarda datos, parámetros, fecha y versión para reproducirla. "
-                 "Validación: los investigadores evalúan los mismos casos a mano y con el prototipo, se miden tiempo y "
-                 "errores de cálculo contra un cálculo de referencia, y evaluadores expertos externos responden un cuestionario.")
+    LX, LW, LH, GAP = 2.2, 10.6, 1.05, 0.32
+    ys = [Y0 + k * (LH + GAP) for k in range(3)]
+
+    def capa(y, nombre, cajas, anchos, flechas=True):
+        caja(s, LX, y, LW, LH, [P(nombre, size=16, bold=True, color=NAVY)], fill=LIGHT, line=BORDER,
+             margins=(0.12, 0.03, 0.1, 0.02))
+        x = LX + 0.1
+        centros = []
+        for k, (t, w) in enumerate(zip(cajas, anchos)):
+            caja(s, x, y + 0.36, w, 0.62, [P(t, size=15, color=TEXT, align=PP_ALIGN.CENTER)],
+                 fill=WHITE, line=BLUE, line_w=1.25, anchor=MSO_ANCHOR.MIDDLE, margins=(0.04, 0.02, 0.04, 0.02))
+            if flechas and k < len(cajas) - 1:
+                linea(s, x + w, y + 0.67, x + w + 0.2, y + 0.67, color=GRAY, w=1.5)
+            centros.append(x)
+            x += w + 0.2
+
+    capa(ys[0], "Capa de presentación (interfaz)",
+         ["Registro del caso", "Configuración de reglas", "Incorporación de ofertas", "Revisión de datos",
+          "Resultados y trazabilidad"], [1.92] * 5)
+    capa(ys[1], "Lógica de evaluación (motor de cálculo)",
+         ["Verificación de requisitos obligatorios", "Puntuación por criterio", "Agregación",
+          "Ordenamiento y desempate"], [3.1, 2.4, 1.9, 2.4])
+    capa(ys[2], "Almacenamiento (base de datos)",
+         ["Procedimientos, ofertas, criterios, reglas, evidencias y resultados",
+          "Registro de cada ejecución: datos, parámetros, fecha y versión"], [6.3, 3.9], flechas=False)
+    # Evaluador
+    caja(s, 0.55, ys[0] + 0.25, 1.35, 0.6, [P("Evaluador", size=16, bold=True, color=WHITE, align=PP_ALIGN.CENTER)],
+         fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.02, 0.02, 0.02, 0.02), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
+    c1 = linea(s, 1.9, ys[0] + 0.55, LX, ys[0] + 0.55, color=NAVY, w=2)
+    ln = c1.line._get_or_add_ln()
+    he = etree.SubElement(ln, qn("a:headEnd"))
+    he.set("type", "triangle")
+    # flechas entre capas
+    def vflecha(x, y1, y2, doble=False, color=NAVY):
+        c = linea(s, x, y1, x, y2, color=color, w=2)
+        if doble:
+            e = etree.SubElement(c.line._get_or_add_ln(), qn("a:headEnd"))
+            e.set("type", "triangle")
+
+    y1b = ys[0] + LH
+    vflecha(5.0, y1b, ys[1])
+    texto(s, 5.1, y1b, 3.6, GAP, [P("datos y reglas configuradas", size=14, color=GRAY)],
+          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
+    vflecha(9.4, ys[1], y1b)
+    texto(s, 9.5, y1b, 3.3, GAP, [P("puntuaciones y ordenamiento", size=14, color=GRAY)],
+          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
+    y2b = ys[1] + LH
+    vflecha(5.0, y2b, ys[2], doble=True)
+    texto(s, 5.1, y2b, 3.6, GAP, [P("lectura y almacenamiento", size=14, color=GRAY)],
+          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
+    caja(s, 0.55, 5.55, 12.2, 0.72, [P(("Instrumentos y validación: ", {"bold": True, "color": NAVY}),
+                                        "ficha manual y prototipo con los mismos datos y reglas; tiempo y errores de "
+                                        "cálculo; expertos externos con cuestionario Likert de 1 a 5", size=18)],
+         fill=LIGHT, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.03, 0.12, 0.03))
+    notas(s, 55, "Arquitectura en tres capas: el evaluador usa la interfaz (registro del caso, reglas, ofertas, revisión y "
+                 "resultados con trazabilidad); el motor de cálculo verifica requisitos, puntúa, agrega y ordena; la base de datos "
+                 "guarda todo y el registro de cada ejecución para reproducirla. Así el motor se verifica aparte de la interfaz. "
+                 "Validación: mismos casos a mano y con el prototipo, tiempo y errores contra referencia, y cuestionario a expertos externos.")
     return s
 
 

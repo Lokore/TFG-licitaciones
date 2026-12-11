@@ -27,6 +27,18 @@ _cover = _md_src.read_text(encoding="utf-8").split("\n---", 1)[0]
 _dm = re.search(r"^\s*(\d{1,2} de [a-záéíóú]+ de \d{4})\s*$", _cover, re.M | re.I)
 COVER_DATE = _dm.group(1) if _dm else "2 de noviembre de 2026"
 
+
+def _cover_person(label, default):
+    """Nombre (con titulo) de la linea '<label>: **Nombre**' de la portada del .md."""
+    m = re.search(r"^\s*" + re.escape(label) + r":\s*\*\*(.+?)\*\*\s*$", _cover, re.M)
+    name = m.group(1).strip() if m else default
+    return name.replace("\\", "").replace("&", r"\&").replace("%", r"\%").replace("_", r"\_")
+
+
+# Orientador y profesor de la catedra: tambien se leen del .md para que no se desfasen
+COVER_ORIENTADOR = _cover_person("Profesor Orientador", "Ing. Mag. Jorge Luis Arrúa Ginés")
+COVER_PROFESOR = _cover_person("Profesor de la Cátedra", "Ing. MSc. Gabriela Matilde Bobadilla de Almada")
+
 figure1_block = r"""\begin{figure}[H]
 \centering
 \includegraphics[height=0.62\textheight]{img/figura2.png}
@@ -171,10 +183,10 @@ Por: \textbf{Alex Rafael Benítez Patiño}\textsuperscript{1}\\
 y \textbf{Roger Iván Domínguez Agüero}\textsuperscript{2}
 
 \vspace{0.8cm}
-Profesor Orientador: \textbf{Ing. Mag. Jorge Luis Arrúa Ginés}
+Profesor Orientador: \textbf{@@COVER_ORIENTADOR@@}
 
 \vspace{0.6cm}
-Profesor de la Cátedra: \textbf{Ing. MSc. Gabriela Matilde Bobadilla de Almada}
+Profesor de la Cátedra: \textbf{@@COVER_PROFESOR@@}
 
 \vspace{1.5cm}
 {\small
@@ -216,7 +228,8 @@ CLOSING = r"""
 \end{document}
 """
 
-full = (PREAMBLE + body + CLOSING).replace("@@COVER_DATE@@", COVER_DATE)
+full = ((PREAMBLE + body + CLOSING).replace("@@COVER_DATE@@", COVER_DATE)
+        .replace("@@COVER_ORIENTADOR@@", COVER_ORIENTADOR).replace("@@COVER_PROFESOR@@", COVER_PROFESOR))
 
 with open(OUT_TEX, "w", encoding="utf-8") as f:
     f.write(full)

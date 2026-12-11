@@ -11,7 +11,7 @@
 Por: ***Alex Rafael Benítez Patiño***
 y ***Roger Iván Domínguez Agüero***
 
-Profesor Orientador: **Ing. Mag. Jorge Luis Arrúa Ginés**
+Profesor Orientador: **Ing. Dr. Jorge Luis Arrúa Ginés**
 
 Profesor de la Cátedra: **Ing. MSc. Gabriela Matilde Bobadilla de Almada**
 

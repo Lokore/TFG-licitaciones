@@ -218,7 +218,7 @@ La consistencia de una matriz expresa coherencia interna entre comparaciones; no
 
 ##### 7.1.1.3.3. Técnica de preferencia por semejanza con la solución ideal TOPSIS
 
-Ordena alternativas mediante su proximidad relativa a una solución ideal positiva y su alejamiento de una solución ideal negativa. El procedimiento incluye la normalización de la matriz de decisión, su ponderación y el cálculo de distancias a las soluciones ideales [25]. Aunque TOPSIS y VIKOR comparten el uso de referencias ideales, su comparación muestra que ello no implica emplear el mismo criterio de compromiso [26].
+Ordena alternativas mediante su proximidad relativa a una solución ideal positiva y su alejamiento de una solución ideal negativa, a través de un procedimiento que incluye la normalización de la matriz de decisión, su ponderación y el cálculo de distancias a las soluciones ideales [25]. Aunque TOPSIS y VIKOR comparten el uso de referencias ideales, su comparación muestra que ello no implica emplear el mismo criterio de compromiso [26].
 
 Su ventaja operativa es que, una vez especificados los parámetros, permite trabajar directamente con una matriz de desempeños. Sin embargo, una distancia geométrica no constituye automáticamente una medida de valor económico. En la formulación que pondera coordenadas y después calcula distancias euclidianas, los pesos intervienen dentro de términos elevados al cuadrado. En consecuencia, asignar a TOPSIS los mismos números utilizados como pesos de una suma aditiva no garantiza que las compensaciones entre criterios tengan el mismo significado, dado que la interpretación de los pesos depende de la regla de agregación en que intervienen [22].
 

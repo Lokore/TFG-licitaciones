@@ -358,8 +358,8 @@ def s_delimitacion(prs, base, d):
     s = nueva(prs, base, "DELIMITACIÓN")
     filas = [
         ("Temática y temporal", "Licitaciones de Paraguay (portal de la DNCP y PTI) con adjudicaciones de 2023 a 2026"),
-        ("Casos", "Al menos dos ofertas admisibles y comparables por unidad de adjudicación"),
-        ("Métodos", "Solo métodos de decisión multicriterio, elegidos según criterios de comparación"),
+        ("Casos", "Ofertas admisibles y comparables por unidad de adjudicación; casos abiertos hasta su fijación (tarea 6.5)"),
+        ("Métodos", "Solo métodos de decisión multicriterio, elegidos según criterios de comparación: más de uno, con enfoques de agregación distintos"),
         ("Prototipo web", "Registra ofertas, criterios y parámetros; calcula y permite consultar los resultados"),
     ]
     y, h = Y0, 0.78
@@ -411,20 +411,22 @@ def s_obj_esp(prs, base, d):
     s = nueva(prs, base, "OBJETIVOS ESPECÍFICOS")
     esp = d["especificos"]
     assert len(esp) == 6
-    cw = 5.65
+    cws = (5.0, 6.3)             # columna derecha más ancha: el objetivo 6 es largo
     for col in range(2):
         y = Y0
+        x = X0 if col == 0 else X0 + cws[0] + 0.2
+        cw = cws[col]
         for i in range(3):
             n = col * 3 + i
             lin = est_lineas(esp[n], cw - 0.3 - 0.45, 20, 0.47)
-            h = lin * 0.29 + 0.16
-            caja(s, X0 + col * (cw + 0.2), y, cw, h, [
+            h = lin * 0.285 + 0.16
+            caja(s, x, y, cw, h, [
                 P((f"{n + 1}.  ", {"bold": True, "color": BLUE}), esp[n], size=20)],
                 fill=LIGHT, line=BORDER, anchor=MSO_ANCHOR.MIDDLE, margins=(0.14, 0.04, 0.1, 0.04))
             y += h + 0.1
         print("objetivos col", col, round(y, 2))
     notas(s, 35, "Seis objetivos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos "
-                 "(3), definir arquitectura e implementar el prototipo (4 y 5) y evaluarlo (6). "
+                 "(3), definir arquitectura e implementar el prototipo (4 y 5) y evaluarlo (6), con escenarios controlados y, para tiempo y errores, casos reconstruidos. "
                  "Señalar que cada uno corresponde a una o más fases del método.")
     return s
 
@@ -477,7 +479,7 @@ def s_coherencia(prs, base, d):
         ("P1 Procedimientos y reglas", "OE1 Identificar licitaciones\nOE2 Identificar requisitos y reglas", "Fases 1–2", "Variables 1–2"),
         ("P2 Métodos más apropiados", "OE3 Comparar métodos", "Fase 3", "Variable 3"),
         ("P3 Diseño e implementación del prototipo", "OE4 Definir arquitectura\nOE5 Implementar prototipo", "Fases 4–5", "Variables 4–5"),
-        ("P4 Diferencias de tiempo y errores", "OE6 Evaluar el prototipo", "Fases 6–8", "Variables 6–11"),
+        ("P4 Diferencias de tiempo de evaluación y errores", "OE6 Evaluar el prototipo", "Fases 6–8", "Variables 6–11"),
     ]
     assert len(d["secundarias"]) == 4 and len(d["especificos"]) == 6
     tabla_generica(s, X0, Y0 + 0.1, (3.7, 4.0, 1.7, 2.1), 0.85, ("Pregunta", "Objetivos", "Fases", "Variables"),
@@ -499,12 +501,16 @@ def s_importancia(prs, base, d):
         P(("Sociedad: ", {"bold": True, "color": NAVY}), "clasificación explicable y verificable", bullet=True, after=6),
         P(("Investigación: ", {"bold": True, "color": NAVY}), "comparación documentada de métodos", bullet=True),
     ])
-    caja(s, X0, Y0 + 3.7, W0, 0.62, [P("La decisión de adjudicación sigue correspondiendo a las autoridades competentes",
-                                         size=20, italic=True, color=NAVY, align=PP_ALIGN.CENTER)],
+    caja(s, X0, Y0 + 3.55, W0, 1.1, [
+        P("La decisión de adjudicación sigue correspondiendo a las autoridades competentes",
+          size=20, italic=True, color=NAVY, align=PP_ALIGN.CENTER, after=4),
+        P("Se miden trazabilidad, tiempo y errores (variables 8 a 10) y las variables 6, 7 y 11; "
+          "los demás impactos son beneficios esperados", size=20, italic=True, color=NAVY,
+          align=PP_ALIGN.CENTER)],
          fill=None, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE)
     notas(s, 30, "Fundamentación: la evaluación manual con varios criterios consume tiempo y es propensa a errores "
                  "de cálculo, y elegir método requiere comparar. Impacto: cuatro beneficiarios. Cerrar con la aclaración "
-                 "importante: el prototipo apoya, la adjudicación sigue siendo de la autoridad.")
+                 "importante: el prototipo apoya, la adjudicación sigue siendo de la autoridad. Lo que el trabajo mide es trazabilidad, tiempo y errores; el resto son beneficios esperados, no medidos.")
     return s
 
 
@@ -599,7 +605,7 @@ def s_metodo_tipo(prs, base, d):
              anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.05, 0.12, 0.05))
     notas(s, 50, "Investigación aplicada con desarrollo tecnológico, enfoque cuantitativo y alcance descriptivo y "
                  "comparativo. El diseño combina un componente documental retrospectivo, sin modificar los datos, con una "
-                 "comparación controlada: los dos investigadores hacen las mismas tareas a mano y con el prototipo. "
+                 "comparación controlada: los dos investigadores hacen las mismas tareas a mano, en una hoja de cálculo de uso general sin plantillas preprogramadas, y con el prototipo. "
                  "Casos de la DNCP y del PTI por muestreo intencional; cada dato se vincula con su fuente y se verifica de forma cruzada.")
     return s
 
@@ -644,7 +650,10 @@ def s_metodo_fases(prs, base, d):
     texto(s, x7 + bw / 2 + 0.1, yb + 0.03, 4.4, 0.75,
           [P("Correcciones: nueva fijación y repetición de las pruebas afectadas", size=20,
              italic=True, color=BLUE)])
-    notas(s, 60, "Ocho fases secuenciales definidas a partir de los objetivos específicos. Fases 1 y 2: componente "
+    texto(s, X0, yb - 0.08, 4.3, 0.62,
+          [P("Predominantemente secuenciales, con superposiciones y retornos", size=20,
+             italic=True, color=NAVY)])
+    notas(s, 60, "Ocho fases predominantemente secuenciales definidas a partir de los objetivos específicos. Fases 1 y 2: componente "
                  "documental, casos y reglas. Fase 3: comparación y selección de métodos. Fases 4 y 5: diseño y desarrollo del "
                  "prototipo. Fases 6 a 8: preparar y ejecutar las pruebas y analizar resultados. La flecha punteada indica "
                  "que, si las pruebas detectan correcciones, se vuelve a la Fase 5 y se repiten las pruebas afectadas.")
@@ -704,13 +713,13 @@ def s_metodo_proto(prs, base, d):
     texto(s, 5.1, y2b, 3.6, GAP, [P("lectura y almacenamiento", size=14, color=GRAY)],
           anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
     caja(s, 0.55, 5.55, 12.2, 0.72, [P(("Instrumentos y validación: ", {"bold": True, "color": NAVY}),
-                                        "ficha manual y prototipo con los mismos datos y reglas; tiempo y errores de "
-                                        "cálculo; expertos externos con cuestionario Likert de 1 a 5", size=18)],
+                                        "hoja de cálculo de uso general y prototipo, con los mismos datos y reglas; tiempo y errores "
+                                        "con casos reconstruidos; expertos externos con cuestionario Likert de 1 a 5", size=18)],
          fill=LIGHT, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.03, 0.12, 0.03))
     notas(s, 55, "Arquitectura en tres capas: el evaluador usa la interfaz (registro del caso, reglas, ofertas, revisión y "
                  "resultados con trazabilidad); el motor de cálculo verifica requisitos, puntúa, agrega y ordena; la base de datos "
                  "guarda todo y el registro de cada ejecución para reproducirla. Así el motor se verifica aparte de la interfaz. "
-                 "Validación: mismos casos a mano y con el prototipo, tiempo y errores contra referencia, y cuestionario a expertos externos.")
+                 "Validación: mismos casos a mano (hoja de cálculo de uso general) y con el prototipo; tiempo y errores se miden con los casos reconstruidos y los escenarios controlados sirven para correcta aplicación y reproducibilidad; cuestionario a expertos externos.")
     return s
 
 
@@ -775,8 +784,8 @@ def tabla_ops(prs, base, d):
          "% de pruebas concordantes con la referencia, por método"),
         (None, "7. Reproducibilidad", "% de pares de ejecuciones equivalentes, por método"),
         (None, "8. Nivel de trazabilidad", "% de resultados con trazabilidad completa"),
-        (None, "9. Duración de la evaluación", "Minutos por caso y modalidad"),
-        (None, "10. Frecuencia de errores", "Cantidad y proporción de errores, por tipo"),
+        (None, "9. Duración de la evaluación", "Minutos por caso y modalidad (casos reconstruidos)"),
+        (None, "10. Frecuencia de errores", "Cantidad y proporción de errores (casos reconstruidos)"),
         (None, "11. Validación de expertos", "Mediana por dimensión y % de ítems con valoración ≥ 4"),
     ]
     assert len(filas) == d["n_variables"] == 11
@@ -833,7 +842,7 @@ def tabla_ops(prs, base, d):
     notas(s, 45, "Cada objetivo específico se mide con variables e indicadores definidos antes de medir: 11 variables en total. "
                  "Los primeros cinco objetivos se verifican con conteos y porcentajes de avance; el objetivo 6 concentra seis variables: "
                  "correcta aplicación, reproducibilidad, trazabilidad, duración, errores y validación de expertos. "
-                 "No leer la tabla: destacar duración y errores, que responden la pregunta secundaria 4.")
+                 "No leer la tabla: destacar duración y errores, que se miden con casos reconstruidos y responden la pregunta secundaria 4; las variables 6 y 7 usan también escenarios controlados.")
     return s
 
 
@@ -847,20 +856,21 @@ NOTAS_FINAL = [
     (45, "La pregunta principal se abre en cuatro secundarias que siguen el orden del trabajo: qué reglas hay que representar, "
          "qué métodos conviene usar, cómo implementarlos y qué diferencia hay entre evaluar a mano y con el prototipo. "
          "Resumir cada una en una frase, sin leer."),
-    (50, "Cuatro límites: el recorte temático y temporal (DNCP y PTI, 2023 a 2026), los casos que entran, que solo se comparan métodos multicriterio, "
-         "y qué hace el prototipo. Detenerse en el recuadro de no alcance: no gestiona la contratación completa, no adjudica, "
+    (50, "Cuatro límites: el recorte temático y temporal (DNCP y PTI, 2023 a 2026), los casos que entran (sin número fijo: pueden sumarse hasta su fijación en la tarea 6.5), "
+         "que solo se comparan métodos multicriterio, y más de uno, y qué hace el prototipo. Detenerse en el recuadro de no alcance: no gestiona la contratación completa, no adjudica, "
          "no hace seguimiento longitudinal y las conclusiones valen solo para los casos seleccionados."),
     (55, "El objetivo general es desarrollar el prototipo web de soporte a la decisión. La hipótesis tiene dos partes que luego se contrastan: "
          "reduce el tiempo de evaluación y apoya la decisión humana con transparencia, trazabilidad y objetividad frente al método manual. "
          "Decir 'apoya', no 'reemplaza'."),
     (40, "Seis objetivos específicos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos (3), "
-         "definir arquitectura e implementar (4 y 5) y evaluar el prototipo (6). Cada uno corresponde a una o más fases del método."),
+         "definir arquitectura e implementar (4 y 5) y evaluar el prototipo (6): escenarios controlados y, para tiempo de evaluación y errores de cálculo, casos reconstruidos. "
+         "Cada uno corresponde a una o más fases del método."),
     (35, "Esta tabla muestra la coherencia: las cuatro preguntas se agrupan sobre los seis objetivos. La pregunta 1 cubre los objetivos 1 y 2, "
          "la 2 el objetivo 3, la 3 los objetivos 4 y 5 y la 4 el objetivo 6. Cada objetivo tiene su fase y su variable, "
          "de modo que todo lo que se pregunta se ejecuta y se mide."),
     (40, "Fundamentación: la evaluación manual con varios criterios puede demandar tiempo y errores de cálculo, y elegir método exige comparar. "
-         "Impacto: evaluadores, instituciones, sociedad e investigación. Cerrar con la aclaración: el prototipo apoya, "
-         "la adjudicación sigue siendo de la autoridad."),
+         "Impacto: evaluadores, instituciones, sociedad e investigación. Cerrar con dos aclaraciones: el prototipo apoya y la adjudicación sigue siendo de la autoridad; "
+         "y el trabajo solo mide trazabilidad, tiempo y errores (variables 8 a 10) más las variables 6, 7 y 11: los demás impactos son beneficios esperados, no medidos."),
     (45, "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la solución ideal, compromiso, "
          "sobreclasificación, flujos de preferencia y razones. Cada uno exige información diferente. "
          "Insistir en que no se favorece a ninguno: la selección se hace en la Fase 3, con los casos y la matriz de comparación."),
@@ -870,22 +880,23 @@ NOTAS_FINAL = [
     (70, "Qué es: investigación aplicada con componente de desarrollo tecnológico, de enfoque cuantitativo y alcance descriptivo y comparativo. "
          "Por qué: los indicadores se definen antes de medir para no sesgar las conclusiones. "
          "Diseño: un componente documental retrospectivo, sin modificar datos, y una comparación controlada en la que los dos investigadores "
-         "hacen las mismas tareas a mano y con el prototipo. "
+         "hacen las mismas tareas a mano, en una hoja de cálculo de uso general sin plantillas preprogramadas, y con el prototipo. "
          "Datos: casos de la DNCP y del PTI por muestreo intencional; cada dato se vincula con su fuente y se verifica de forma cruzada."),
-    (90, "Ocho fases secuenciales definidas a partir de los objetivos específicos. Fases 1 y 2: casos y reglas, el componente documental. "
-         "Fase 3: comparar y seleccionar métodos antes de programar nada. Fases 4 y 5: diseño y desarrollo del prototipo, con cálculos de "
+    (90, "Ocho fases predominantemente secuenciales, con las superposiciones y los retornos que se indican, definidas a partir de los objetivos específicos. Fases 1 y 2: casos y reglas, el componente documental; los casos no son un conjunto cerrado y, si resultan insuficientes, se vuelve a la tarea 1.1. "
+         "Fase 3: comparar y seleccionar métodos antes de programar nada; se implementa más de un método, con enfoques de agregación distintos; solo se descartan los incompatibles con los pliegos, los no determinables se mantienen con supuestos explícitos y pueden sumarse otros métodos del marco teórico. Fases 4 y 5: diseño y desarrollo del prototipo, con cálculos de "
          "referencia independientes del código. Fases 6 a 8: preparar y ejecutar las pruebas y analizar los resultados. "
          "La flecha punteada: si las pruebas detectan correcciones, se vuelve a la Fase 5 y se repiten las pruebas afectadas."),
     (85, "Arquitectura en tres capas: el evaluador usa la interfaz; el motor de cálculo verifica requisitos, puntúa, agrega y ordena; "
          "la base guarda los datos y el registro de cada ejecución. Por qué: así el motor se verifica aparte de la interfaz y cada resultado "
-         "se puede reproducir. Cómo se mide: los investigadores evalúan los mismos casos a mano (ficha) y con el prototipo, "
-         "se comparan tiempo y errores contra un cálculo de referencia, y expertos externos responden un cuestionario Likert."),
+         "se puede reproducir. Cómo se mide: los investigadores evalúan los mismos casos a mano (hoja de cálculo de uso general) y con el prototipo, "
+         "se comparan tiempo y errores contra un cálculo de referencia con los casos reconstruidos, los escenarios controlados se usan para correcta aplicación y reproducibilidad, y expertos externos responden un cuestionario Likert. "
+         "Se dice que la automatización reduce cuando la mediana de las diferencias por pares, manual menos automatizada, es positiva y favorable en la mayoría de los pares; sin pruebas de significación y válido solo para los casos estudiados."),
     (70, "El trabajo corre de enero a agosto de 2027, con 45 tareas repartidas en las ocho fases. Hay solapes planificados: la convocatoria de "
          "expertos arranca durante el desarrollo y la preparación de pruebas se superpone con el final del desarrollo. "
          "Las Fases 3 y 5 concentran más tareas. Cada barra muestra los meses que ocupa la fase."),
     (75, "No leer la tabla. Cada objetivo se mide con variables e indicadores definidos antes de medir: son 11 variables. "
          "Los objetivos 1 a 5 se verifican con conteos y porcentajes; el objetivo 6 concentra seis variables: correcta aplicación, "
-         "reproducibilidad, trazabilidad, duración, errores y validación de expertos. Destacar duración y errores, que responden la pregunta 4."),
+         "reproducibilidad, trazabilidad, duración, errores y validación de expertos. Destacar duración y errores: se miden con los casos reconstruidos (variables 9 y 10) y responden la pregunta 4; las variables 6 y 7 usan además escenarios controlados."),
     (15, "No se lee. Dejar visible la diapositiva; las referencias están en formato IEEE, numeradas por orden de cita."),
     (25, "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos."),
 ]

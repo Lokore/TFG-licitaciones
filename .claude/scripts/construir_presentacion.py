@@ -1,53 +1,101 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Construye la presentación oral del anteproyecto de TFG a partir de la
-plantilla oficial de la Facultad Politécnica.
+"""Construye la presentación oral del anteproyecto de TFG con el diseño de
+`plantilla_presentacion_diseno.pptx` (16:9, tarjetas, tablas y cronograma con
+formas nativas, plantilla institucional de la Facultad Politécnica).
 
 Uso:
     python3 .claude/scripts/construir_presentacion.py [--plantilla RUTA] [--salida RUTA]
 
-Fuente de verdad del contenido: trabajo/anteproyecto_borrador.md (preguntas,
-objetivos, hipótesis, cronograma, referencias y correos se leen de allí).
-Salida: trabajo/Presentacion_TFG_licitaciones.pptx
+Fuente de verdad del contenido: trabajo/anteproyecto_borrador.md. De allí se leen
+literalmente la pregunta principal y las secundarias, los objetivos, la hipótesis,
+la lista de tareas y el cronograma (Tabla 1), la operacionalización (Tabla 2) y las
+referencias. La numeración de las citas es la del documento (1 a 42); en las
+diapositivas de referencias figuran solo las fuentes citadas en la presentación,
+ordenadas por su número del documento.
+
+Se conservan de la plantilla de diseño la portada, el índice y la diapositiva de
+cierre (se editan sus textos); el resto se construye con formas que replican el
+estilo del diseño (mismos colores de tema, esquinas, bordes y tipografía).
 """
 import argparse
-import copy
-import math
 import re
+from functools import lru_cache
 from pathlib import Path
+from xml.sax.saxutils import escape
 
-from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
-from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
-from pptx.opc.constants import RELATIONSHIP_TYPE as RT
-from pptx.oxml.ns import qn
-from pptx.util import Emu, Inches, Pt
 from lxml import etree
+from PIL import ImageFont
+from pptx import Presentation
+from pptx.oxml.ns import qn
+from pptx.util import Pt
 
 REPO = Path(__file__).resolve().parents[2]
 MD = REPO / "trabajo" / "anteproyecto_borrador.md"
-IMG = REPO / "trabajo" / "img"
 SALIDA = REPO / "trabajo" / "Presentacion_TFG_licitaciones.pptx"
-PLANTILLA_REPO = Path(__file__).resolve().parent / "plantilla_presentacion_oral.pptx"
-PLANTILLA_UPLOAD = Path(
-    "/root/.claude/uploads/2f3f387b-c1b6-5a3c-867f-0a053cf1048a/"
-    "0d5b6a6f-Plantilla_de_Presentaci_n_Oral.pptx"
-)
+PLANTILLA = Path(__file__).resolve().parent / "plantilla_presentacion_diseno.pptx"
 
-# Paleta de la plantilla
-NAVY = RGBColor(0x00, 0x20, 0x60)
-BLUE = RGBColor(0x1B, 0x4F, 0x9C)
-TEXT = RGBColor(0x1A, 0x20, 0x2C)
-GRAY = RGBColor(0x4A, 0x55, 0x68)
-WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-LIGHT = RGBColor(0xEE, 0xF3, 0xFB)
-LIGHT2 = RGBColor(0xD6, 0xE2, 0xF5)
-BORDER = RGBColor(0xB8, 0xC9, 0xE6)
+NSA = "http://schemas.openxmlformats.org/drawingml/2006/main"
+NSP = "http://schemas.openxmlformats.org/presentationml/2006/main"
+NSDECL = f'xmlns:a="{NSA}" xmlns:p="{NSP}"'
 
-X0, W0 = 0.92, 11.5          # margen y ancho útil de la plantilla
-Y0 = 1.62                    # inicio del contenido bajo el título
-YMAX = 6.30                  # el logo empieza en y = 6.34 (esquina inferior derecha)
+X0, W0 = 0.98, 11.35          # margen izquierdo y ancho útil del diseño
+RIGHT = X0 + W0               # 12.33
+Y0 = 1.55                     # inicio del contenido bajo el título
+YMAX = 6.25                   # el logo ocupa x > 9.77 desde y = 6.34
+YMAX_LEFT = 6.85              # a la izquierda del logo se puede bajar más
+
+AVISOS = []
+
+# ------------------------------------------------------------ medición de texto
+_FONTS = {
+    False: "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
+    True: "/usr/share/fonts/opentype/inter/Inter-Bold.otf",
+}
+_F = {}
+
+
+def _font(b):
+    if b not in _F:
+        try:
+            _F[b] = ImageFont.truetype(_FONTS[b], 100)
+        except OSError:                      # sin Inter: aproximación con otra fuente
+            _F[b] = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
+                                       % ("-Bold" if b else ""), 100)
+    return _F[b]
+
+
+@lru_cache(maxsize=None)
+def _w(word, b):
+    return _font(b).getlength(word)
+
+
+def n_lineas(texto, ancho_in, pt, bold=False):
+    """Líneas que ocupa `texto` en `ancho_in` pulgadas a `pt` puntos (Inter, conservador)."""
+    W = ancho_in * 72 / pt * 100
+    sp = _font(bold).getlength(" ")
+    n, cur = 0, 0.0
+    for par in texto.split("\n"):
+        n += 1
+        cur = 0.0
+        for w in par.split():
+            x = _w(w, bold)
+            if cur and cur + sp + x > W:
+                n += 1
+                cur = 0.0
+            elif cur:
+                cur += sp + x
+                continue
+            if x > W:                      # palabra más larga que la línea (URL): se corta
+                n += int(x // W)
+                cur = x % W
+            else:
+                cur = x
+    return n
+
+
+def alto_texto(texto, ancho_in, pt, bold=False, interl=1.21):
+    return n_lineas(texto, ancho_in, pt, bold) * pt * interl / 72
 
 
 # ----------------------------------------------------------------- lectura del .md
@@ -56,7 +104,6 @@ def leer_md():
 
 
 def seccion(lines, inicio, fin):
-    """Líneas entre el encabezado que empieza con `inicio` y el que empieza con `fin`."""
     i = next(k for k, l in enumerate(lines) if l.startswith(inicio))
     j = next(k for k, l in enumerate(lines) if k > i and l.startswith(fin))
     return lines[i + 1:j]
@@ -67,18 +114,12 @@ def siguiente_parrafo(bloque, marcador):
     return next(l.strip() for l in bloque[i + 1:] if l.strip())
 
 
+def celdas(l):
+    return [c.strip() for c in l.strip().strip("|").split("|")]
+
+
 def datos_md(lines):
     d = {}
-    d["titulo"] = lines[8].strip("* ")
-    d["autores"] = (lines[10].strip("* ").replace("Por: ", "") + " "
-                    + lines[11].strip("* "))
-    d["autor1"] = lines[10].replace("Por:", "").strip("* ").strip()
-    d["autor2"] = lines[11].strip("* ").lstrip("y ").strip("* ").strip()
-    d["orientador"] = lines[13].split(":", 1)[1].strip("* ").strip()
-    d["fecha"] = "Diciembre de 2026"
-    d["mail1"] = lines[18].strip()
-    d["mail2"] = lines[21].strip()
-    assert "@" in d["mail1"] and "@" in d["mail2"]
     prob = seccion(lines, "# 1.", "# 2.")
     d["principal"] = siguiente_parrafo(prob, "**Pregunta principal**")
     i = next(k for k, l in enumerate(prob) if l.strip() == "**Preguntas secundarias**")
@@ -91,930 +132,931 @@ def datos_md(lines):
                         if re.match(r"^\d+\.\s", l.strip())]
     hip = seccion(lines, "# 4.", "# 5.")
     d["hipotesis"] = next(l.strip() for l in hip if l.strip())
-    # referencias
-    refs = {}
-    for l in lines:
-        m = re.match(r"^\[(\d+)\] (.*)", l)
-        if m:
-            refs[int(m.group(1))] = l.strip()
-    d["refs"] = refs
-    # cronograma (Tabla 1): meses por fase = unión de los meses de sus tareas
+    d["refs"] = {int(m.group(1)): l.strip() for l in lines
+                 for m in [re.match(r"^\[(\d+)\] (.*)", l)] if m}
+    # Tabla 1: fases (meses) y tareas (número y nombre)
     crono = seccion(lines, "## 8.2.", "## 8.3.")
     fases, tareas = {}, {}
     for l in crono:
         if not l.startswith("|"):
             continue
-        celdas = [c.strip() for c in l.strip().strip("|").split("|")]
-        if len(celdas) != 9:
+        c = celdas(l)
+        if len(c) != 9:
             continue
-        m = re.match(r"^\*{0,2}(\d)\. ", celdas[0])
-        if m and celdas[0].startswith("**"):
-            fases[int(m.group(1))] = [i for i, c in enumerate(celdas[1:]) if "X" in c]
-            continue
-        m = re.match(r"^(\d)\.(\d)\. ", celdas[0])
+        m = re.match(r"^\*\*(\d)\. (.*)\*\*$", c[0])
         if m:
-            tareas[int(m.group(1))] = tareas.get(int(m.group(1)), 0) + 1
-    d["fases_meses"], d["tareas_fase"] = fases, tareas
+            f = int(m.group(1))
+            fases[f] = {"nombre": m.group(2), "meses": [k for k, x in enumerate(c[1:]) if "X" in x]}
+            continue
+        m = re.match(r"^(\d)\.(\d)\. (.*)$", c[0])
+        if m:
+            tareas.setdefault(int(m.group(1)), []).append(
+                (f"{m.group(1)}.{m.group(2)}", m.group(3), [k for k, x in enumerate(c[1:]) if "X" in x]))
+    d["fases"], d["tareas"] = fases, tareas
+    # Tabla 2
     ope = seccion(lines, "## 8.3.", "# Referencias")
-    d["n_variables"] = len([l for l in ope if re.match(r"^\d+\. \*\*", l)])
+    filas = [celdas(l) for l in ope if l.startswith("|")]
+    filas = [f for f in filas if len(f) == 4 and not set("".join(f)) <= set("-: ")]
+    d["tabla2_cab"] = filas[0]
+    d["tabla2"] = filas[1:]
+    # variables de 8.3 (nombre y definición) para controles
+    d["variables"] = [re.match(r"^\d+\. \*\*(.*?):\*\*", l).group(1)
+                      for l in ope if re.match(r"^\d+\. \*\*", l)]
     return d
 
 
-# ------------------------------------------------------------------ utilidades pptx
-def I(x):
-    return Inches(x)
+# ------------------------------------------------------------------ XML de formas
+def emu(x):
+    return int(round(x * 914400))
 
 
-def est_lineas(texto, ancho_in, pt, factor=0.5):
-    return max(1, math.ceil(len(texto) * pt * factor / 72.0 / ancho_in))
+def _clr(c):
+    if c is None:
+        return ""
+    if re.fullmatch(r"[0-9A-Fa-f]{6}", c):
+        return f'<a:solidFill><a:srgbClr val="{c}"/></a:solidFill>'
+    return f'<a:solidFill><a:schemeClr val="{c}"/></a:solidFill>'
 
 
-def run_de(p, spec, size, color, bold, italic):
-    if isinstance(spec, tuple):
-        texto, o = spec
-    else:
-        texto, o = spec, {}
-    r = p.add_run()
-    r.text = texto
-    f = r.font
-    f.size = Pt(o.get("size", size))
-    f.bold = o.get("bold", bold)
-    f.italic = o.get("italic", italic)
-    f.color.rgb = o.get("color", color)
-    return r
+def rpr(sz, b=False, i=False, color="tx1"):
+    return (f'<a:rPr lang="es-PY" sz="{int(round(sz * 100))}"{" b=\"1\"" if b else ""}'
+            f'{" i=\"1\"" if i else ""} dirty="0">{_clr(color)}</a:rPr>')
 
 
-def P(*runs, size=20, color=TEXT, bold=False, italic=False, bullet=False,
-      align=None, before=0, after=0):
-    return dict(runs=runs, size=size, color=color, bold=bold, italic=italic,
-                bullet=bullet, align=align, before=before, after=after)
-
-
-def llenar(tf, paras, anchor=MSO_ANCHOR.TOP, margins=(0.1, 0.05, 0.1, 0.05)):
-    tf.word_wrap = True
-    tf.auto_size = None
-    tf.margin_left, tf.margin_top, tf.margin_right, tf.margin_bottom = [I(m) for m in margins]
-    tf.vertical_anchor = anchor
-    ps = tf._txBody.findall(qn("a:p"))
-    for extra in ps[1:]:
-        tf._txBody.remove(extra)
-    for ch in list(ps[0]):
-        if ch.tag != qn("a:pPr"):
-            ps[0].remove(ch)
-    primero = True
-    for pd in paras:
-        p = tf.paragraphs[0] if primero else tf.add_paragraph()
-        primero = False
-        for r in pd["runs"]:
-            run_de(p, r, pd["size"], pd["color"], pd["bold"], pd["italic"])
-        p.alignment = pd["align"] if pd["align"] is not None else PP_ALIGN.LEFT
-        p.line_spacing = 0.9
-        p.space_before = Pt(pd["before"])
-        p.space_after = Pt(pd["after"])
-        pPr = p._p.get_or_add_pPr()
-        for t in ("a:buNone", "a:buChar", "a:buClr", "a:buFont"):
-            for e in pPr.findall(qn(t)):
-                pPr.remove(e)
-        if pd["bullet"]:
-            pPr.set("marL", str(int(Inches(0.3))))
-            pPr.set("indent", str(-int(Inches(0.3))))
-            clr = etree.SubElement(pPr, qn("a:buClr"))
-            etree.SubElement(clr, qn("a:srgbClr")).set("val", "1B4F9C")
-            bf = etree.SubElement(pPr, qn("a:buFont"))
-            bf.set("typeface", "Arial")
-            etree.SubElement(pPr, qn("a:buChar")).set("char", "•")
+def trozos(texto, sz, color, bold, italic=False):
+    """`**negrita**` y `__cursiva__` dentro del texto -> lista (texto, b, i)."""
+    out = []
+    for k, parte in enumerate(re.split(r"(\*\*.+?\*\*)", texto)):
+        if not parte:
+            continue
+        if k % 2 == 1:
+            out.append((parte[2:-2], True, italic))
         else:
-            pPr.set("marL", "0")
-            pPr.set("indent", "0")
-            etree.SubElement(pPr, qn("a:buNone"))
+            out.append((parte, bold, italic))
+    return out
 
 
-def caja(slide, x, y, w, h, paras=None, fill=None, line=None, line_w=1.0,
-         anchor=MSO_ANCHOR.TOP, margins=(0.12, 0.06, 0.12, 0.06),
-         shape=MSO_SHAPE.RECTANGLE, name=None):
-    sh = slide.shapes.add_shape(shape, I(x), I(y), I(w), I(h))
-    if name:
-        sh.name = name
-    if fill is None:
-        sh.fill.background()
-    else:
-        sh.fill.solid()
-        sh.fill.fore_color.rgb = fill
-    if line is None:
-        sh.line.fill.background()
-    else:
-        sh.line.color.rgb = line
-        sh.line.width = Pt(line_w)
-    sh.shadow.inherit = False
-    if paras:
-        llenar(sh.text_frame, paras, anchor=anchor, margins=margins)
-    else:
-        llenar(sh.text_frame, [P("", size=20)], anchor=anchor, margins=margins)
-    return sh
+class Par:
+    """Un párrafo: runs ya troceados, tamaño, color y formato."""
+
+    def __init__(self, texto, sz=16, color="tx1", bold=False, italic=False, bullet=False,
+                 algn=None, aft=0, bef=0, runs=None, marl=None, ind=None):
+        self.texto, self.sz, self.color, self.bold, self.italic = texto, sz, color, bold, italic
+        self.bullet, self.algn, self.aft, self.bef = bullet, algn, aft, bef
+        self.runs = runs      # lista explícita de (texto, sz, color, bold)
+        self.marl, self.ind = marl, ind
+
+    def xml(self):
+        ppr = []
+        if self.bullet:
+            ml, ind = 203200, -203200
+        elif self.marl is not None:
+            ml, ind = emu(self.marl), emu(self.ind or 0)
+        else:
+            ml, ind = 0, 0
+        attrs = f'{" algn=\"%s\"" % self.algn if self.algn else ""} marL="{ml}" indent="{ind}"'
+        inner = ""
+        if self.bef:
+            inner += f'<a:spcBef><a:spcPts val="{int(self.bef * 100)}"/></a:spcBef>'
+        if self.aft:
+            inner += f'<a:spcAft><a:spcPts val="{int(self.aft * 100)}"/></a:spcAft>'
+        if self.bullet:
+            inner += '<a:buSzPct val="100000"/><a:buChar char="&#8226;"/>'
+        else:
+            inner += "<a:buNone/>"
+        ppr = f"<a:pPr{attrs}>{inner}</a:pPr>"
+        runs = ""
+        if self.runs:
+            for t, sz, color, b in self.runs:
+                runs += f'<a:r>{rpr(sz, b, False, color)}<a:t>{escape(t)}</a:t></a:r>'
+        else:
+            for t, b, i in trozos(self.texto, self.sz, self.color, self.bold, self.italic):
+                runs += f'<a:r>{rpr(self.sz, b, i, self.color)}<a:t>{escape(t)}</a:t></a:r>'
+        return f'<a:p>{ppr}{runs}<a:endParaRPr lang="es-PY" sz="{int(self.sz * 100)}" dirty="0"/></a:p>'
+
+    def alto(self, ancho_in):
+        ancho = ancho_in - (0.222 if self.bullet else (self.marl or 0))
+        if self.runs:
+            texto = "".join(r[0] for r in self.runs)
+            bold = sum(len(r[0]) for r in self.runs if r[3]) > 0.6 * len(texto)
+        else:
+            texto = self.texto.replace("**", "")
+            bold = self.bold
+        return alto_texto(texto, ancho, self.sz, bold) + (self.aft + self.bef) / 72
 
 
-def texto(slide, x, y, w, h, paras, anchor=MSO_ANCHOR.TOP, margins=(0.05, 0.03, 0.05, 0.03),
-          name=None):
-    tb = slide.shapes.add_textbox(I(x), I(y), I(w), I(h))
-    if name:
-        tb.name = name
-    llenar(tb.text_frame, paras, anchor=anchor, margins=margins)
-    return tb
+def alto_pars(pars, ancho_in):
+    return sum(p.alto(ancho_in) for p in pars)
 
 
-def linea(slide, x1, y1, x2, y2, color=NAVY, w=2.25, flecha=True, dash=False):
-    c = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, I(x1), I(y1), I(x2), I(y2))
-    c.line.color.rgb = color
-    c.line.width = Pt(w)
-    ln = c.line._get_or_add_ln()
-    if dash:
-        d = etree.SubElement(ln, qn("a:prstDash"))
-        d.set("val", "dash")
-    if flecha:
-        te = etree.SubElement(ln, qn("a:tailEnd"))
-        te.set("type", "triangle")
-        te.set("w", "med")
-        te.set("len", "med")
-    return c
+class Lienzo:
+    """Contenedor de formas de una diapositiva."""
+
+    def __init__(self, slide):
+        self.slide = slide
+        self.tree = slide.shapes._spTree
+        self.nid = max([int(e.get("id")) for e in self.tree.iter() if e.tag.endswith("}cNvPr")] + [1]) + 1
+
+    def _add(self, xml):
+        el = etree.fromstring(xml)
+        self.tree.append(el)
+        self.nid += 1
+        return el
+
+    def forma(self, nombre, x, y, w, h, prst="roundRect", radio=0.2, fill="bg2", linea="accent3"):
+        adj = ""
+        if prst == "roundRect":
+            v = min(50000, int(radio / min(w, h) * 100000))
+            adj = f'<a:avLst><a:gd name="adj" fmla="val {v}"/></a:avLst>'
+        else:
+            adj = "<a:avLst/>"
+        ln = (f'<a:ln w="12700">{_clr(linea)}<a:prstDash val="solid"/></a:ln>' if linea else "<a:ln/>")
+        fl = _clr(fill) if fill else "<a:noFill/>"
+        return self._add(
+            f'<p:sp {NSDECL}><p:nvSpPr><p:cNvPr id="{self.nid}" name="{nombre}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{emu(x)}" y="{emu(y)}"/><a:ext cx="{emu(w)}" cy="{emu(h)}"/></a:xfrm>'
+            f'<a:prstGeom prst="{prst}">{adj}</a:prstGeom>{fl}{ln}</p:spPr></p:sp>')
+
+    def texto(self, x, y, w, h, pars, anchor="t", nombre="Texto"):
+        if isinstance(pars, Par):
+            pars = [pars]
+        if alto_pars(pars, w) > h + 0.03:
+            AVISOS.append(f"desborde {alto_pars(pars, w):.2f} > {h:.2f}: {(pars[0].texto or pars[0].runs[0][0])[:50]}")
+        cuerpo = "".join(p.xml() for p in pars)
+        return self._add(
+            f'<p:sp {NSDECL}><p:nvSpPr><p:cNvPr id="{self.nid}" name="{nombre}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{emu(x)}" y="{emu(y)}"/><a:ext cx="{emu(w)}" cy="{emu(h)}"/></a:xfrm>'
+            f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln/></p:spPr>'
+            f'<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="{anchor}"/>'
+            f'<a:lstStyle/>{cuerpo}</p:txBody></p:sp>')
+
+    def linea(self, x, y1, y2, color="accent3", w=9525):
+        return self._add(
+            f'<p:sp {NSDECL}><p:nvSpPr><p:cNvPr id="{self.nid}" name="Línea"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>'
+            f'<p:spPr><a:xfrm><a:off x="{emu(x)}" y="{emu(y1)}"/><a:ext cx="0" cy="{emu(y2 - y1)}"/></a:xfrm>'
+            f'<a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:noFill/>'
+            f'<a:ln w="{w}">{_clr(color)}<a:prstDash val="solid"/></a:ln></p:spPr></p:sp>')
+
+    # ---- componentes del diseño
+    def tarjeta(self, x, y, w, h, fill="bg2", radio=0.2):
+        return self.forma("Tarjeta", x, y, w, h, "roundRect", radio, fill, "accent3")
+
+    def recuadro(self, x, y, w, h, radio=0.2):
+        return self.forma("Recuadro", x, y, w, h, "roundRect", radio, "accent4", None)
+
+    def numero(self, x, y, txt, w=0.71, h=0.63):
+        self.forma("Número", x, y, w, h, "roundRect", 0.1, "tx2", None)
+        self.texto(x, y, w, h, Par(txt, 20, "bg1", True, algn="ctr"), "ctr", "Número texto")
+
+    def tabla(self, x, y, anchos, filas, altos):
+        """filas: lista de listas de celdas; celda = dict(pars, fill, rowspan, vmerge, anchor)."""
+        grid = "".join(f'<a:gridCol w="{emu(a)}"/>' for a in anchos)
+        borde = "".join(
+            f'<a:{t} w="12700" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="DAE4EF"/></a:solidFill>'
+            f'<a:prstDash val="solid"/><a:round/><a:headEnd type="none" w="med" len="med"/>'
+            f'<a:tailEnd type="none" w="med" len="med"/></a:{t}>' for t in ("lnL", "lnR", "lnT", "lnB"))
+        trs = ""
+        for fila, h in zip(filas, altos):
+            tcs = ""
+            for c in fila:
+                if c.get("vmerge"):
+                    tcs += ('<a:tc vMerge="1"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="es-PY"/></a:p>'
+                            '</a:txBody><a:tcPr/></a:tc>')
+                    continue
+                rs = f' rowSpan="{c["rowspan"]}"' if c.get("rowspan") else ""
+                cuerpo = "".join(p.xml() for p in c["pars"])
+                tcs += (f'<a:tc{rs}><a:txBody><a:bodyPr/><a:lstStyle/>{cuerpo}</a:txBody>'
+                        f'<a:tcPr marL="64008" marR="64008" marT="27432" marB="27432" anchor="{c.get("anchor", "ctr")}">'
+                        f'{borde}<a:solidFill><a:srgbClr val="{c["fill"]}"/></a:solidFill></a:tcPr></a:tc>')
+            trs += f'<a:tr h="{emu(h)}">{tcs}</a:tr>'
+        return self._add(
+            f'<p:graphicFrame {NSDECL}><p:nvGraphicFramePr><p:cNvPr id="{self.nid}" name="Tabla"/>'
+            f'<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>'
+            f'<p:xfrm><a:off x="{emu(x)}" y="{emu(y)}"/><a:ext cx="{emu(sum(anchos))}" cy="{emu(sum(altos))}"/></p:xfrm>'
+            f'<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">'
+            f'<a:tbl><a:tblPr/><a:tblGrid>{grid}</a:tblGrid>{trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>')
 
 
-def titulo(slide, txt):
-    t = slide.shapes.title
-    tf = t.text_frame
-    p = tf.paragraphs[0]
-    for r in list(p.runs):
+# ------------------------------------------------------------- utilidades de pptx
+class Deck:
+    def __init__(self, plantilla):
+        self.prs = Presentation(str(plantilla))
+        self.layout = next(l for l in self.prs.slide_layouts if l.name == "CONTENIDO")
+        self.originales = list(self.prs.slides._sldIdLst)
+        self.nuevas = []
+        self.notas = {}          # slide_id -> (segundos, texto)
+        self.titulos = {}
+
+    def slide(self, titulo, segundos, notas):
+        s = self.prs.slides.add_slide(self.layout)
+        t = s.placeholders[104]
+        t.text_frame.text = titulo
+        bp = t.text_frame._txBody.find(qn("a:bodyPr"))
+        for k, v in (("wrap", "square"), ("lIns", "0"), ("tIns", "0"), ("rIns", "0"), ("bIns", "0"), ("anchor", "ctr")):
+            bp.set(k, v)
+        self.notas[s.slide_id] = (segundos, notas)
+        self.titulos[s.slide_id] = titulo
+        self.nuevas.append(s)
+        return s, Lienzo(s)
+
+
+def poner_texto(shape, texto, sz=None):
+    """Reemplaza el texto del primer párrafo conservando el formato de su primer run."""
+    p = shape.text_frame.paragraphs[0]
+    p.runs[0].text = texto
+    for r in p.runs[1:]:
         r._r.getparent().remove(r._r)
-    r = p.add_run()
-    r.text = txt
-    r.font.size = Pt(32)
-    r.font.bold = True
-    r.font.color.rgb = NAVY
-    return t
+    if sz:
+        p.runs[0].font.size = Pt(sz)
 
 
-def quitar_marcador_contenido(slide):
-    for ph in list(slide.placeholders):
-        if ph.placeholder_format.idx == 1:
-            ph._element.getparent().remove(ph._element)
+def forma_con_texto(slide, txt):
+    return next(sh for sh in slide.shapes if sh.has_text_frame and sh.text_frame.text.strip() == txt)
 
 
-def copiar_logo(origen, destino):
-    grp = next(s for s in origen.shapes if s.name == "Group 7")
-    nuevo = copy.deepcopy(grp._element)
-    for blip in nuevo.iter(qn("a:blip")):
-        rid = blip.get(qn("r:embed"))
-        parte = origen.part.related_part(rid)
-        blip.set(qn("r:embed"), destino.part.relate_to(parte, RT.IMAGE))
-    destino.shapes._spTree.append(nuevo)
+def ref_ieee(d, n):
+    return d["refs"][n]
 
 
-def notas(slide, segundos, txt):
-    slide.notes_slide.notes_text_frame.text = f"[{segundos} s] {txt}"
+# ============================================================= CONTENIDO (por diapositiva)
+CITADAS = set()
 
 
-def renumerar_ids(slide):
-    n = 1
-    for el in slide.shapes._spTree.iter():
-        if el.tag in (qn("p:cNvPr"),):
-            if n > 1:
-                el.set("id", str(n))
-            n += 1
+def cita(*ns):
+    CITADAS.update(ns)
+    return ", ".join(f"[{n}]" for n in ns)
 
 
-CITAS = {}
-
-
-def c(orig):
-    """Número de cita por orden de primera aparición en la presentación."""
-    if orig not in CITAS:
-        CITAS[orig] = len(CITAS) + 1
-    return f"[{CITAS[orig]}]"
-
-
-def tarjeta_con_titulo(slide, x, y, w, h, encabezado, paras, alto_enc=0.5):
-    caja(slide, x, y, w, alto_enc, [P(encabezado, size=22, bold=True, color=WHITE)],
-         fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.03, 0.1, 0.03))
-    caja(slide, x, y + alto_enc, w, h - alto_enc, paras, fill=LIGHT, line=BORDER,
-         margins=(0.15, 0.12, 0.12, 0.06))
-
-
-# --------------------------------------------------------------------- diapositivas
-def nueva(prs, plantilla_s, tit):
-    s = prs.slides.add_slide(next(l for l in prs.slide_layouts if l.name == "Title and Content"))
-    titulo(s, tit)
-    quitar_marcador_contenido(s)
-    copiar_logo(plantilla_s, s)
-    return s
-
-
-def s_problema(prs, base, d):
-    s = nueva(prs, base, "PLANTEAMIENTO DEL PROBLEMA")
-    cw = 5.65
-    tarjeta_con_titulo(s, X0, Y0, cw, 3.0, "El problema", [
-        P("Ley N.º 7021/2022: principios de transparencia, imparcialidad y valor por dinero "
-          + c(1), bullet=True, after=5),
-        P("Varios criterios, escalas y ponderaciones: decisión multicriterio", bullet=True, after=5),
-        P("El método elegido puede cambiar el orden de las ofertas", bullet=True),
+def s_problema(D, d):
+    s, L = D.slide("Planteamiento del problema", 55,
+        "Las compras públicas se evalúan con varios criterios, escalas y ponderaciones, y la ley exige "
+        "eficiencia, imparcialidad, transparencia y valor por dinero. Eso es un problema multicriterio, y el "
+        "método elegido puede cambiar el orden de las ofertas. La brecha: los antecedentes no determinan la "
+        "adecuación de los métodos a las contrataciones paraguayas ni comprueban mejoras de una implementación "
+        "informática frente a lo manual. De ahí la pregunta principal; decirla con palabras propias, sin leer.")
+    h = 3.15
+    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
+    L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("EL PROBLEMA", 14, "accent2", True))
+    L.texto(X0 + 0.27, Y0 + 0.68, 5.0, h - 0.8, [
+        Par(f"Ley N.º 7021/2022: eficiencia, imparcialidad, transparencia y valor por dinero {cita(1)}", 17, bullet=True, aft=8),
+        Par(f"Varios criterios, escalas y ponderaciones: decisión multicriterio {cita(3)}", 17, bullet=True, aft=8),
+        Par(f"El método elegido puede cambiar el orden de las ofertas {cita(4)}", 17, bullet=True, aft=8),
     ])
-    tarjeta_con_titulo(s, X0 + cw + 0.2, Y0, cw, 3.0, "La brecha", [
-        P("Los antecedentes no comprueban su adecuación a las contrataciones paraguayas",
-          bullet=True, after=5),
-        P("Sin evidencia de mejoras de la implementación informática frente a la "
-          "evaluación manual", bullet=True),
+    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.2)
+    L.texto(X0 + 6.07, Y0 + 0.2, 5.0, 0.3, Par("LA BRECHA", 14, "accent1", True))
+    L.texto(X0 + 6.07, Y0 + 0.68, 5.0, h - 0.8, [
+        Par("Los antecedentes no determinan la adecuación de los métodos a las contrataciones paraguayas", 17, bullet=True, aft=8),
+        Par("No comprueban mejoras de una implementación informática frente al procedimiento manual", 17, bullet=True, aft=8),
     ])
-    caja(s, X0, Y0 + 3.15, W0, 1.4, [
-        P("Pregunta principal", size=20, bold=True, color=LIGHT2, after=2),
-        P(d["principal"], size=20, color=WHITE),
-    ], fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.2, 0.06, 0.2, 0.06))
-    notas(s, 35, "Las compras públicas se evalúan con varios criterios, escalas y ponderaciones; "
-                 "es un problema multicriterio y el método elegido puede cambiar el orden de las ofertas. "
-                 "La brecha: no hay comparación documentada para Paraguay ni evidencia de mejora frente a lo manual. "
-                 "De ahí surge la pregunta principal (leerla con tus palabras, no textual).")
+    y2 = Y0 + h + 0.2
+    L.recuadro(X0, y2, W0, YMAX - y2, 0.2)
+    L.texto(X0 + 0.3, y2 + 0.12, W0 - 0.6, YMAX - y2 - 0.24, [
+        Par("PREGUNTA PRINCIPAL", 14, "accent2", True, aft=4),
+        Par(d["principal"], 16, "tx2", True)], "ctr")
     return s
 
 
-def s_preguntas(prs, base, d):
-    s = nueva(prs, base, "PREGUNTAS SECUNDARIAS")
-    y = Y0
-    ancho_txt = 11.3
-    for i, q in enumerate(d["secundarias"], 1):
-        lin = est_lineas(q, ancho_txt - 0.22, 20, 0.465)
-        h = lin * 0.30 + 0.22
-        caja(s, X0 - 0.17, y, 0.55, h, [P(str(i), size=24, bold=True, color=WHITE,
-                                          align=PP_ALIGN.CENTER)],
-             fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0))
-        caja(s, X0 + 0.38, y, ancho_txt, h, [P(q, size=20)], fill=LIGHT, line=BORDER,
-             anchor=MSO_ANCHOR.MIDDLE, margins=(0.12, 0.03, 0.1, 0.03))
-        y += h + 0.14
-    print("preguntas fin y =", round(y, 2))
-    notas(s, 30, "La principal (diapositiva anterior) se desagrega en cuatro secundarias que siguen la "
-                 "secuencia del trabajo: qué reglas hay que representar, qué métodos conviene usar, "
-                 "cómo implementarlos y qué diferencia hay entre evaluar a mano y con el prototipo. "
-                 "No leer: resumir cada una en una frase.")
+def s_preguntas(D, d):
+    s, L = D.slide("Preguntas secundarias", 45,
+        "La pregunta principal se abre en cuatro secundarias que siguen el orden del trabajo: qué reglas hay que "
+        "representar, qué métodos conviene usar, cómo implementarlos y qué diferencia hay, en tiempo de "
+        "evaluación y errores de cálculo, entre evaluar a mano y con el prototipo. Resumir cada una en una frase, "
+        "sin leer.")
+    sec = d["secundarias"]
+    assert len(sec) == 4
+    anc = 9.7
+    for sz in (18, 17, 16):
+        alts = [max(0.95, alto_texto(t, anc, sz) + 0.3) for t in sec]
+        if sum(alts) + 3 * 0.1 <= YMAX - Y0 + 0.05:
+            break
+    y = Y0 - 0.05
+    gap = (YMAX - y - sum(alts)) / 3
+    gap = min(max(gap, 0.08), 0.18)
+    for i, (t, a) in enumerate(zip(sec, alts), 1):
+        L.tarjeta(X0, y, W0, a, "bg2" if i % 2 else "bg1", 0.15)
+        L.numero(X0 + 0.2, y + (a - 0.63) / 2, f"{i:02d}")
+        L.texto(X0 + 1.15, y, anc, a, Par(t, sz), "ctr")
+        y += a + gap
+    assert y - gap <= YMAX + 0.05, f"preguntas: {y - gap:.2f}"
     return s
 
 
-def s_delimitacion(prs, base, d):
-    s = nueva(prs, base, "DELIMITACIÓN")
+def s_delimitacion(D, d):
+    s, L = D.slide("Delimitación", 50,
+        "Cuatro límites. Temático y temporal: licitaciones de Paraguay de distintos sectores, con adjudicaciones "
+        "de 2023 a 2026, del portal de la DNCP y del PTI. Casos: varias ofertas admisibles y comparables por unidad "
+        "de adjudicación; el conjunto está abierto y se fija en la tarea 6.5. Métodos: solo multicriterio, más de "
+        "uno, con enfoques de agregación distintos, y el conjunto no queda cerrado. Prototipo: registra, calcula y "
+        "consulta. Detenerse en el recuadro de no alcance: no gestiona la contratación completa, no adjudica "
+        "automáticamente y las conclusiones valen solo para los casos seleccionados.")
     filas = [
-        ("Temática y temporal", "Licitaciones de Paraguay (portal de la DNCP y PTI) con adjudicaciones de 2023 a 2026"),
-        ("Casos", "Ofertas admisibles y comparables por unidad de adjudicación; casos abiertos hasta su fijación (tarea 6.5)"),
-        ("Métodos", "Solo métodos de decisión multicriterio, elegidos según criterios de comparación: más de uno, con enfoques de agregación distintos"),
-        ("Prototipo web", "Registra ofertas, criterios y parámetros; calcula y permite consultar los resultados"),
+        ("Temática y temporal", "Licitaciones de Paraguay de distintos sectores y objetos, con adjudicaciones de 2023 a 2026: "
+                                "portal de la DNCP y documentación pública del PTI (régimen propio)"),
+        ("Casos", "Según los pliegos, ofertas e informes disponibles; varias ofertas admisibles y comparables por unidad "
+                  "de adjudicación. Casos abiertos hasta fijarse en la tarea 6.5"),
+        ("Métodos", "Solo métodos de decisión multicriterio, elegidos según el problema y la información; más de uno, "
+                    "con enfoques de agregación distintos; el conjunto no queda cerrado"),
+        ("Prototipo web", "Registra ofertas, criterios y parámetros, calcula y permite consultar datos y reglas; "
+                          "se evalúa con casos reconstruidos y escenarios controlados"),
     ]
-    y, h = Y0, 0.78
-    for lab, txt in filas:
-        caja(s, X0, y, 3.0, h, [P(lab, size=22, bold=True, color=WHITE)], fill=NAVY,
-             anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.1, 0.03))
-        caja(s, X0 + 3.0, y, W0 - 3.0, h, [P(txt, size=20)], fill=LIGHT, line=BORDER,
-             anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.12, 0.03))
-        y += h + 0.08
-    caja(s, X0, y + 0.05, 3.0, 1.05, [P("No alcance", size=22, bold=True, color=NAVY)], fill=WHITE, line=NAVY,
-         line_w=3.0, anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.1, 0.03))
-    caja(s, X0 + 3.0, y + 0.05, W0 - 3.0, 1.05, [P("No gestiona la contratación completa ni adjudica; "
-                                                  "sin seguimiento longitudinal; conclusiones solo para los casos seleccionados",
-                                                  size=20, bold=True, color=NAVY)],
-         fill=WHITE, line=NAVY, line_w=3.0, anchor=MSO_ANCHOR.MIDDLE, margins=(0.18, 0.03, 0.12, 0.03))
-    assert y + 1.1 <= YMAX + 0.02, y
+    L.tarjeta(X0, Y0 - 0.05, W0, 3.62, "bg2", 0.15)
+    for k, (a, b) in enumerate(filas):
+        y = Y0 + 0.1 + k * 0.86
+        L.forma("Punto", X0 + 0.3, y + 0.1, 0.12, 0.12, "ellipse", fill="accent1", linea=None)
+        L.texto(X0 + 0.58, y, 2.6, 0.45, Par(a, 17, "tx2", True))
+        L.texto(X0 + 3.3, y, 7.75, 0.85, Par(b, 16))
+        assert alto_texto(b, 7.75, 16) <= 0.85, f"delimitación fila {k}"
+    y5 = Y0 + 3.75
+    L.recuadro(X0, y5, W0, YMAX - y5, 0.2)
+    L.texto(X0 + 0.58, y5, 2.6, YMAX - y5, Par("No alcance", 17, "tx2", True), "ctr")
+    L.texto(X0 + 3.3, y5, 7.75, YMAX - y5, Par(
+        "No gestiona la contratación completa ni adjudica; sin seguimiento longitudinal; "
+        "conclusiones solo para los casos seleccionados", 16, "tx2", True), "ctr")
+    assert alto_texto("No gestiona la contratación completa ni adjudica; sin seguimiento longitudinal; "
+                      "conclusiones solo para los casos seleccionados", 7.75, 16, True) <= YMAX - y5
     return s
 
 
-def s_obj_hip(prs, base, d):
-    s = nueva(prs, base, "OBJETIVO GENERAL E HIPÓTESIS")
-    caja(s, X0, Y0, W0, 1.62, [
-        P("Objetivo general", size=22, bold=True, color=LIGHT2, after=2),
-        P(d["general"], size=22, color=WHITE),
-    ], fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.2, 0.06, 0.2, 0.06))
+def s_objetivo_general(D, d):
+    s, L = D.slide("Objetivo general", 20,
+        "El objetivo general es desarrollar el prototipo web de soporte a la decisión para evaluar ofertas de "
+        "licitación pública en Paraguay con métodos multicriterio. Decir 'soporte', no 'reemplazo'.")
+    L.recuadro(X0, 1.75, W0, 3.1, 0.25)
+    L.texto(X0 + 0.4, 2.05, 6.0, 0.3, Par("OBJETIVO GENERAL", 14, "accent2", True))
+    L.texto(X0 + 0.4, 2.6, 10.55, 2.5, Par(d["general"], 26, "tx2", True))
+    return s
+
+
+def s_obj_esp(D, d, idx, titulo, segundos, notas):
+    s, L = D.slide(titulo, segundos, notas)
+    anc = 9.7
+    for sz in (22, 21, 20, 19, 18, 17):
+        alts = [max(1.1, alto_texto(d["especificos"][i], anc, sz) + 0.4) for i in idx]
+        if sum(alts) + 0.3 <= YMAX - Y0:
+            break
+    y = Y0
+    for i, a in zip(idx, alts):
+        L.tarjeta(X0, y, W0, a, "bg2", 0.15)
+        L.numero(X0 + 0.2, y + (a - 0.63) / 2, f"{i + 1:02d}")
+        L.texto(X0 + 1.2, y, anc, a, Par(d["especificos"][i], sz), "ctr")
+        y += a + 0.15
+    assert y - 0.15 <= YMAX, f"objetivos {titulo}: {y - 0.15:.2f}"
+    return s
+
+
+def s_hipotesis(D, d):
+    s, L = D.slide("Hipótesis", 35,
+        "La hipótesis tiene dos partes que luego se contrastan: el prototipo reduce el tiempo de evaluación, y "
+        "apoya la decisión humana con transparencia, trazabilidad y objetividad frente a los métodos manuales. "
+        "Decir 'apoya', no 'reemplaza'. Vale para contrataciones con adjudicaciones publicadas entre 2023 y 2026.")
     h = d["hipotesis"]
-    # texto exacto; solo se resaltan fragmentos con negrita
-    claves = ["reduce el tiempo de evaluación",
-              "apoya la decisión humana en la elección de la mejor oferta con transparencia, trazabilidad y objetividad"]
-    runs, resto = [], h
-    for k in claves:
-        a, _, resto = resto.partition(k)
-        runs.append(a)
-        runs.append((k, {"bold": True, "color": NAVY}))
-    runs.append(resto)
-    assert "".join(r if isinstance(r, str) else r[0] for r in runs) == h
-    caja(s, X0, Y0 + 1.85, W0, 2.78, [
-        P("Hipótesis", size=22, bold=True, color=BLUE, after=3),
-        P(*runs, size=22),
-    ], fill=LIGHT, line=NAVY, line_w=3.0, anchor=MSO_ANCHOR.MIDDLE,
-        margins=(0.25, 0.08, 0.25, 0.08))
-    notas(s, 35, "El objetivo general es desarrollar el prototipo web de soporte a la decisión. La hipótesis "
-                 "tiene dos partes que luego se contrastan: reduce el tiempo de evaluación y apoya la decisión humana "
-                 "con transparencia, trazabilidad y objetividad frente al método manual. Decir 'apoya', no 'reemplaza'.")
+    marca = "reduce el tiempo de evaluación y apoya la decisión humana en la elección de la mejor oferta con transparencia, trazabilidad y objetividad"
+    assert marca in h
+    a, b = h.split(marca)
+    L.tarjeta(X0, 1.7, W0, 4.2, "bg2", 0.1)
+    L.texto(X0 + 0.4, 1.98, 6.0, 0.3, Par("HIPÓTESIS", 14, "accent2", True))
+    p = Par("", 22, runs=[(a, 22, "tx1", False), (marca, 22, "tx2", True), (b, 22, "tx1", False)])
+    L.texto(X0 + 0.4, 2.5, 10.55, 3.2, p)
+    assert alto_pars([p], 10.55) <= 3.2, alto_pars([p], 10.55)
     return s
 
 
-def s_obj_esp(prs, base, d):
-    s = nueva(prs, base, "OBJETIVOS ESPECÍFICOS")
-    esp = d["especificos"]
-    assert len(esp) == 6
-    cws = (5.0, 6.3)             # columna derecha más ancha: el objetivo 6 es largo
-    for col in range(2):
-        y = Y0
-        x = X0 if col == 0 else X0 + cws[0] + 0.2
-        cw = cws[col]
-        for i in range(3):
-            n = col * 3 + i
-            lin = est_lineas(esp[n], cw - 0.3 - 0.45, 20, 0.47)
-            h = lin * 0.285 + 0.16
-            caja(s, x, y, cw, h, [
-                P((f"{n + 1}.  ", {"bold": True, "color": BLUE}), esp[n], size=20)],
-                fill=LIGHT, line=BORDER, anchor=MSO_ANCHOR.MIDDLE, margins=(0.14, 0.04, 0.1, 0.04))
-            y += h + 0.1
-        print("objetivos col", col, round(y, 2))
-    notas(s, 35, "Seis objetivos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos "
-                 "(3), definir arquitectura e implementar el prototipo (4 y 5) y evaluarlo (6), con escenarios controlados y, para tiempo y errores, casos reconstruidos. "
-                 "Señalar que cada uno corresponde a una o más fases del método.")
-    return s
-
-
-def tabla_generica(s, x, y, anchos, rh, encabezado, filas, size=18, size_h=18):
-    gf = s.shapes.add_table(len(filas) + 1, len(anchos), I(x), I(y), I(sum(anchos)), I(rh * (len(filas) + 1)))
-    tbl = gf.table
-    for j, w in enumerate(anchos):
-        tbl.columns[j].width = I(w)
-    for r in tbl.rows:
-        r.height = I(rh)
-
-    def cel(cell, txt, bold, color, fill, sz):
-        cell.margin_left = cell.margin_right = I(0.1)
-        cell.margin_top = cell.margin_bottom = I(0.04)
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        p = cell.text_frame.paragraphs[0]
-        for rr in list(p.runs):
-            rr._r.getparent().remove(rr._r)
-        r = p.add_run()
-        r.text = txt
-        r.font.size = Pt(sz)
-        r.font.bold = bold
-        r.font.color.rgb = color
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = fill
-        tcPr = cell._tc.get_or_add_tcPr()
-        for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
-            ln = etree.Element(qn(tag), w="9525")
-            sf = etree.SubElement(ln, qn("a:solidFill"))
-            etree.SubElement(sf, qn("a:srgbClr")).set("val", "B8C9E6")
-            tcPr.append(ln)
-        for e in [e for e in tcPr if e.tag == qn("a:solidFill")]:
-            tcPr.remove(e)
-            tcPr.append(e)
-
-    for j, h in enumerate(encabezado):
-        cel(tbl.cell(0, j), h, True, WHITE, NAVY, size_h)
-    for i, fila in enumerate(filas, 1):
-        fondo = LIGHT if i % 2 else WHITE
-        for j, t in enumerate(fila):
-            cel(tbl.cell(i, j), t, j == 0, NAVY if j == 0 else TEXT, fondo, size)
-    tbl._tbl.tblPr.set("bandRow", "0")
-    return tbl
-
-
-def s_coherencia(prs, base, d):
-    s = nueva(prs, base, "COHERENCIA DEL PROYECTO")
-    filas = [
-        ("P1 Procedimientos y reglas", "OE1 Identificar licitaciones\nOE2 Identificar requisitos y reglas", "Fases 1–2", "Variables 1–2"),
+def s_coherencia(D, d):
+    s, L = D.slide("Coherencia del proyecto", 30,
+        "Esta tabla muestra la simetría entre preguntas y objetivos: la pregunta 1 cubre los objetivos 1 y 2, la "
+        "2 el objetivo 3, la 3 los objetivos 4 y 5 y la 4 el objetivo 6. Cada objetivo tiene su fase y sus "
+        "variables, de modo que todo lo que se pregunta se ejecuta y se mide.")
+    cab = ["Pregunta secundaria", "Objetivos específicos", "Fases", "Variables"]
+    datos = [
+        ("P1 Procedimientos de evaluación: requisitos y reglas", "OE1 Identificar licitaciones\nOE2 Identificar requisitos y reglas", "Fases 1–2", "Variables 1–2"),
         ("P2 Métodos más apropiados", "OE3 Comparar métodos", "Fase 3", "Variable 3"),
-        ("P3 Diseño e implementación del prototipo", "OE4 Definir arquitectura\nOE5 Implementar prototipo", "Fases 4–5", "Variables 4–5"),
-        ("P4 Diferencias de tiempo de evaluación y errores", "OE6 Evaluar el prototipo", "Fases 6–8", "Variables 6–11"),
+        ("P3 Diseño e implementación del prototipo web", "OE4 Definir arquitectura y herramientas\nOE5 Implementar prototipo web", "Fases 4–5", "Variables 4–5"),
+        ("P4 Tiempo de evaluación y errores de cálculo", "OE6 Evaluar el prototipo web", "Fases 6–8", "Variables 6–11"),
     ]
-    assert len(d["secundarias"]) == 4 and len(d["especificos"]) == 6
-    tabla_generica(s, X0, Y0 + 0.1, (3.7, 4.0, 1.7, 2.1), 0.85, ("Pregunta", "Objetivos", "Fases", "Variables"),
-                   filas, size=18, size_h=18)
+    anchos = [3.8, 4.1, 1.65, 1.8]
+    sz = 17
+
+    def cel(t, fill, bold=False, color="19263A", sz=sz):
+        ps = [Par(x, sz, color, bold) for x in t.split("\n")]
+        return {"pars": ps, "fill": fill}
+    filas = [[cel(c, "062359", True, "FFFFFF") for c in cab]]
+    altos = [0.45]
+    for k, r in enumerate(datos):
+        fill = "F2F7FC" if k % 2 == 0 else "FFFFFF"
+        filas.append([cel(r[0], fill, True, "062359"), cel(r[1], fill), cel(r[2], fill), cel(r[3], fill)])
+        altos.append(max(alto_texto(r[0], anchos[0] - 0.14, sz, True),
+                         sum(alto_texto(x, anchos[1] - 0.14, sz) for x in r[1].split("\n"))) + 0.18)
+    L.tabla(X0, Y0, anchos, filas, altos)
+    yb = Y0 + sum(altos) * 1.08 + 0.2
+    L.recuadro(X0, yb, W0, 0.65, 0.25)
+    L.texto(X0 + 0.3, yb, W0 - 0.6, 0.65, Par(
+        "Cada pregunta tiene sus objetivos, fases y variables: lo que se pregunta se ejecuta y se mide", 16, "tx2", True), "ctr")
+    assert yb + 0.65 <= YMAX, yb + 0.65
     return s
 
 
-def s_importancia(prs, base, d):
-    s = nueva(prs, base, "IMPORTANCIA DEL PROYECTO")
-    cw = 5.65
-    tarjeta_con_titulo(s, X0, Y0, cw, 3.45, "Fundamentación", [
-        P("Evaluar con varios criterios es un problema de decisión multicriterio", bullet=True, after=6),
-        P("El cálculo manual puede demandar tiempo y arriesgar errores " + c(7), bullet=True, after=6),
-        P("Elegir el método exige una comparación fundamentada", bullet=True),
+def s_importancia(D, d):
+    s, L = D.slide("Importancia del proyecto", 40,
+        "Fundamentación: evaluar con varios criterios es un problema multicriterio, el cálculo manual puede "
+        "demandar tiempo y errores, y la fórmula elegida puede cambiar la oferta seleccionada. Impacto: "
+        "evaluadores, instituciones, sociedad e investigación. Aclarar qué se mide: el trabajo mide las variables "
+        "6 a 11, es decir, correcta aplicación, reproducibilidad, trazabilidad, tiempo, errores y validación de "
+        "expertos; los demás impactos son beneficios esperados, no medidos. El prototipo apoya y la adjudicación "
+        "sigue siendo de la autoridad competente.")
+    h = 3.7
+    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
+    L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("FUNDAMENTACIÓN", 14, "accent2", True))
+    L.texto(X0 + 0.27, Y0 + 0.65, 5.0, h - 0.75, [
+        Par(f"Evaluar con varios criterios es un problema de decisión multicriterio {cita(3)}", 17, bullet=True, aft=8),
+        Par(f"El cálculo manual puede demandar tiempo y presentar errores {cita(7)}", 17, bullet=True, aft=8),
+        Par(f"La fórmula de puntuación puede cambiar la oferta seleccionada {cita(9)}", 17, bullet=True, aft=8),
     ])
-    tarjeta_con_titulo(s, X0 + cw + 0.2, Y0, cw, 3.45, "Impacto esperado", [
-        P(("Evaluadores: ", {"bold": True, "color": NAVY}), "menos tiempo y menos errores de cálculo", bullet=True, after=6),
-        P(("Instituciones: ", {"bold": True, "color": NAVY}), "criterios, ponderaciones y evidencias registrados", bullet=True, after=6),
-        P(("Sociedad: ", {"bold": True, "color": NAVY}), "clasificación explicable y verificable", bullet=True, after=6),
-        P(("Investigación: ", {"bold": True, "color": NAVY}), "comparación documentada de métodos", bullet=True),
+    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.2)
+    L.texto(X0 + 6.07, Y0 + 0.2, 5.0, 0.3, Par("IMPACTO", 14, "accent1", True))
+    L.texto(X0 + 6.07, Y0 + 0.65, 5.0, h - 0.75, [
+        Par("**Evaluadores:** menos tiempo y menos errores de cálculo (medido: variables 9\u00a0y\u00a010)", 17, bullet=True, aft=6),
+        Par("**Instituciones:** registro de criterios y evidencias (medido: variable 8)", 17, bullet=True, aft=6),
+        Par("**Sociedad:** clasificación explicable (beneficio esperado, no medido)", 17, bullet=True, aft=6),
+        Par("**Investigación:** comparación documentada (beneficio esperado, no medido)", 17, bullet=True, aft=6),
     ])
-    caja(s, X0, Y0 + 3.55, W0, 1.1, [
-        P("La decisión de adjudicación sigue correspondiendo a las autoridades competentes",
-          size=20, italic=True, color=NAVY, align=PP_ALIGN.CENTER, after=4),
-        P("Se miden trazabilidad, tiempo y errores (variables 8 a 10) y las variables 6, 7 y 11; "
-          "los demás impactos son beneficios esperados", size=20, italic=True, color=NAVY,
-          align=PP_ALIGN.CENTER)],
-         fill=None, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE)
-    notas(s, 30, "Fundamentación: la evaluación manual con varios criterios consume tiempo y es propensa a errores "
-                 "de cálculo, y elegir método requiere comparar. Impacto: cuatro beneficiarios. Cerrar con la aclaración "
-                 "importante: el prototipo apoya, la adjudicación sigue siendo de la autoridad. Lo que el trabajo mide es trazabilidad, tiempo y errores; el resto son beneficios esperados, no medidos.")
+    y2 = Y0 + h + 0.2
+    L.recuadro(X0, y2, W0, YMAX - y2, 0.2)
+    L.texto(X0 + 0.3, y2, W0 - 0.6, YMAX - y2, Par(
+        "Se miden las variables 6 a 11; los demás impactos son beneficios esperados. La adjudicación sigue "
+        "correspondiendo a las autoridades competentes", 16, "tx2", True), "ctr")
+    for tx in (d,):
+        pass
     return s
 
 
-def s_marco_metodos(prs, base, d):
-    s = nueva(prs, base, "MARCO TEÓRICO: CONCEPTOS CLAVE")
-    caja(s, X0, Y0, W0, 0.62, [P("Análisis de decisiones multicriterio: estructurar alternativas, criterios y preferencias",
-                                  size=20, bold=True, color=WHITE, align=PP_ALIGN.CENTER)],
-         fill=NAVY, anchor=MSO_ANCHOR.MIDDLE)
-    metodos = [
-        ("MAVT", "Funciones de valor aditivas", 14),
-        ("AHP", "Prioridades jerárquicas por comparaciones por pares", 17),
-        ("TOPSIS", "Cercanía a la solución ideal", 25),
-        ("VIKOR", "Solución de compromiso", 26),
-        ("ELECTRE", "Relaciones de sobreclasificación", 18),
-        ("PROMETHEE", "Funciones de preferencia y flujos", 16),
-        ("MOORA", "Análisis de razones", 19),
-    ]
-    gap = 0.22
-    cw = (W0 - 3 * gap) / 4
-    ch = 1.78
-    for i, (nombre, desc, ref) in enumerate(metodos):
-        fila, col = divmod(i, 4)
-        x = X0 + col * (cw + gap)
-        y = Y0 + 0.82 + fila * (ch + 0.16)
-        cita = c(ref)
-        caja(s, x, y, cw, ch, [
-            P((nombre + " ", {"bold": True, "color": NAVY, "size": 22}), (cita, {"size": 16, "color": GRAY}), after=4),
-            P(desc, size=20),
-        ], fill=LIGHT, line=BORDER, margins=(0.14, 0.1, 0.1, 0.05))
-        caja(s, x, y, 0.07, ch, fill=BLUE)
-    x = X0 + 3 * (cw + gap)
-    y = Y0 + 0.82 + (ch + 0.16)
-    caja(s, x, y, cw, ch, [P("Ninguno se considera preferible hasta aplicar la comparación (Fase 3)",
-                              size=20, italic=True, color=NAVY, align=PP_ALIGN.CENTER)],
-         fill=None, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE)
-    notas(s, 40, "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la "
-                 "solución ideal, compromiso, sobreclasificación, flujos de preferencia y razones. Cada uno exige "
-                 "información diferente. Insistir en que no se favorece a ninguno: la selección se hará en la Fase 3, "
-                 "con los casos y la matriz de comparación.")
-    return s
-
-
-def s_marco_legal(prs, base, d):
-    s = nueva(prs, base, "MARCO TEÓRICO: LEGAL Y ANTECEDENTES")
-    cw = 5.65
-    tarjeta_con_titulo(s, X0, Y0, cw, 3.95, "Marco legal", [
-        P(("Ley N.º 7021/2022 ", {"bold": True, "color": NAVY}), c(1) + ": Sistema Nacional de Suministro Público",
-          bullet=True, after=9),
-        P(("Decreto N.º 2264/2024 ", {"bold": True, "color": NAVY}), c(2) + ": reglamenta la ley; exige criterios ligados al objeto y ponderaciones relativas",
-          bullet=True, after=9),
-        P(("Ley N.º 2051/2003: ", {"bold": True, "color": NAVY}), "régimen anterior, abrogado",
-          bullet=True, after=9),
-        P(("PTI: ", {"bold": True, "color": NAVY}), "régimen propio, distinto de la Ley N.º 7021/2022",
-          bullet=True),
-    ])
-    tarjeta_con_titulo(s, X0 + cw + 0.2, Y0, cw, 3.95, "Antecedentes", [
-        P("Las fórmulas de puntuación pueden cambiar la oferta seleccionada", bullet=True, after=9),
-        P("AHP, TOPSIS y funciones de valor aplicados a ofertas", bullet=True, after=9),
-        P("Divulgar el modelo completo favorece la transparencia", bullet=True, after=9),
-        P("Ningún antecedente revisado compara métodos en contrataciones paraguayas", bullet=True),
-    ])
-    caja(s, X0, Y0 + 4.12, W0, 0.55, [P("Casos de la DNCP y del PTI: regímenes distintos, analizados por separado",
-                                         size=20, italic=True, color=NAVY, align=PP_ALIGN.CENTER)],
-         fill=None, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE)
-    notas(s, 35, "Marco legal: la Ley 7021/2022 y su Decreto reglamentario son el régimen vigente; la Ley 2051/2003 "
-                 "rigió antes y el PTI tiene reglas propias, por eso se presentan por separado. Antecedentes: muestran "
-                 "que la fórmula importa y que la transparencia exige describir el modelo completo, pero ninguno compara "
-                 "métodos para Paraguay. Esa es la brecha.")
-    return s
-
-
-def s_metodo_tipo(prs, base, d):
-    s = nueva(prs, base, "MÉTODO: ENFOQUE Y DATOS")
-    items = [
-        ("Tipo", "Aplicada, con componente de I+D tecnológico"),
-        ("Enfoque", "Cuantitativo: indicadores definidos antes de medir"),
-        ("Alcance", "Descriptivo y comparativo"),
-        ("Diseño", "Documental retrospectivo (no experimental) y comparación controlada manual vs. prototipo"),
-        ("Población y muestra", "Procedimientos de la DNCP y del PTI; muestreo no probabilístico intencional"),
-        ("Tratamiento de datos", "Matriz de extracción con fuente, verificación cruzada y depuración; sin suponer datos"),
-    ]
-    gap = 0.2
-    cw = (W0 - 2 * gap) / 3
-    ch = 2.2
-    for i, (lab, txt) in enumerate(items):
-        fila, col = divmod(i, 3)
-        x = X0 + col * (cw + gap)
-        y = Y0 + fila * (ch + 0.22)
-        caja(s, x, y, cw, 0.5, [P(lab, size=22, bold=True, color=WHITE)], fill=NAVY,
-             anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.03, 0.1, 0.03))
-        caja(s, x, y + 0.5, cw, ch - 0.5, [P(txt, size=20)], fill=LIGHT, line=BORDER,
-             anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.05, 0.12, 0.05))
-    notas(s, 50, "Investigación aplicada con desarrollo tecnológico, enfoque cuantitativo y alcance descriptivo y "
-                 "comparativo. El diseño combina un componente documental retrospectivo, sin modificar los datos, con una "
-                 "comparación controlada: los dos investigadores hacen las mismas tareas a mano, en una hoja de cálculo de uso general sin plantillas preprogramadas, y con el prototipo. "
-                 "Casos de la DNCP y del PTI por muestreo intencional; cada dato se vincula con su fuente y se verifica de forma cruzada.")
-    return s
-
-
-def s_metodo_fases(prs, base, d):
-    s = nueva(prs, base, "MÉTODO: DISEÑO EN 8 FASES")
-    nombres = [
-        "Recopilación y preselección de los casos de estudio",
-        "Extracción y verificación de los datos y las reglas",
-        "Comparación y selección de los métodos multicriterio",
-        "Especificación y diseño del prototipo web",
-        "Desarrollo y verificación del prototipo web",
-        "Preparación de la evaluación comparativa",
-        "Ejecución de las pruebas",
-        "Análisis y documentación de los resultados",
-    ]
-    bw, bh, gap = 2.65, 1.7, 0.3
-    ys = [Y0 + 0.02, Y0 + 0.02 + bh + 0.5]
-    pos = {}
-    for i in range(8):
-        fila, k = divmod(i, 4)
-        col = k if fila == 0 else 3 - k
-        x = X0 + col * (bw + gap)
-        y = ys[fila]
-        pos[i] = (x, y)
-        caja(s, x, y, bw, bh, [P((f"{i + 1}. ", {"bold": True}), nombres[i], size=20, color=WHITE)],
-             fill=NAVY if i != 4 else BLUE, anchor=MSO_ANCHOR.MIDDLE, margins=(0.14, 0.05, 0.1, 0.05))
-    for i in range(7):
-        (x1, y1), (x2, y2) = pos[i], pos[i + 1]
-        if i < 3:
-            linea(s, x1 + bw, y1 + bh / 2, x2, y2 + bh / 2, color=GRAY)
-        elif i == 3:
-            linea(s, x1 + bw / 2, y1 + bh, x2 + bw / 2, y2, color=GRAY)
-        else:
-            linea(s, x1, y1 + bh / 2, x2 + bw, y2 + bh / 2, color=GRAY)
-    # retorno 7 -> 5
-    (x7, y7), (x5, y5) = pos[6], pos[4]
-    yb = y7 + bh + 0.27
-    linea(s, x7 + bw / 2, y7 + bh, x7 + bw / 2, yb, color=BLUE, flecha=False, dash=True)
-    linea(s, x7 + bw / 2, yb, x5 + bw / 2, yb, color=BLUE, flecha=False, dash=True)
-    linea(s, x5 + bw / 2, yb, x5 + bw / 2, y5 + bh, color=BLUE, flecha=True, dash=True)
-    texto(s, x7 + bw / 2 + 0.1, yb + 0.03, 4.4, 0.75,
-          [P("Correcciones: nueva fijación y repetición de las pruebas afectadas", size=20,
-             italic=True, color=BLUE)])
-    texto(s, X0, yb - 0.08, 4.3, 0.62,
-          [P("Predominantemente secuenciales, con superposiciones y retornos", size=20,
-             italic=True, color=NAVY)])
-    notas(s, 60, "Ocho fases predominantemente secuenciales definidas a partir de los objetivos específicos. Fases 1 y 2: componente "
-                 "documental, casos y reglas. Fase 3: comparación y selección de métodos. Fases 4 y 5: diseño y desarrollo del "
-                 "prototipo. Fases 6 a 8: preparar y ejecutar las pruebas y analizar resultados. La flecha punteada indica "
-                 "que, si las pruebas detectan correcciones, se vuelve a la Fase 5 y se repiten las pruebas afectadas.")
-    return s
-
-
-def s_metodo_proto(prs, base, d):
-    s = nueva(prs, base, "MÉTODO: PROTOTIPO Y VALIDACIÓN")
-    LX, LW, LH, GAP = 2.2, 10.6, 1.05, 0.32
-    ys = [Y0 + k * (LH + GAP) for k in range(3)]
-
-    def capa(y, nombre, cajas, anchos, flechas=True):
-        caja(s, LX, y, LW, LH, [P(nombre, size=16, bold=True, color=NAVY)], fill=LIGHT, line=BORDER,
-             margins=(0.12, 0.03, 0.1, 0.02))
-        x = LX + 0.1
-        centros = []
-        for k, (t, w) in enumerate(zip(cajas, anchos)):
-            caja(s, x, y + 0.36, w, 0.62, [P(t, size=15, color=TEXT, align=PP_ALIGN.CENTER)],
-                 fill=WHITE, line=BLUE, line_w=1.25, anchor=MSO_ANCHOR.MIDDLE, margins=(0.04, 0.02, 0.04, 0.02))
-            if flechas and k < len(cajas) - 1:
-                linea(s, x + w, y + 0.67, x + w + 0.2, y + 0.67, color=GRAY, w=1.5)
-            centros.append(x)
-            x += w + 0.2
-
-    capa(ys[0], "Capa de presentación (interfaz)",
-         ["Registro del caso", "Configuración de reglas", "Incorporación de ofertas", "Revisión de datos",
-          "Resultados y trazabilidad"], [1.92] * 5)
-    capa(ys[1], "Lógica de evaluación (motor de cálculo)",
-         ["Verificación de requisitos obligatorios", "Puntuación por criterio", "Agregación",
-          "Ordenamiento y desempate"], [3.1, 2.4, 1.9, 2.4])
-    capa(ys[2], "Almacenamiento (base de datos)",
-         ["Procedimientos, ofertas, criterios, reglas, evidencias y resultados",
-          "Registro de cada ejecución: datos, parámetros, fecha y versión"], [6.3, 3.9], flechas=False)
-    # Evaluador
-    caja(s, 0.55, ys[0] + 0.25, 1.35, 0.6, [P("Evaluador", size=16, bold=True, color=WHITE, align=PP_ALIGN.CENTER)],
-         fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.02, 0.02, 0.02, 0.02), shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    c1 = linea(s, 1.9, ys[0] + 0.55, LX, ys[0] + 0.55, color=NAVY, w=2)
-    ln = c1.line._get_or_add_ln()
-    he = etree.SubElement(ln, qn("a:headEnd"))
-    he.set("type", "triangle")
-    # flechas entre capas
-    def vflecha(x, y1, y2, doble=False, color=NAVY):
-        c = linea(s, x, y1, x, y2, color=color, w=2)
-        if doble:
-            e = etree.SubElement(c.line._get_or_add_ln(), qn("a:headEnd"))
-            e.set("type", "triangle")
-
-    y1b = ys[0] + LH
-    vflecha(5.0, y1b, ys[1])
-    texto(s, 5.1, y1b, 3.6, GAP, [P("datos y reglas configuradas", size=14, color=GRAY)],
-          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
-    vflecha(9.4, ys[1], y1b)
-    texto(s, 9.5, y1b, 3.3, GAP, [P("puntuaciones y ordenamiento", size=14, color=GRAY)],
-          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
-    y2b = ys[1] + LH
-    vflecha(5.0, y2b, ys[2], doble=True)
-    texto(s, 5.1, y2b, 3.6, GAP, [P("lectura y almacenamiento", size=14, color=GRAY)],
-          anchor=MSO_ANCHOR.MIDDLE, margins=(0.03, 0, 0, 0))
-    caja(s, 0.55, 5.55, 12.2, 0.72, [P(("Instrumentos y validación: ", {"bold": True, "color": NAVY}),
-                                        "hoja de cálculo de uso general y prototipo, con los mismos datos y reglas; tiempo y errores "
-                                        "con casos reconstruidos; expertos externos con cuestionario Likert de 1 a 5", size=18)],
-         fill=LIGHT, line=NAVY, line_w=1.5, anchor=MSO_ANCHOR.MIDDLE, margins=(0.15, 0.03, 0.12, 0.03))
-    notas(s, 55, "Arquitectura en tres capas: el evaluador usa la interfaz (registro del caso, reglas, ofertas, revisión y "
-                 "resultados con trazabilidad); el motor de cálculo verifica requisitos, puntúa, agrega y ordena; la base de datos "
-                 "guarda todo y el registro de cada ejecución para reproducirla. Así el motor se verifica aparte de la interfaz. "
-                 "Validación: mismos casos a mano (hoja de cálculo de uso general) y con el prototipo; tiempo y errores se miden con los casos reconstruidos y los escenarios controlados sirven para correcta aplicación y reproducibilidad; cuestionario a expertos externos.")
-    return s
-
-
-def s_metodo_crono(prs, base, d):
-    s = nueva(prs, base, "MÉTODO: CRONOGRAMA")
-    meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago"]
-    nombres = ["1. Recopilación de casos", "2. Extracción y verificación", "3. Comparación de métodos",
-               "4. Diseño del prototipo", "5. Desarrollo y verificación", "6. Preparación de pruebas",
-               "7. Ejecución de pruebas", "8. Análisis y resultados"]
-    assert sum(d["tareas_fase"].values()) == 45 and len(d["tareas_fase"]) == 8
-    lw, tw, mw = 4.1, 1.1, 0.79
-    hh, rh = 0.5, 0.5
-    y = Y0
-    xm = X0 + lw + tw
-    caja(s, X0, y, lw, hh, [P("Fase", size=18, bold=True, color=WHITE)], fill=NAVY, anchor=MSO_ANCHOR.MIDDLE,
-         margins=(0.12, 0.02, 0.05, 0.02))
-    caja(s, X0 + lw, y, tw, hh, [P("Tareas", size=18, bold=True, color=WHITE, align=PP_ALIGN.CENTER)],
-         fill=NAVY, anchor=MSO_ANCHOR.MIDDLE, margins=(0.02, 0.02, 0.02, 0.02))
-    for j, m in enumerate(meses):
-        caja(s, xm + j * mw, y, mw, hh, [P(m, size=18, bold=True, color=WHITE, align=PP_ALIGN.CENTER)],
-             fill=NAVY, line=WHITE, line_w=0.75, anchor=MSO_ANCHOR.MIDDLE, margins=(0, 0, 0, 0))
-    for i in range(8):
-        yr = y + hh + i * rh
-        fondo = LIGHT if i % 2 == 0 else WHITE
-        caja(s, X0, yr, lw + tw + 8 * mw, rh, fill=fondo, line=BORDER, line_w=0.5)
-        texto(s, X0, yr, lw, rh, [P(nombres[i], size=18, bold=False)], anchor=MSO_ANCHOR.MIDDLE,
-              margins=(0.12, 0.02, 0.05, 0.02))
-        texto(s, X0 + lw, yr, tw, rh, [P(str(d["tareas_fase"][i + 1]), size=18, bold=True, color=NAVY,
-                                           align=PP_ALIGN.CENTER)], anchor=MSO_ANCHOR.MIDDLE,
-              margins=(0, 0, 0, 0))
-        ms = d["fases_meses"][i + 1]
-        a, b = min(ms), max(ms)
-        assert ms == list(range(a, b + 1)), f"fase {i + 1} con meses discontinuos"
-        caja(s, xm + a * mw + 0.04, yr + 0.1, (b - a + 1) * mw - 0.08, rh - 0.2, fill=NAVY,
-             shape=MSO_SHAPE.ROUNDED_RECTANGLE)
-    for j in range(9):
-        xg = xm + j * mw
-        ln = linea(s, xg, y + hh, xg, y + hh + 8 * rh, color=BORDER, w=0.5, flecha=False)
-    texto(s, X0, y + hh + 8 * rh + 0.1, 8.6, 0.45,
-          [P("45 tareas en 8 fases · enero a agosto de 2027", size=20, bold=True, color=NAVY)])
-    notas(s, 45, "El trabajo se ejecuta entre enero y agosto de 2027, con 45 tareas repartidas en las ocho fases. "
-                 "Las primeras fases son consecutivas; hay solapes planificados: por ejemplo, la convocatoria de los expertos "
-                 "arranca durante el desarrollo, y la preparación de pruebas se superpone con el final del desarrollo. "
-                 "La Fase 5 concentra más tareas junto con la Fase 3.")
-    return s
-
-
-def tabla_ops(prs, base, d):
-    s = nueva(prs, base, "MÉTODO: VARIABLES E INDICADORES")
-    filas = [
-        ("OE1 Identificar casos", "1. Completitud documental",
-         "Casos examinados, preseleccionados, descartados e incluidos"),
-        ("OE2 Requisitos y reglas", "2. Parámetros y reglas",
-         "Cantidad de requisitos y criterios; reglas con su fuente"),
-        ("OE3 Comparar métodos", "3. Compatibilidad de métodos",
-         "Compatibilidad, propiedades demostradas y sensibilidad"),
-        ("OE4 Arquitectura", "4. Cobertura de herramientas",
-         "% de requerimientos cubiertos por las herramientas"),
-        ("OE5 Implementar", "5. Operatividad funcional",
-         "% de funciones verificadas respecto de las previstas"),
-        ("OE6 Evaluar el prototipo", "6. Correcta aplicación de métodos",
-         "% de pruebas concordantes con la referencia, por método"),
-        (None, "7. Reproducibilidad", "% de pares de ejecuciones equivalentes, por método"),
-        (None, "8. Nivel de trazabilidad", "% de resultados con trazabilidad completa"),
-        (None, "9. Duración de la evaluación", "Minutos por caso y modalidad (casos reconstruidos)"),
-        (None, "10. Frecuencia de errores", "Cantidad y proporción de errores (casos reconstruidos)"),
-        (None, "11. Validación de expertos", "Mediana por dimensión y % de ítems con valoración ≥ 4"),
-    ]
-    assert len(filas) == d["n_variables"] == 11
-    rh = 0.385
-    gf = s.shapes.add_table(len(filas) + 1, 3, I(X0), I(Y0), I(W0), I(rh * (len(filas) + 1)))
-    tbl = gf.table
-    for j, w in enumerate((2.45, 3.25, 5.8)):
-        tbl.columns[j].width = I(w)
-    for r in tbl.rows:
-        r.height = I(rh)
-
-    def celda(cell, txt, bold=False, color=TEXT, fill=None, size=15):
-        cell.margin_left = cell.margin_right = I(0.08)
-        cell.margin_top = cell.margin_bottom = I(0.03)
-        cell.vertical_anchor = MSO_ANCHOR.MIDDLE
-        tf = cell.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        for rr in list(p.runs):
-            rr._r.getparent().remove(rr._r)
-        r = p.add_run()
-        r.text = txt
-        r.font.size = Pt(size)
-        r.font.bold = bold
-        r.font.color.rgb = color
-        if fill is not None:
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = fill
-        tcPr = cell._tc.get_or_add_tcPr()
-        for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
-            ln = etree.Element(qn(tag), w="9525")
-            sf = etree.SubElement(ln, qn("a:solidFill"))
-            etree.SubElement(sf, qn("a:srgbClr")).set("val", "B8C9E6")
-            tcPr.append(ln)
-        # el relleno debe ir después de las líneas: reordenar (lnL..lnB antes de solidFill)
-        fills = [e for e in tcPr if e.tag in (qn("a:solidFill"), qn("a:noFill"))]
-        for e in fills:
-            tcPr.remove(e)
-            tcPr.append(e)
-
-    for j, h in enumerate(("Objetivo específico", "Variable", "Indicador")):
-        celda(tbl.cell(0, j), h, bold=True, color=WHITE, fill=NAVY, size=16)
-    for i, (oe, var, ind) in enumerate(filas, 1):
-        fondo = LIGHT if i % 2 else WHITE
-        celda(tbl.cell(i, 0), oe or "", bold=True, color=NAVY, fill=fondo)
-        celda(tbl.cell(i, 1), var, fill=fondo)
-        celda(tbl.cell(i, 2), ind, fill=fondo)
-    tbl.cell(6, 0).merge(tbl.cell(11, 0))
-    tbl.cell(6, 0).vertical_anchor = MSO_ANCHOR.MIDDLE
-    # evitar el estilo por defecto con bandas
-    tblPr = tbl._tbl.tblPr
-    tblPr.set("bandRow", "0")
-    tblPr.set("firstRow", "1")
-    notas(s, 45, "Cada objetivo específico se mide con variables e indicadores definidos antes de medir: 11 variables en total. "
-                 "Los primeros cinco objetivos se verifican con conteos y porcentajes de avance; el objetivo 6 concentra seis variables: "
-                 "correcta aplicación, reproducibilidad, trazabilidad, duración, errores y validación de expertos. "
-                 "No leer la tabla: destacar duración y errores, que se miden con casos reconstruidos y responden la pregunta secundaria 4; las variables 6 y 7 usan también escenarios controlados.")
-    return s
-
-
-NOTAS_FINAL = [
-    (15, "Presentarse: nombres, carrera y orientador. Decir el título en una frase: métodos multicriterio para evaluar licitaciones, con un prototipo web."),
-    (15, "Anticipar los seis bloques. Avisar que el Método ocupa la mayor parte del tiempo porque es lo que más se evalúa."),
-    (55, "Las compras públicas se evalúan con varios criterios, escalas y ponderaciones, y la ley exige transparencia e imparcialidad. "
-         "Eso es un problema multicriterio, y el método elegido puede cambiar el orden de las ofertas. "
-         "La brecha: los antecedentes no comprueban su adecuación a Paraguay ni mejoras de una implementación informática frente a lo manual. "
-         "De ahí la pregunta principal; decirla con palabras propias."),
-    (45, "La pregunta principal se abre en cuatro secundarias que siguen el orden del trabajo: qué reglas hay que representar, "
-         "qué métodos conviene usar, cómo implementarlos y qué diferencia hay entre evaluar a mano y con el prototipo. "
-         "Resumir cada una en una frase, sin leer."),
-    (50, "Cuatro límites: el recorte temático y temporal (DNCP y PTI, 2023 a 2026), los casos que entran (sin número fijo: pueden sumarse hasta su fijación en la tarea 6.5), "
-         "que solo se comparan métodos multicriterio, y más de uno, y qué hace el prototipo. Detenerse en el recuadro de no alcance: no gestiona la contratación completa, no adjudica, "
-         "no hace seguimiento longitudinal y las conclusiones valen solo para los casos seleccionados."),
-    (55, "El objetivo general es desarrollar el prototipo web de soporte a la decisión. La hipótesis tiene dos partes que luego se contrastan: "
-         "reduce el tiempo de evaluación y apoya la decisión humana con transparencia, trazabilidad y objetividad frente al método manual. "
-         "Decir 'apoya', no 'reemplaza'."),
-    (40, "Seis objetivos específicos que siguen el orden del trabajo: identificar casos y reglas (1 y 2), comparar métodos (3), "
-         "definir arquitectura e implementar (4 y 5) y evaluar el prototipo (6): escenarios controlados y, para tiempo de evaluación y errores de cálculo, casos reconstruidos. "
-         "Cada uno corresponde a una o más fases del método."),
-    (35, "Esta tabla muestra la coherencia: las cuatro preguntas se agrupan sobre los seis objetivos. La pregunta 1 cubre los objetivos 1 y 2, "
-         "la 2 el objetivo 3, la 3 los objetivos 4 y 5 y la 4 el objetivo 6. Cada objetivo tiene su fase y su variable, "
-         "de modo que todo lo que se pregunta se ejecuta y se mide."),
-    (40, "Fundamentación: la evaluación manual con varios criterios puede demandar tiempo y errores de cálculo, y elegir método exige comparar. "
-         "Impacto: evaluadores, instituciones, sociedad e investigación. Cerrar con dos aclaraciones: el prototipo apoya y la adjudicación sigue siendo de la autoridad; "
-         "y el trabajo solo mide trazabilidad, tiempo y errores (variables 8 a 10) más las variables 6, 7 y 11: los demás impactos son beneficios esperados, no medidos."),
-    (45, "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la solución ideal, compromiso, "
-         "sobreclasificación, flujos de preferencia y razones. Cada uno exige información diferente. "
-         "Insistir en que no se favorece a ninguno: la selección se hace en la Fase 3, con los casos y la matriz de comparación."),
-    (45, "Marco legal: la Ley 7021/2022 y su Decreto son el régimen vigente; la Ley 2051/2003 rigió antes y el PTI tiene reglas propias, "
-         "por eso los casos de ambos se analizan por separado. Antecedentes: la fórmula de puntuación importa y la transparencia exige "
-         "describir el modelo completo, pero ninguno compara métodos para Paraguay."),
-    (70, "Qué es: investigación aplicada con componente de desarrollo tecnológico, de enfoque cuantitativo y alcance descriptivo y comparativo. "
-         "Por qué: los indicadores se definen antes de medir para no sesgar las conclusiones. "
-         "Diseño: un componente documental retrospectivo, sin modificar datos, y una comparación controlada en la que los dos investigadores "
-         "hacen las mismas tareas a mano, en una hoja de cálculo de uso general sin plantillas preprogramadas, y con el prototipo. "
-         "Datos: casos de la DNCP y del PTI por muestreo intencional; cada dato se vincula con su fuente y se verifica de forma cruzada."),
-    (90, "Ocho fases predominantemente secuenciales, con las superposiciones y los retornos que se indican, definidas a partir de los objetivos específicos. Fases 1 y 2: casos y reglas, el componente documental; los casos no son un conjunto cerrado y, si resultan insuficientes, se vuelve a la tarea 1.1. "
-         "Fase 3: comparar y seleccionar métodos antes de programar nada; se implementa más de un método, con enfoques de agregación distintos; solo se descartan los incompatibles con los pliegos, los no determinables se mantienen con supuestos explícitos y pueden sumarse otros métodos del marco teórico. Fases 4 y 5: diseño y desarrollo del prototipo, con cálculos de "
-         "referencia independientes del código. Fases 6 a 8: preparar y ejecutar las pruebas y analizar los resultados. "
-         "La flecha punteada: si las pruebas detectan correcciones, se vuelve a la Fase 5 y se repiten las pruebas afectadas."),
-    (85, "Arquitectura en tres capas: el evaluador usa la interfaz; el motor de cálculo verifica requisitos, puntúa, agrega y ordena; "
-         "la base guarda los datos y el registro de cada ejecución. Por qué: así el motor se verifica aparte de la interfaz y cada resultado "
-         "se puede reproducir. Cómo se mide: los investigadores evalúan los mismos casos a mano (hoja de cálculo de uso general) y con el prototipo, "
-         "se comparan tiempo y errores contra un cálculo de referencia con los casos reconstruidos, los escenarios controlados se usan para correcta aplicación y reproducibilidad, y expertos externos responden un cuestionario Likert. "
-         "Se dice que la automatización reduce cuando la mediana de las diferencias por pares, manual menos automatizada, es positiva y favorable en la mayoría de los pares; sin pruebas de significación y válido solo para los casos estudiados."),
-    (70, "El trabajo corre de enero a agosto de 2027, con 45 tareas repartidas en las ocho fases. Hay solapes planificados: la convocatoria de "
-         "expertos arranca durante el desarrollo y la preparación de pruebas se superpone con el final del desarrollo. "
-         "Las Fases 3 y 5 concentran más tareas. Cada barra muestra los meses que ocupa la fase."),
-    (75, "No leer la tabla. Cada objetivo se mide con variables e indicadores definidos antes de medir: son 11 variables. "
-         "Los objetivos 1 a 5 se verifican con conteos y porcentajes; el objetivo 6 concentra seis variables: correcta aplicación, "
-         "reproducibilidad, trazabilidad, duración, errores y validación de expertos. Destacar duración y errores: se miden con los casos reconstruidos (variables 9 y 10) y responden la pregunta 4; las variables 6 y 7 usan además escenarios controlados."),
-    (15, "No se lee. Dejar visible la diapositiva; las referencias están en formato IEEE, numeradas por orden de cita."),
-    (25, "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos."),
+METODOS = [
+    ("MAVT", 14, "Funciones de valor aditivas"),
+    ("AHP", 17, "Prioridades jerárquicas por comparaciones por pares"),
+    ("TOPSIS", 25, "Cercanía a la solución ideal"),
+    ("VIKOR", 26, "Solución de compromiso"),
+    ("ELECTRE", 18, "Relaciones de sobreclasificación"),
+    ("PROMETHEE", 16, "Funciones de preferencia y flujos"),
+    ("MOORA", 19, "Análisis de razones"),
 ]
 
 
-def ref_texto(d, orig):
-    return d["refs"][orig]
+def s_marco_metodos(D, d):
+    s, L = D.slide("Marco teórico: conceptos clave", 40,
+        "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la solución "
+        "ideal, compromiso, sobreclasificación, flujos de preferencia y razones. Cada uno exige información "
+        "diferente y tiene ventajas y dificultades. Insistir en que no se favorece a ninguno: no hay método "
+        "preferido de antemano y la selección se hace en la Fase 3, con los casos y la matriz de comparación.")
+    L.recuadro(X0, Y0, W0, 0.8, 0.25)
+    L.texto(X0 + 0.3, Y0, W0 - 0.6, 0.8, Par(
+        "Análisis de decisiones multicriterio: estructurar alternativas, criterios y preferencias", 17, "tx2", True), "ctr")
+    tw, th, gx, gy = 2.7, 1.7, 0.1633, 0.2
+    for k, (nom, ref, desc) in enumerate(METODOS + [(None, None, None)]):
+        col, fila = k % 4, k // 4
+        x = X0 + col * (tw + gx)
+        y = Y0 + 0.95 + fila * (th + gy)
+        L.tarjeta(x, y, tw, th, "bg2" if k < 7 else "bg1", 0.15)
+        if k < 7:
+            CITADAS.add(ref)
+            L.texto(x + 0.22, y + 0.16, tw - 0.4, 0.4, Par("", 18, runs=[(nom, 18, "tx2", True), (f"  [{ref}]", 14, "accent5", False)]))
+            L.texto(x + 0.22, y + 0.7, tw - 0.4, 0.9, Par(desc, 15))
+        else:
+            L.texto(x + 0.2, y, tw - 0.4, th, Par("Sin método preferido de antemano: se selecciona en la Fase\u00a03", 15, "tx2", True, algn="ctr"), "ctr")
+    return s
 
 
-def renumerar_ref(txt, nuevo):
-    return re.sub(r"^\[\d+\]", f"[{nuevo}]", txt)
+def s_marco_legal(D, d):
+    s, L = D.slide("Marco teórico: legal y antecedentes", 40,
+        "Marco legal: la Ley 7021/2022 y su Decreto 2264/2024 son el régimen vigente; la Ley 2051/2003 rigió antes "
+        "y su aplicación es hoy transitoria, y el PTI tiene reglas propias, por eso los casos de ambos se analizan "
+        "por separado. Antecedentes: la fórmula de puntuación importa, las reglas relativas pueden invertir el "
+        "orden y un modelo de valor aditivo capta las preferencias de forma transparente, pero ninguno determina "
+        "la adecuación de los métodos a Paraguay.")
+    h = 3.85
+    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
+    L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("MARCO LEGAL", 14, "accent2", True))
+    L.texto(X0 + 0.27, Y0 + 0.65, 5.0, h - 0.75, [
+        Par(f"**Ley N.º 7021/2022** {cita(1)}: evaluación según los criterios del pliego y el valor por dinero", 17, bullet=True, aft=7),
+        Par(f"**Decreto N.º 2264/2024** {cita(2)}: criterios ligados al objeto y ponderaciones relativas", 17, bullet=True, aft=7),
+        Par(f"**Ley N.º 2051/2003** {cita(32)}: régimen anterior, de aplicación transitoria", 17, bullet=True, aft=7),
+        Par("**PTI:** régimen propio, distinto de la Ley N.º 7021/2022", 17, bullet=True, aft=7),
+    ])
+    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.2)
+    L.texto(X0 + 6.07, Y0 + 0.2, 5.0, 0.3, Par("ANTECEDENTES", 14, "accent1", True))
+    L.texto(X0 + 6.07, Y0 + 0.65, 5.0, h - 0.75, [
+        Par(f"La fórmula de puntuación puede cambiar la oferta seleccionada {cita(9)}", 17, bullet=True, aft=7),
+        Par(f"Las reglas relativas pueden invertir el orden al agregar o retirar ofertas {cita(4)}", 17, bullet=True, aft=7),
+        Par(f"Un modelo de valor aditivo capta las preferencias con más transparencia que las fórmulas de puntuación {cita(3)}", 17, bullet=True, aft=7),
+        Par("Ninguno determina la adecuación de los métodos a las contrataciones paraguayas", 17, bullet=True, aft=7),
+    ])
+    y2 = Y0 + h + 0.2
+    L.recuadro(X0, y2, W0, YMAX - y2, 0.25)
+    L.texto(X0 + 0.3, y2, W0 - 0.6, YMAX - y2, Par("Casos de la DNCP y del PTI: regímenes distintos, analizados por separado", 16, "tx2", True), "ctr")
+    return s
 
 
-def construir(plantilla, salida):
-    d = datos_md(leer_md())
-    prs = Presentation(str(plantilla))
-    sl = list(prs.slides)
-    portada, indice, modelo, refs_s, cierre = sl
-    base = indice  # origen del logo
-
-    # ---- portada
-    for sh in portada.shapes:
-        if sh.name == "TextBox 9":
-            sh.top, sh.left, sh.width, sh.height = I(2.55), I(0.92), I(11.5), I(2.0)
-            p = sh.text_frame.paragraphs[0]
-            p.runs[0].text = d["titulo"]
-            p.runs[0].font.size = Pt(40)
-            sh.text_frame.word_wrap = True
-        if sh.name == "TextBox 10":
-            sh.top, sh.left, sh.width, sh.height = I(4.85), I(0.92), I(11.5), I(1.6)
-            ps = sh.text_frame.paragraphs
-            ps[0].runs[0].text = d["autor1"] + " y " + d["autor2"]
-            ps[1].runs[0].text = "Orientador: " + d["orientador"]
-            ps[2].runs[0].text = d["fecha"]
-            for p in ps[1:]:
-                p.runs[0].font.size = Pt(20)
-    notas(portada, 15, "Presentarse: nombres, carrera y orientador. Título del trabajo en una frase: métodos "
-                       "multicriterio aplicados a la evaluación de licitaciones, con un prototipo web.")
-    notas(indice, 15, "Mostrar el orden de la exposición en seis bloques. Anticipar que el mayor tiempo se dedica al Método, "
-                      "que es lo que se evalúa con mayor énfasis.")
-
-    # ---- diapositivas nuevas, en orden de exposición
-    nuevas = [
-        s_problema(prs, base, d), s_preguntas(prs, base, d), s_delimitacion(prs, base, d),
-        s_obj_hip(prs, base, d), s_obj_esp(prs, base, d), s_coherencia(prs, base, d), s_importancia(prs, base, d),
-        s_marco_metodos(prs, base, d), s_marco_legal(prs, base, d),
-        s_metodo_tipo(prs, base, d), s_metodo_fases(prs, base, d), s_metodo_proto(prs, base, d),
-        s_metodo_crono(prs, base, d), tabla_ops(prs, base, d),
+# ---------------------------------------------------------------- bloque Método
+def s_met_enfoque(D, d):
+    s, L = D.slide("Método: enfoque y datos", 55,
+        "Qué es: investigación aplicada con componente de desarrollo tecnológico, de enfoque cuantitativo y "
+        "alcance descriptivo y comparativo. Por qué: los indicadores se definen antes de medir. Diseño: un "
+        "componente documental retrospectivo, sin modificar datos, y una comparación controlada en la que cada "
+        "investigador hace las mismas tareas a mano y con el prototipo. Población y muestra: procedimientos de la "
+        "DNCP y del PTI, por muestreo no probabilístico intencional. Datos: cada dato se vincula con su fuente y "
+        "se verifica de forma cruzada.")
+    cards = [
+        ("TIPO", "Aplicada, con componente de investigación y desarrollo tecnológico (I+D)"),
+        ("ENFOQUE", "Cuantitativo: indicadores numéricos definidos antes de las mediciones"),
+        ("ALCANCE", "Descriptivo y comparativo: procedimientos de 2023–2026, métodos y evaluación manual vs. automatizada"),
+        ("DISEÑO", "Documental retrospectivo no experimental, más comparación controlada de medidas repetidas"),
+        ("POBLACIÓN Y MUESTRA", f"Procedimientos de la DNCP y del PTI {cita(42)}; muestreo no probabilístico intencional"),
+        ("TRATAMIENTO DE DATOS", "Matriz de extracción con la fuente de cada dato, verificación cruzada y depuración; análisis descriptivo"),
     ]
+    cw, ch = 3.65, 2.15
+    for k, (t, c) in enumerate(cards):
+        x = X0 + (k % 3) * (cw + 0.2)
+        y = Y0 + (k // 3) * (ch + 0.25)
+        L.tarjeta(x, y, cw, ch, "bg2" if k % 2 == 0 else "bg1", 0.15)
+        L.texto(x + 0.25, y + 0.22, cw - 0.5, 0.3, Par(t, 14, "accent2" if k % 2 == 0 else "accent1", True))
+        L.texto(x + 0.25, y + 0.65, cw - 0.5, ch - 0.8, Par(c, 16))
+        assert alto_texto(c, cw - 0.5, 16) <= ch - 0.8, (t, alto_texto(c, cw - 0.5, 16))
+    return s
 
-    # ---- referencias: solo las citadas, numeradas por primera aparición
-    for ph in refs_s.placeholders:
-        if ph.placeholder_format.idx == 0:
-            tit = ph.text_frame.paragraphs[0].runs[0]
-            tit.font.size = Pt(32)
-        if ph.placeholder_format.idx == 1:
-            cont = ph
-    orden = sorted(CITAS, key=CITAS.get)
-    lineas = {o: renumerar_ref(ref_texto(d, o), CITAS[o]) for o in orden}
-    chars = [len(lineas[o]) for o in orden]
-    corte = min(range(1, len(orden)),
-                key=lambda k: abs(sum(chars[:k]) - sum(chars[k:])))
-    izq, der = orden[:corte], orden[corte:]
-    colw = 5.75
 
-    def paras_ref(lst):
-        return [P(lineas[o], size=14, color=TEXT, after=4) for o in lst]
+def s_met_fases(D, d):
+    s, L = D.slide("Método: diseño en 8 fases", 55,
+        "Ocho fases predominantemente secuenciales, con superposiciones y retornos, definidas a partir de los "
+        "objetivos específicos. Fases 1 y 2: casos y reglas, el componente documental; los casos no son un conjunto "
+        "cerrado y, si resultan insuficientes, se vuelve a la tarea 1.1. Fase 3: comparar y seleccionar métodos "
+        "antes de programar. Fases 4 y 5: diseño y desarrollo del prototipo. Fases 6 a 8: preparar y ejecutar las "
+        "pruebas y analizar los resultados. Si las pruebas exigen correcciones, se vuelve a la Fase 5 y se repiten "
+        "las pruebas afectadas.")
+    oe = {1: "OE1", 2: "OE2", 3: "OE3", 4: "OE4", 5: "OE5", 6: "OE6", 7: "OE6", 8: "OE6"}
+    cw, ch, ax = 2.6, 1.8, 0.32
+    for k in range(8):
+        f = k + 1
+        col, fila = k % 4, k // 4
+        x = X0 + col * (cw + ax)
+        y = Y0 - 0.05 + fila * (ch + 0.2)
+        L.tarjeta(x, y, cw, ch, "bg2", 0.15)
+        L.texto(x + 0.22, y + 0.14, 0.6, 0.45, Par(str(f), 25, "accent1", True))
+        L.texto(x + cw - 1.0, y + 0.2, 0.8, 0.3, Par(oe[f], 14, "accent5", True, algn="r"))
+        nombre = d["fases"][f]["nombre"]
+        L.texto(x + 0.22, y + 0.68, cw - 0.4, 1.1, Par(nombre, 15, "tx2", True))
+        assert alto_texto(nombre, cw - 0.4, 15, True) <= 1.1, nombre
+        if col < 3:
+            L.texto(x + cw, y + ch / 2 - 0.25, ax, 0.5, Par("→", 18, "accent1", True, algn="ctr"), "ctr")
+    y = Y0 - 0.05 + 2 * ch + 0.35
+    L.recuadro(X0, y, W0, YMAX - y, 0.2)
+    L.texto(X0 + 0.3, y, W0 - 0.6, YMAX - y, Par(
+        "Predominantemente secuenciales, con superposiciones y retornos: las correcciones obligan a volver a la "
+        "Fase 5 y a repetir las pruebas afectadas", 16, "tx2", True), "ctr")
+    return s
 
-    cont.left, cont.top, cont.width, cont.height = I(0.62), I(1.5), I(colw), I(5.6)
-    llenar(cont.text_frame, paras_ref(izq), margins=(0.05, 0.03, 0.05, 0.03))
-    texto(refs_s, 0.62 + colw + 0.2, 1.5, colw, 4.8, paras_ref(der))
-    notas(refs_s, 5, "No se lee. Dejar la diapositiva visible mientras se responde el cierre; las referencias "
-                     "siguen el formato IEEE y están numeradas en el orden en que se citan en la presentación.")
 
-    # ---- cierre
-    for ph in list(cierre.placeholders):
-        if ph.placeholder_format.idx == 0:
-            ph.text_frame.paragraphs[0].runs[0].font.size = Pt(32)
-        if ph.placeholder_format.idx == 1:
-            ph._element.getparent().remove(ph._element)
-    for sh in cierre.shapes:
-        if sh.name == "TextBox 15":
-            sh.left, sh.top, sh.width, sh.height = I(0.92), I(2.6), I(11.5), I(2.6)
-            llenar(sh.text_frame, [
-                P(d["autor1"], size=28, bold=True, color=NAVY, align=PP_ALIGN.CENTER),
-                P(d["mail1"], size=26, color=GRAY, align=PP_ALIGN.CENTER, after=14),
-                P(d["autor2"], size=28, bold=True, color=NAVY, align=PP_ALIGN.CENTER),
-                P(d["mail2"], size=26, color=GRAY, align=PP_ALIGN.CENTER),
-            ], anchor=MSO_ANCHOR.TOP)
-    notas(cierre, 15, "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos.")
+def s_met_arquitectura(D, d):
+    s, L = D.slide("Método: arquitectura del prototipo", 50,
+        "Arquitectura cliente-servidor en tres capas. El evaluador usa la interfaz: registra el caso, configura "
+        "las reglas, incorpora las ofertas, revisa los datos y consulta resultados con su trazabilidad. El motor de "
+        "cálculo verifica los requisitos obligatorios, puntúa, agrega, ordena y desempata. La base de datos guarda "
+        "procedimientos, ofertas, criterios, reglas, evidencias y resultados, y el registro de cada ejecución. "
+        "Por qué: así el motor se verifica aparte de la interfaz y cada resultado se puede reproducir.")
 
-    # ---- quitar la diapositiva modelo y ordenar
+    def capa(y, nombre, sub, cajas, anchos, x0=3.68):
+        L.forma("Capa", X0, y, 2.55, 1.0, "roundRect", 0.15, "tx2", None)
+        L.texto(X0 + 0.2, y, 2.2, 1.0, [Par(nombre, 16, "bg1", True), Par(sub, 14, "accent4")], "ctr")
+        x = x0
+        for t, w in zip(cajas, anchos):
+            L.forma("Componente", x, y + 0.1, w, 0.8, "roundRect", 0.15, "bg2", "accent3")
+            L.texto(x + 0.1, y + 0.1, w - 0.2, 0.8, Par(t, 14, "tx2", True, algn="ctr"), "ctr")
+            x += w + 0.1
+    capa(Y0 - 0.05, "Capa de presentación", "Interfaz del evaluador",
+         ["Registro del caso", "Configuración de reglas", "Incorporación de ofertas", "Revisión de datos", "Resultados y trazabilidad"],
+         [1.65] * 5)
+    L.texto(3.68, Y0 + 1.03, 8.65, 0.32, Par("↓ datos y reglas configuradas      ↑ puntuaciones y ordenamiento", 14, "accent1", True), "ctr")
+    capa(Y0 + 1.36, "Lógica de evaluación", "Motor de cálculo",
+         ["Verificación de requisitos obligatorios", "Puntuación por criterio", "Agregación", "Ordenamiento y desempate"],
+         [2.09] * 4)
+    L.texto(3.68, Y0 + 2.39, 8.65, 0.32, Par("↕ lectura y almacenamiento", 14, "accent1", True), "ctr")
+    capa(Y0 + 2.72, "Almacenamiento", "Base de datos",
+         ["Procedimientos, ofertas, criterios, reglas, evidencias y resultados", "Registro de cada ejecución: datos, parámetros, fecha y versión"],
+         [4.28, 4.28])
+    y = Y0 + 3.95
+    L.recuadro(X0, y, W0, YMAX - y, 0.25)
+    L.texto(X0 + 0.3, y, W0 - 0.6, YMAX - y, Par(
+        "El motor de cálculo se verifica de forma independiente de la interfaz; cada ejecución conserva una copia de sus datos, parámetros y versión",
+        16, "tx2", True), "ctr")
+    return s
+
+
+def s_met_instrumentos(D, d):
+    s, L = D.slide("Método: instrumentos y evaluación", 65,
+        "Cómo se mide. La modalidad manual usa una hoja de cálculo de uso general, sin plantillas preprogramadas, "
+        "donde el investigador ingresa datos y fórmulas; la automatizada usa el prototipo web con los mismos datos "
+        "y reglas. Tiempo y errores de cálculo se miden con los casos reconstruidos, contra valores de referencia; "
+        "los escenarios controlados, situaciones construidas e identificadas como tales, se usan para las variables "
+        "6 y 7. Expertos externos responden un cuestionario Likert. Se dice que la automatización reduce cuando la "
+        "mediana de las diferencias por pares, manual menos automatizada, es positiva y favorable en la mayoría de "
+        "los pares; sin pruebas de significación y válido solo para los casos estudiados.")
+    cards = [
+        ("MODALIDAD MANUAL", "Hoja de cálculo de uso general, sin plantillas preprogramadas: el investigador ingresa datos y fórmulas"),
+        ("MODALIDAD AUTOMATIZADA", "Prototipo web, con los mismos datos, reglas y nivel de documentación"),
+        ("TIEMPO Y ERRORES", "Medidos con casos reconstruidos (variables 9 y 10) contra valores de referencia"),
+        ("ESCENARIOS CONTROLADOS", "Situaciones construidas e identificadas como tales, para las variables 6 y 7"),
+        ("EXPERTOS EXTERNOS", "Cuestionario Likert de 1 a 5 (variable 11) sobre reglas, trazabilidad y utilidad"),
+        ("CRITERIO «REDUCE»", "Mediana de diferencias por pares (manual − automatizada) positiva y favorable en la mayoría; sin pruebas de significación"),
+    ]
+    cw, ch = 3.65, 2.15
+    for k, (t, c) in enumerate(cards):
+        x = X0 + (k % 3) * (cw + 0.2)
+        y = Y0 + (k // 3) * (ch + 0.25)
+        L.tarjeta(x, y, cw, ch, "bg2" if (k + k // 3) % 2 == 0 else "bg1", 0.15)
+        L.texto(x + 0.25, y + 0.2, cw - 0.5, 0.3, Par(t, 14, "accent2" if (k + k // 3) % 2 == 0 else "accent1", True))
+        L.texto(x + 0.25, y + 0.6, cw - 0.5, ch - 0.7, Par(c, 15))
+        assert alto_texto(c, cw - 0.5, 15) <= ch - 0.7, (t, alto_texto(c, cw - 0.5, 15))
+    return s
+
+
+def s_met_crono(D, d):
+    s, L = D.slide("Método: cronograma", 40,
+        "El trabajo corre de enero a agosto de 2027, con 45 tareas repartidas en las ocho fases (Tabla 1 del "
+        "documento). Hay superposiciones planificadas: la Fase 2 con la 1 y con la 3, la 4 con la 3 y la 5, y la 6 "
+        "con la 5 y la 7; la convocatoria de expertos arranca durante el desarrollo. Las Fases 3 y 5 concentran "
+        "más tareas. Cada barra muestra los meses que ocupa la fase.")
+    meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago"]
+    cx0, cw = 5.88, 0.8083
+    xs = [X0, X0 + 0.15, 4.88]
+    L.forma("Encabezado", X0, Y0, W0, 0.48, "rect", fill="tx2", linea=None)
+    L.texto(X0 + 0.15, Y0, 3.7, 0.48, Par("Fase", 14, "bg1", True), "ctr")
+    L.texto(4.88, Y0, 1.0, 0.48, Par("Tareas", 14, "bg1", True, algn="ctr"), "ctr")
+    for m, nm in enumerate(meses):
+        L.texto(cx0 + m * cw, Y0, cw, 0.48, Par(nm, 14, "bg1", True, algn="ctr"), "ctr")
+    nombres = {1: "1. Recopilación de casos", 2: "2. Extracción y verificación", 3: "3. Comparación de métodos",
+               4: "4. Diseño del prototipo", 5: "5. Desarrollo y verificación", 6: "6. Preparación de pruebas",
+               7: "7. Ejecución de pruebas", 8: "8. Análisis y resultados"}
+    rh = 0.5
+    for f in range(1, 9):
+        y = Y0 + 0.48 + (f - 1) * rh
+        L.forma("Fila", X0, y, W0, rh, "rect", fill="bg2" if f % 2 else "bg1", linea=None)
+        L.texto(X0 + 0.15, y, 3.7, rh, Par(nombres[f], 15, "tx2", True), "ctr")
+        n = len(d["tareas"][f])
+        L.texto(4.88, y, 1.0, rh, Par(str(n), 15, "tx1", False, algn="ctr"), "ctr")
+    for m in range(9):
+        L.linea(cx0 + m * cw, Y0 + 0.48, Y0 + 0.48 + 8 * rh)
+    for f in range(1, 9):
+        ms = d["fases"][f]["meses"]
+        assert ms == list(range(ms[0], ms[-1] + 1))
+        # coherencia con las tareas de la Tabla 1: la fase abarca la unión de los meses de sus tareas
+        un = sorted({m for t in d["tareas"][f] for m in t[2]})
+        assert un[0] >= ms[0] and un[-1] <= ms[-1], (f, un, ms)
+        y = Y0 + 0.48 + (f - 1) * rh + 0.11
+        L.forma("Barra", cx0 + ms[0] * cw + 0.05, y, len(ms) * cw - 0.1, 0.28, "roundRect", 0.07, "accent1", None)
+    L.texto(X0, Y0 + 0.48 + 8 * rh + 0.12, 8.2, 0.3, Par(
+        "45 tareas en 8 fases · enero a agosto de 2027 (Tabla 1)", 14, "accent2", True))
+    return s
+
+
+def _bloque_tareas(d, f, sz, cw):
+    nombre = f"Fase {f} · " + d["fases"][f]["nombre"]
+    hh = max(0.5, alto_texto(nombre, cw - 0.4, sz + 1, True) + 0.2)
+    pars = [Par("", sz, runs=[(f"{n}\t", sz, "accent2", True), (t, sz, "tx1", False)], marl=0.55, ind=-0.55, aft=3)
+            for n, t, _ in d["tareas"][f]]
+    hb = alto_pars(pars, cw - 0.5) + 0.22
+    return nombre, hh, pars, hb
+
+
+def _alto_col(d, col, sz, cw):
+    return sum(_bloque_tareas(d, f, sz, cw)[1] + 0.07 + _bloque_tareas(d, f, sz, cw)[3] + 0.12 for f in col) - 0.12
+
+
+def tamano_tareas(d, esquemas, cw=5.55):
+    for sz in (18, 17, 16, 15, 14):
+        if all(_alto_col(d, col, sz, cw) <= (YMAX_LEFT if ci == 0 else YMAX) - (Y0 - 0.05)
+               for columnas in esquemas for ci, col in enumerate(columnas)):
+            return sz
+    raise AssertionError("las tareas no caben a 14 pt")
+
+
+def s_met_tareas(D, d, parte, columnas, sz, segundos, notas):
+    s, L = D.slide(f"Método: tareas por fase ({parte} de 3)", segundos, notas)
+    cw = 5.55
+    for ci, col in enumerate(columnas):
+        x = X0 + ci * (cw + 0.25)
+        y = Y0 - 0.05
+        for f in col:
+            nombre, hh, pars, hb = _bloque_tareas(d, f, sz, cw)
+            L.forma("Capa", x, y, cw, hh, "roundRect", 0.1, "tx2", None)
+            L.texto(x + 0.2, y, cw - 0.4, hh, Par(nombre, sz + 1, "bg1", True), "ctr")
+            L.tarjeta(x, y + hh + 0.07, cw, hb, "bg2", 0.1)
+            L.texto(x + 0.25, y + hh + 0.07 + 0.11, cw - 0.5, hb - 0.15, pars)
+            y += hh + 0.07 + hb + 0.12
+    return s
+
+
+def s_variables(D, d, parte, bloques, segundos, notas):
+    """Tabla 2 literal (cuatro columnas), con las variables 6 a 11 desglosadas en filas."""
+    s, L = D.slide(f"Variables e indicadores ({parte} de 3)", segundos, notas)
+    ytab = Y0 - 0.12
+    for sz in (16, 15, 14):
+        filas, altos, anchos = _filas_variables(d, bloques, sz)
+        if ytab + sum(altos) * 1.06 <= YMAX - 0.1:
+            break
+    L.tabla(X0, ytab, anchos, filas, altos)
+    assert ytab + sum(altos) <= YMAX + 0.05, f"variables parte {parte}: {ytab + sum(altos):.2f}"
+    return s
+
+
+def _filas_variables(d, bloques, sz):
+    cab = d["tabla2_cab"]
+    anchos = [2.8, 2.0, 1.95, 4.6]
+    M = 0.14
+    LH = sz * 1.21 / 72
+    pad = 0.06
+
+    def cel(t, fill, bold=False, color="19263A", **kw):
+        c = {"pars": [Par(t, sz, color, bold)], "fill": fill}
+        c.update(kw)
+        return c
+    filas = [[cel(c, "062359", True, "FFFFFF") for c in cab]]
+    altos = [sz * 1.21 / 72 + 0.12]
+    for k, i in enumerate(bloques):
+        fila = d["tabla2"][i]
+        fill = "F2F7FC" if i % 2 == 0 else "FFFFFF"
+        if i < 5:
+            filas.append([cel(fila[0], fill, True, "062359"), cel(fila[1], fill),
+                          cel(f"{i + 1}. {fila[2]}", fill), cel(fila[3], fill)])
+            altos.append(max(n_lineas(fila[0], anchos[0] - M, sz, True), n_lineas(fila[1], anchos[1] - M, sz),
+                             n_lineas(f"{i + 1}. {fila[2]}", anchos[2] - M, sz),
+                             n_lineas(fila[3], anchos[3] - M, sz)) * LH + pad)
+        else:
+            vs = [v.strip() for v in re.split(r"(?<=\.)\s+", fila[2]) if v.strip()]
+            ins = [v.strip() for v in re.split(r"(?<=\.)\s+", fila[3]) if v.strip()]
+            assert len(vs) == len(ins) == 6
+            sub = []
+            for j in range(6):
+                f2 = "F2F7FC" if j % 2 == 0 else "FFFFFF"
+                nv = f"{6 + j}. {vs[j]}"
+                a = [] if j else [cel(fila[0], "F2F7FC", True, "062359", rowspan=6, anchor="t"),
+                                  cel(fila[1], "F2F7FC", rowspan=6, anchor="t")]
+                if j:
+                    a = [{"vmerge": True}, {"vmerge": True}]
+                filas.append(a + [cel(nv, f2), cel(ins[j], f2)])
+                h = max(n_lineas(nv, anchos[2] - M, sz), n_lineas(ins[j], anchos[3] - M, sz)) * LH + pad
+                altos.append(h)
+                sub.append(h)
+            need = max(n_lineas(fila[0], anchos[0] - M, sz, True), n_lineas(fila[1], anchos[1] - M, sz)) * LH + pad
+            if need > sum(sub):                  # la celda combinada exige más alto que las 6 filas
+                extra = (need - sum(sub)) / 6
+                for j in range(6):
+                    altos[-6 + j] += extra
+    return filas, altos, anchos
+
+
+def s_referencias(D, d, ns, parte, total):
+    s, L = D.slide(f"Referencias bibliográficas ({parte} de {total})", 0,
+        "Sin tiempo asignado: dejar visible la diapositiva. Las referencias están en formato IEEE y conservan la "
+        "numeración del documento; aquí figuran solo las fuentes citadas en la presentación.")
+    y = Y0 - 0.05
+    gap = 0.1
+    for n in ns:
+        t = ref_ieee(d, n)
+        h = alto_texto(t, 10.85, 14) + 0.24
+        L.tarjeta(X0, y, W0, h, "bg2", 0.1)
+        m = re.match(r"^(\[\d+\]) (.*)", t)
+        L.texto(X0 + 0.2, y + 0.12, 10.9, h - 0.2, Par("", 14, runs=[(m.group(1) + " ", 14, "tx2", True), (m.group(2), 14, "tx1", False)]))
+        y += h + gap
+    assert y - gap <= YMAX + 0.02, f"referencias parte {parte}: {y - gap:.2f}"
+    return s
+
+
+def partir_referencias(d, citadas, tope=YMAX - Y0 + 0.05):
+    pags, cur, h = [], [], 0.0
+    for n in sorted(citadas):
+        a = alto_texto(ref_ieee(d, n), 10.85, 14) + 0.24 + 0.1
+        if cur and h + a > tope:
+            pags.append(cur)
+            cur, h = [], 0.0
+        cur.append(n)
+        h += a
+    pags.append(cur)
+    return pags
+
+
+# ================================================================== construcción
+def construir(plantilla, salida):
+    lines = leer_md()
+    d = datos_md(lines)
+    assert len(d["secundarias"]) == 4 and len(d["especificos"]) == 6
+    assert [len(d["tareas"][f]) for f in range(1, 9)] == [5, 5, 8, 6, 8, 5, 5, 3] and sum(map(len, d["tareas"].values())) == 45
+    assert len(d["tabla2"]) == 6 and len(d["variables"]) == 11
+    D = Deck(plantilla)
+    prs = D.prs
+
+    # --- portada, índice y cierre: se conservan de la plantilla de diseño
+    o = [prs.slides[0], prs.slides[1], prs.slides[20]]
+    D.notas[o[0].slide_id] = (15,
+        "Presentarse: nombres, carrera y orientador. Decir el título en una frase: métodos multicriterio para "
+        "evaluar licitaciones, con un prototipo web.")
+    D.notas[o[1].slide_id] = (12,
+        "Anticipar los seis bloques. Avisar que el Método ocupa la mayor parte del tiempo porque es lo que más se evalúa.")
+    D.notas[o[2].slide_id] = (15,
+        "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos.")
+    D.titulos.update({o[0].slide_id: "Portada", o[1].slide_id: "Índice de contenido", o[2].slide_id: "¡Muchas gracias!"})
+    poner_texto(forma_con_texto(o[1], "General, específicos y supuesto de investigación"), "General, específicos, hipótesis y coherencia")
+    poner_texto(forma_con_texto(o[1], "Diseño, prototipo, cronograma y variables"), "Diseño, cronograma, tareas y variables")
+    poner_texto(forma_con_texto(o[1], "ÉNFASIS PRINCIPAL DE EVALUACIÓN"), "ÉNFASIS PRINCIPAL DE EVALUACIÓN", 14)
+
+    # --- 01 Planteamiento y delimitación
+    s_problema(D, d)
+    s_preguntas(D, d)
+    s_delimitacion(D, d)
+    # --- 02 Objetivos e hipótesis
+    s_objetivo_general(D, d)
+    s_obj_esp(D, d, [0, 1, 2], "Objetivos específicos (1 a 3)", 25,
+        "Seis objetivos específicos que siguen el orden del trabajo. Los tres primeros: identificar las "
+        "licitaciones (1), identificar los requisitos, criterios y reglas (2) y comparar métodos multicriterio "
+        "para justificar los más adecuados (3).")
+    s_obj_esp(D, d, [3, 4, 5], "Objetivos específicos (4 a 6)", 30,
+        "Los tres últimos: definir la arquitectura y las herramientas (4), implementar el prototipo web (5) y "
+        "evaluarlo (6): con escenarios controlados verifica la correcta aplicación, la reproducibilidad, la "
+        "trazabilidad y la validación de expertos, y con casos reconstruidos compara con la evaluación manual el "
+        "tiempo de evaluación y los errores de cálculo.")
+    s_hipotesis(D, d)
+    s_coherencia(D, d)
+    # --- 03 Importancia
+    s_importancia(D, d)
+    # --- 04 Marco teórico
+    s_marco_metodos(D, d)
+    s_marco_legal(D, d)
+    # --- 05 Método
+    s_met_enfoque(D, d)
+    s_met_fases(D, d)
+    s_met_arquitectura(D, d)
+    s_met_instrumentos(D, d)
+    s_met_crono(D, d)
+    SZ1, SZ2, SZ3 = (tamano_tareas(d, [e]) for e in ([[1, 2], [3]], [[4], [5]], [[6, 7], [8]]))
+    print("tamaño de las tareas por diapositiva:", SZ1, SZ2, SZ3, "pt")
+    s_met_tareas(D, d, 1, [[1, 2], [3]], SZ1, 34,
+        "Lista de tareas, sin leerla: se detallan en el documento. Fase 1, cinco tareas: parámetros de búsqueda, "
+        "descarga y organización, ficha documental, revisión de requisitos y registro de casos. Fase 2, cinco "
+        "tareas: matriz de extracción, extracción, verificación cruzada, depuración e inclusión definitiva. "
+        "Fase 3, ocho tareas: de los métodos candidatos y la matriz de comparación a la sensibilidad y la "
+        "selección justificada.")
+    s_met_tareas(D, d, 2, [[4], [5]], SZ2, 33,
+        "Se detallan en el documento. Fase 4, seis tareas: especificación, requerimientos, arquitectura, base de "
+        "datos y registro de ejecuciones, interfaz y herramientas. Fase 5, ocho tareas: cálculos de referencia y "
+        "escenarios controlados antes de programar, y luego registro, motor de evaluación, consulta y "
+        "trazabilidad, con pruebas unitarias, pruebas de integración y revisión de la interacción.")
+    s_met_tareas(D, d, 3, [[6, 7], [8]], SZ3, 33,
+        "Se detallan en el documento. Fase 6, cinco tareas: convocatoria de expertos, planificación, "
+        "instrumentos, práctica previa y fijación de versión, casos, referencias e instrumentos. Fase 7, cinco "
+        "tareas: evaluación en ambas modalidades, recuento de errores, correcta aplicación, reproducibilidad y "
+        "sesión con expertos. Fase 8, tres tareas: medidas e indicadores, contraste de la hipótesis y "
+        "conclusiones.")
+    # --- operacionalización de variables (Tabla 2)
+    s_variables(D, d, 1, [0, 1], 15,
+        "No leer la tabla. Es la operacionalización del documento: cada objetivo con su tarea, variable e "
+        "indicador, definidos antes de medir. Objetivos 1 y 2: casos y reglas.")
+    s_variables(D, d, 2, [2, 3], 12,
+        "Objetivo 3: compatibilidad y propiedades de los métodos, con análisis de sensibilidad. Objetivo 4: "
+        "cobertura técnica de la arquitectura y las herramientas.")
+    s_variables(D, d, 3, [4, 5], 20,
+        "Objetivo 5: operatividad funcional. Objetivo 6 concentra seis variables: correcta aplicación, "
+        "reproducibilidad, trazabilidad, duración, errores y validación de expertos. Destacar duración y errores: "
+        "se miden con casos reconstruidos y responden la pregunta 4; las variables 6 y 7 usan además escenarios "
+        "controlados.")
+    # --- 06 Referencias: solo las citadas en la presentación, con su número del documento
+    pags = partir_referencias(d, CITADAS)
+    for k, ns in enumerate(pags, 1):
+        s_referencias(D, d, ns, k, len(pags))
+
+    # --- orden final: portada, índice, nuevas..., cierre
     lst = prs.slides._sldIdLst
-    ids = {id(s): sid for s, sid in zip(prs.slides, list(lst))}
-    sid_modelo = ids[id(modelo)]
-    prs.part.drop_rel(sid_modelo.get(qn("r:id")))
-    lst.remove(sid_modelo)
-    orden_final = [portada, indice] + nuevas + [refs_s, cierre]
-    elems = [ids[id(s)] for s in orden_final]
-    for e in list(lst):
-        lst.remove(e)
-    for e in elems:
-        lst.append(e)
+    ids = list(lst)
+    for sldId in ids[2:20]:                     # diapositivas de ejemplo del diseño
+        prs.part.drop_rel(sldId.rId)
+        lst.remove(sldId)
+    cierre = ids[20]
+    lst.remove(cierre)
+    lst.append(cierre)
 
-    for sl_, (seg, tx) in zip(orden_final, NOTAS_FINAL):
-        sl_.notes_slide.notes_text_frame.text = f"[{seg} s] {tx}"
-    assert len(orden_final) == len(NOTAS_FINAL)
-    for s in nuevas:
-        renumerar_ids(s)
+    # --- notas
+    total = 0
+    for sl in prs.slides:
+        seg, txt = D.notas[sl.slide_id]
+        sl.notes_slide.notes_text_frame.text = (f"[{seg} s] " if seg else "[sin tiempo] ") + txt
     prs.save(str(salida))
-    return d
+    return D, d, pags
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plantilla", default=str(PLANTILLA))
+    ap.add_argument("--salida", default=str(SALIDA))
+    a = ap.parse_args()
+    D, d, pags = construir(Path(a.plantilla), Path(a.salida))
+    print("AVISOS:", *AVISOS, sep="\n  ")
+    print("OK", a.salida, "diapositivas:", len(Presentation(a.salida).slides), "referencias citadas:", sorted(CITADAS))
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--plantilla", default=None)
-    ap.add_argument("--salida", default=str(SALIDA))
-    a = ap.parse_args()
-    pl = Path(a.plantilla) if a.plantilla else (PLANTILLA_REPO if PLANTILLA_REPO.exists() else PLANTILLA_UPLOAD)
-    construir(pl, Path(a.salida))
-    print("OK:", a.salida)
+    main()

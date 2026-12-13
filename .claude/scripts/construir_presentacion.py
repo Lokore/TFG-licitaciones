@@ -388,36 +388,45 @@ def cita(*ns):
 
 
 def s_problema(D, d):
-    s, L = D.slide("Planteamiento del problema", 55,
+    s, L = D.slide("Planteamiento del problema", 45,
         "Las compras públicas se evalúan con varios criterios, escalas y ponderaciones, y la ley exige "
         "eficiencia, imparcialidad, transparencia y valor por dinero. Eso es un problema multicriterio, y el "
         "método elegido puede cambiar el orden de las ofertas. La brecha: los antecedentes no determinan la "
         "adecuación de los métodos a las contrataciones paraguayas ni comprueban mejoras de una implementación "
-        "informática frente a lo manual. De ahí la pregunta principal; decirla con palabras propias, sin leer.")
-    h = 3.15
-    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
-    L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("EL PROBLEMA", 14, "accent2", True))
-    L.texto(X0 + 0.27, Y0 + 0.68, 5.0, h - 0.8, [
-        Par(f"Ley N.º 7021/2022: eficiencia, imparcialidad, transparencia y valor por dinero {cita(1)}", 17, bullet=True, aft=8),
-        Par(f"Varios criterios, escalas y ponderaciones: decisión multicriterio {cita(3)}", 17, bullet=True, aft=8),
-        Par(f"El método elegido puede cambiar el orden de las ofertas {cita(4)}", 17, bullet=True, aft=8),
-    ])
-    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.2)
-    L.texto(X0 + 6.07, Y0 + 0.2, 5.0, 0.3, Par("LA BRECHA", 14, "accent1", True))
-    L.texto(X0 + 6.07, Y0 + 0.68, 5.0, h - 0.8, [
-        Par("Los antecedentes no determinan la adecuación de los métodos a las contrataciones paraguayas", 17, bullet=True, aft=8),
-        Par("No comprueban mejoras de una implementación informática frente al procedimiento manual", 17, bullet=True, aft=8),
-    ])
-    y2 = Y0 + h + 0.2
-    L.recuadro(X0, y2, W0, YMAX - y2, 0.2)
-    L.texto(X0 + 0.3, y2 + 0.12, W0 - 0.6, YMAX - y2 - 0.24, [
-        Par("PREGUNTA PRINCIPAL", 14, "accent2", True, aft=4),
-        Par(d["principal"], 16, "tx2", True)], "ctr")
+        "informática frente a lo manual.")
+    izq = [f"Ley N.º 7021/2022: eficiencia, imparcialidad, transparencia y valor por dinero {cita(1)}",
+           f"Varios criterios, escalas y ponderaciones: decisión multicriterio {cita(3)}",
+           f"El método elegido puede cambiar el orden de las ofertas {cita(4)}"]
+    der = ["Los antecedentes no determinan la adecuación de los métodos a las contrataciones paraguayas",
+           "No comprueban mejoras de una implementación informática frente al procedimiento manual"]
+    h = 4.3
+    for sz in (22, 21, 20, 19, 18, 17):
+        pi = [Par(t, sz, bullet=True, aft=10) for t in izq]
+        pd = [Par(t, sz, bullet=True, aft=10) for t in der]
+        if max(alto_pars(pi, 5.0), alto_pars(pd, 5.0)) <= h - 0.95:
+            break
+    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.15)
+    L.texto(X0 + 0.27, Y0 + 0.25, 5.0, 0.3, Par("EL PROBLEMA", 14, "accent2", True))
+    L.texto(X0 + 0.27, Y0 + 0.8, 5.0, h - 0.95, pi)
+    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.15)
+    L.texto(X0 + 6.07, Y0 + 0.25, 5.0, 0.3, Par("LA BRECHA", 14, "accent1", True))
+    L.texto(X0 + 6.07, Y0 + 0.8, 5.0, h - 0.95, pd)
+    return s
+
+
+def s_pregunta_principal(D, d):
+    s, L = D.slide("Pregunta principal", 20,
+        "Es la pregunta que guía todo el trabajo; decirla con palabras propias. Aclarar que optimizar la decisión "
+        "comparativa significa reducir el tiempo y los errores de cálculo y aumentar la trazabilidad, no mejorar "
+        "la calidad de la adjudicación.")
+    L.recuadro(X0, 1.75, W0, 3.7, 0.15)
+    L.texto(X0 + 0.45, 2.05, 6.0, 0.3, Par("PREGUNTA PRINCIPAL", 14, "accent2", True))
+    L.texto(X0 + 0.45, 2.6, W0 - 0.9, 2.7, Par(d["principal"], 30, "tx2", True))
     return s
 
 
 def s_preguntas(D, d):
-    s, L = D.slide("Preguntas secundarias", 45,
+    s, L = D.slide("Preguntas secundarias", 40,
         "La pregunta principal se abre en cuatro secundarias que siguen el orden del trabajo: qué reglas hay que "
         "representar, qué métodos conviene usar, cómo implementarlos y qué diferencia hay, en tiempo de "
         "evaluación y errores de cálculo, entre evaluar a mano y con el prototipo. Resumir cada una en una frase, "
@@ -431,7 +440,7 @@ def s_preguntas(D, d):
             break
     y = Y0 - 0.05
     gap = (YMAX - y - sum(alts)) / 3
-    gap = min(max(gap, 0.08), 0.18)
+    gap = min(max(gap, 0.08), 0.3)
     for i, (t, a) in enumerate(zip(sec, alts), 1):
         L.tarjeta(X0, y, W0, a, "bg2" if i % 2 else "bg1", 0.15)
         L.numero(X0 + 0.2, y + (a - 0.63) / 2, f"{i:02d}")
@@ -442,7 +451,7 @@ def s_preguntas(D, d):
 
 
 def s_delimitacion(D, d):
-    s, L = D.slide("Delimitación", 50,
+    s, L = D.slide("Delimitación", 45,
         "Cuatro límites. Temático y temporal: licitaciones de Paraguay de distintos sectores, con adjudicaciones "
         "de 2023 a 2026, del portal de la DNCP y del PTI. Casos: varias ofertas admisibles y comparables por unidad "
         "de adjudicación; el conjunto está abierto y se fija en la tarea 6.5. Métodos: solo multicriterio, más de "
@@ -556,13 +565,12 @@ def s_coherencia(D, d):
 
 
 def s_importancia(D, d):
-    s, L = D.slide("Importancia del proyecto", 40,
+    s, L = D.slide("Importancia del proyecto", 35,
         "Fundamentación: evaluar con varios criterios es un problema multicriterio, el cálculo manual puede "
         "demandar tiempo y errores, y la fórmula elegida puede cambiar la oferta seleccionada. Impacto: "
-        "evaluadores, instituciones, sociedad e investigación. Aclarar qué se mide: el trabajo mide las variables "
-        "6 a 11, es decir, correcta aplicación, reproducibilidad, trazabilidad, tiempo, errores y validación de "
-        "expertos; los demás impactos son beneficios esperados, no medidos. El prototipo apoya y la adjudicación "
-        "sigue siendo de la autoridad competente.")
+        "evaluadores, instituciones, sociedad e investigación. Se miden las variables 6 a 11; los demás impactos "
+        "son beneficios esperados, no medidos. El prototipo apoya y la adjudicación sigue siendo de la "
+        "autoridad competente.")
     h = 3.7
     L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
     L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("FUNDAMENTACIÓN", 14, "accent2", True))
@@ -601,7 +609,7 @@ METODOS = [
 
 
 def s_marco_metodos(D, d):
-    s, L = D.slide("Marco teórico: conceptos clave", 40,
+    s, L = D.slide("Marco teórico: conceptos clave", 35,
         "Siete enfoques de agregación distintos: valor aditivo, prioridades jerárquicas, cercanía a la solución "
         "ideal, compromiso, sobreclasificación, flujos de preferencia y razones. Cada uno exige información "
         "diferente y tiene ventajas y dificultades. Insistir en que no se favorece a ninguno: no hay método "
@@ -625,32 +633,79 @@ def s_marco_metodos(D, d):
 
 
 def s_marco_legal(D, d):
-    s, L = D.slide("Marco teórico: legal y antecedentes", 40,
-        "Marco legal: la Ley 7021/2022 y su Decreto 2264/2024 son el régimen vigente; la Ley 2051/2003 rigió antes "
-        "y su aplicación es hoy transitoria, y el PTI tiene reglas propias, por eso los casos de ambos se analizan "
-        "por separado. Antecedentes: la fórmula de puntuación importa, las reglas relativas pueden invertir el "
-        "orden y un modelo de valor aditivo capta las preferencias de forma transparente, pero ninguno determina "
-        "la adecuación de los métodos a Paraguay.")
-    h = 3.85
-    L.tarjeta(X0, Y0, 5.55, h, "bg2", 0.2)
-    L.texto(X0 + 0.27, Y0 + 0.2, 5.0, 0.3, Par("MARCO LEGAL", 14, "accent2", True))
-    L.texto(X0 + 0.27, Y0 + 0.65, 5.0, h - 0.75, [
-        Par(f"**Ley N.º 7021/2022** {cita(1)}: evaluación según los criterios del pliego y el valor por dinero", 17, bullet=True, aft=7),
-        Par(f"**Decreto N.º 2264/2024** {cita(2)}: criterios ligados al objeto y ponderaciones relativas", 17, bullet=True, aft=7),
-        Par(f"**Ley N.º 2051/2003** {cita(32)}: régimen anterior, de aplicación transitoria", 17, bullet=True, aft=7),
-        Par("**PTI:** régimen propio, distinto de la Ley N.º 7021/2022", 17, bullet=True, aft=7),
-    ])
-    L.tarjeta(X0 + 5.8, Y0, 5.55, h, "bg1", 0.2)
-    L.texto(X0 + 6.07, Y0 + 0.2, 5.0, 0.3, Par("ANTECEDENTES", 14, "accent1", True))
-    L.texto(X0 + 6.07, Y0 + 0.65, 5.0, h - 0.75, [
-        Par(f"La fórmula de puntuación puede cambiar la oferta seleccionada {cita(9)}", 17, bullet=True, aft=7),
-        Par(f"Las reglas relativas pueden invertir el orden al agregar o retirar ofertas {cita(4)}", 17, bullet=True, aft=7),
-        Par(f"Un modelo de valor aditivo capta las preferencias con más transparencia que las fórmulas de puntuación {cita(3)}", 17, bullet=True, aft=7),
-        Par("Ninguno determina la adecuación de los métodos a las contrataciones paraguayas", 17, bullet=True, aft=7),
-    ])
-    y2 = Y0 + h + 0.2
+    s, L = D.slide("Marco teórico: marco legal", 25,
+        "La Ley 7021/2022 y su Decreto 2264/2024 son el régimen vigente: evaluación según los criterios del pliego, "
+        "valor por dinero, criterios ligados al objeto y ponderaciones relativas. La Ley 2051/2003 rigió antes y es "
+        "hoy transitoria, y el PTI tiene reglas propias; por eso los casos de ambos se analizan por separado.")
+    filas = [
+        (f"Ley N.º 7021/2022 {cita(1)}", "Evaluación según los criterios del pliego y el valor por dinero"),
+        (f"Decreto N.º 2264/2024 {cita(2)}", "Criterios ligados al objeto contractual y ponderaciones relativas"),
+        (f"Ley N.º 2051/2003 {cita(32)}", "Régimen anterior, de aplicación transitoria"),
+        ("Parque Tecnológico Itaipu (PTI)", "Régimen propio, distinto de la Ley N.º 7021/2022"),
+    ]
+    ch, gap = 0.85, 0.12
+    for k, (a, b) in enumerate(filas):
+        y = Y0 - 0.05 + k * (ch + gap)
+        L.tarjeta(X0, y, W0, ch, "bg2" if k % 2 == 0 else "bg1", 0.15)
+        L.forma("Punto", X0 + 0.3, y + ch / 2 - 0.06, 0.12, 0.12, "ellipse", fill="accent1", linea=None)
+        L.texto(X0 + 0.6, y, 4.3, ch, Par(a, 18, "tx2", True), "ctr")
+        L.texto(X0 + 5.0, y, 6.1, ch, Par(b, 18), "ctr")
+    y2 = Y0 - 0.05 + 4 * (ch + gap) + 0.1
     L.recuadro(X0, y2, W0, YMAX - y2, 0.25)
-    L.texto(X0 + 0.3, y2, W0 - 0.6, YMAX - y2, Par("Casos de la DNCP y del PTI: regímenes distintos, analizados por separado", 16, "tx2", True), "ctr")
+    L.texto(X0 + 0.3, y2, W0 - 0.6, YMAX - y2, Par("Casos de la DNCP y del PTI: regímenes distintos, analizados por separado", 17, "tx2", True), "ctr")
+    return s
+
+
+def apellidos_y_anio(ref):
+    """'[8] R. Mateus, J. A. Ferreira y J. Carreira, “...”, ... sept. 2010. ...' -> ('Mateus, Ferreira y Carreira', 2010)."""
+    cuerpo = re.sub(r"^\[\d+\] ", "", ref)
+    autores = cuerpo.split(", “")[0]
+    nombres = [a.strip() for a in re.split(r",\s+|\s+y\s+", autores) if a.strip()]
+    sur = []
+    for n in nombres:
+        toks = [t for t in n.split() if not re.fullmatch(r"(?:[A-ZÁÉÍÓÚ]\.(?:-[A-Z]\.)?)", t)]
+        sur.append(" ".join(toks))
+    resto = re.split(r"\[En línea\]|Accedido", cuerpo)[0]
+    anio = int(re.findall(r"\b((?:19|20)\d\d)\b", resto)[-1])
+    if len(sur) == 1:
+        nom = sur[0]
+    elif len(sur) == 2:
+        nom = f"{sur[0]} y {sur[1]}"
+    elif len(sur) == 3:
+        nom = f"{sur[0]}, {sur[1]} y {sur[2]}"
+    else:
+        nom = f"{sur[0]} et al."
+    return nom, anio
+
+
+# antecedentes de la sección 7.2 del documento, en su orden: (n.º de referencia, aporte en una línea)
+ANTECEDENTES = [
+    (8, "Transparencia y divulgación del modelo completo de evaluación"),
+    (38, "Oferta más ventajosa según criterios de capacidad y porcentaje de honorarios"),
+    (33, "Métodos de evaluación desde la economía: relación entre precio y calidad"),
+    (39, "AHP y TOPSIS difuso para seleccionar contratistas de infraestructura (Colombia)"),
+    (9, "Comparación de 38 fórmulas: la fórmula elegida puede cambiar el resultado"),
+    (24, "AHP en la contratación pública italiana, contrastado con una suma ponderada"),
+    (40, "Marco para evaluar ofertas y seleccionar contratistas con riesgo"),
+    (3, "Oferta más ventajosa con análisis multicriterio y función de valor"),
+    (4, "Inversión de orden en licitaciones por cambios en el conjunto de ofertas"),
+    (41, "AHP para seleccionar software, fuera de la contratación pública"),
+    (34, "Expresividad y robustez de las funciones de valor aditivas"),
+    (21, "UTA-poly y UTA-splines: funciones marginales con polinomios y splines"),
+]
+
+
+def s_antecedentes(D, d, parte, items, segundos, notas):
+    s, L = D.slide(f"Marco teórico: antecedentes ({parte} de 2)", segundos, notas)
+    cw, ch, gx, gy = 5.55, 1.4, 0.25, 0.2
+    for k, (n, desc) in enumerate(items):
+        CITADAS.add(n)
+        nom, anio = apellidos_y_anio(d["refs"][n])
+        x = X0 + (k % 2) * (cw + gx)
+        y = Y0 - 0.05 + (k // 2) * (ch + gy)
+        L.tarjeta(x, y, cw, ch, "bg2" if (k + k // 2) % 2 == 0 else "bg1", 0.12)
+        L.texto(x + 0.25, y + 0.2, cw - 0.5, ch - 0.3, [
+            Par(f"{nom} ({anio})", 17, "tx2", True, aft=4), Par(desc, 15)])
     return s
 
 
@@ -967,6 +1022,7 @@ def construir(plantilla, salida):
 
     # --- 01 Planteamiento y delimitación
     s_problema(D, d)
+    s_pregunta_principal(D, d)
     s_preguntas(D, d)
     s_delimitacion(D, d)
     # --- 02 Objetivos e hipótesis
@@ -977,9 +1033,8 @@ def construir(plantilla, salida):
         "para justificar los más adecuados (3).")
     s_obj_esp(D, d, [3, 4, 5], "Objetivos específicos (4 a 6)", 55,
         "Los tres últimos: definir la arquitectura y las herramientas (4), implementar el prototipo web (5) y "
-        "evaluarlo (6): con escenarios controlados verifica la correcta aplicación, la reproducibilidad, la "
-        "trazabilidad y la validación de expertos, y con casos reconstruidos compara con la evaluación manual el "
-        "tiempo de evaluación y los errores de cálculo. Cerrar con la simetría entre preguntas y objetivos: la "
+        "evaluarlo (6): escenarios controlados para correcta aplicación, reproducibilidad, trazabilidad y "
+        "expertos, y casos reconstruidos para comparar tiempo de evaluación y errores de cálculo. Cerrar con la simetría entre preguntas y objetivos: la "
         "pregunta 1 cubre los objetivos 1 y 2 (fases 1 y 2, variables 1 y 2); la 2, el objetivo 3 (fase 3, "
         "variable 3); la 3, los objetivos 4 y 5 (fases 4 y 5, variables 4 y 5); y la 4, el objetivo 6 (fases 6 a "
         "8, variables 6 a 11). Todo lo que se pregunta se ejecuta y se mide.")
@@ -989,6 +1044,14 @@ def construir(plantilla, salida):
     # --- 04 Marco teórico
     s_marco_metodos(D, d)
     s_marco_legal(D, d)
+    s_antecedentes(D, d, 1, ANTECEDENTES[:6], 20,
+        "Seis antecedentes: transparencia del modelo, capacidad y honorarios, precio y calidad, AHP con TOPSIS "
+        "difuso en Colombia, comparación de 38 fórmulas y AHP en Italia. Aportan fundamentos, pero ninguno "
+        "determina la adecuación a Paraguay.")
+    s_antecedentes(D, d, 2, ANTECEDENTES[6:], 20,
+        "Los otros seis: evaluación con riesgo, enfoque de valor, inversión de orden, AHP aplicado a software "
+        "y robustez de funciones aditivas con UTA-splines. Fundamentan comparar métodos, pero no sustituyen la "
+        "interpretación jurídica paraguaya.")
     # --- 05 Método
     s_met_enfoque(D, d)
     s_met_fases(D, d)

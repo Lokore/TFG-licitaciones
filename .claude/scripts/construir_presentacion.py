@@ -961,8 +961,8 @@ def construir(plantilla, salida):
     D.notas[o[2].slide_id] = (15,
         "Agradecer al tribunal y al orientador y abrir la ronda de preguntas. Dejar visibles los correos.")
     D.titulos.update({o[0].slide_id: "Portada", o[1].slide_id: "Índice de contenido", o[2].slide_id: "¡Muchas gracias!"})
-    poner_texto(forma_con_texto(o[1], "General, específicos y supuesto de investigación"), "General, específicos, hipótesis y coherencia")
-    poner_texto(forma_con_texto(o[1], "Diseño, prototipo, cronograma y variables"), "Diseño, cronograma, tareas y variables")
+    poner_texto(forma_con_texto(o[1], "General, específicos y supuesto de investigación"), "General, específicos e hipótesis")
+    poner_texto(forma_con_texto(o[1], "Diseño, prototipo, cronograma y variables"), "Diseño, instrumentos, tareas y variables")
     poner_texto(forma_con_texto(o[1], "ÉNFASIS PRINCIPAL DE EVALUACIÓN"), "ÉNFASIS PRINCIPAL DE EVALUACIÓN", 14)
 
     # --- 01 Planteamiento y delimitación
@@ -975,13 +975,15 @@ def construir(plantilla, salida):
         "Seis objetivos específicos que siguen el orden del trabajo. Los tres primeros: identificar las "
         "licitaciones (1), identificar los requisitos, criterios y reglas (2) y comparar métodos multicriterio "
         "para justificar los más adecuados (3).")
-    s_obj_esp(D, d, [3, 4, 5], "Objetivos específicos (4 a 6)", 30,
+    s_obj_esp(D, d, [3, 4, 5], "Objetivos específicos (4 a 6)", 55,
         "Los tres últimos: definir la arquitectura y las herramientas (4), implementar el prototipo web (5) y "
         "evaluarlo (6): con escenarios controlados verifica la correcta aplicación, la reproducibilidad, la "
         "trazabilidad y la validación de expertos, y con casos reconstruidos compara con la evaluación manual el "
-        "tiempo de evaluación y los errores de cálculo.")
+        "tiempo de evaluación y los errores de cálculo. Cerrar con la simetría entre preguntas y objetivos: la "
+        "pregunta 1 cubre los objetivos 1 y 2 (fases 1 y 2, variables 1 y 2); la 2, el objetivo 3 (fase 3, "
+        "variable 3); la 3, los objetivos 4 y 5 (fases 4 y 5, variables 4 y 5); y la 4, el objetivo 6 (fases 6 a "
+        "8, variables 6 a 11). Todo lo que se pregunta se ejecuta y se mide.")
     s_hipotesis(D, d)
-    s_coherencia(D, d)
     # --- 03 Importancia
     s_importancia(D, d)
     # --- 04 Marco teórico
